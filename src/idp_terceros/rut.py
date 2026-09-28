@@ -1249,6 +1249,22 @@ def extraer_rut(pdf_path):
         )
         return resultado
 
+    # Regla BLOQUEANTE (ficha 2.1.1 y 2.3): RUT vencido si supera 90 días. Ya se calculaba
+    # en r["vigencia"], pero el orquestador nunca lo usaba para rechazar el documento —
+    # a diferencia de Cámara de Comercio y certificación bancaria, que sí bloquean aquí
+    # mismo. Corregido tras detectar la inconsistencia: un documento vencido no debe dejar
+    # ni siquiera continuar el trámite, no basta con reportar la fecha.
+    vigencia_rut = resultado.get("vigencia") or {}
+    if vigencia_rut.get("vigente") is False:
+        resultado["estado"] = "RECHAZADO"
+        resultado["motivo_bloqueo"] = "documento_vencido"
+        resultado["mensaje_usuario"] = (
+            f"El RUT tiene {vigencia_rut['dias_transcurridos']} días desde su generación "
+            f"(máximo permitido: {vigencia_rut['limite_dias']} días) — documento vencido, "
+            "debe reemplazarse por uno actualizado antes de continuar."
+        )
+        return resultado
+
     if hoja1.get("tipo_persona") == "juridica":
         for i, texto_pagina in enumerate(paginas[1:], start=2):
             if "Hoja 2" in texto_pagina or re.search(r"\bHoja 2\b", texto_pagina):

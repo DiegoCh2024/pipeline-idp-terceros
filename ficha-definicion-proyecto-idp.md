@@ -341,6 +341,54 @@ afecta a una sección específica, se referencia desde ahí también.
     RUT/Cámara de Comercio/certificación bancaria (secciones 11, 14.6, 15.4) todavía no llaman a
     `guardar_documento` — siguen guardando solo el resultado de la extracción, no una copia del
     PDF original en el repositorio. Conectar esto es el siguiente paso natural.
+- **Flujo de revisión manual, tipificación y mejora continua construido (extensión del Módulo 1,
+  sección 21 del notebook) — instrucción explícita del usuario tras completar los Módulos 3-6.**
+  El pedido: poder visualizar documentos y datos para decidir si un trámite es apto o debe
+  devolverse al proveedor, que un documento vencido no permita ni siquiera enviar el formulario,
+  que los motivos de devolución se puedan tipificar, y que la recurrencia de esos motivos se
+  pueda medir para identificar mejoras al pipeline (ejemplo del usuario: un teléfono con 7
+  dígitos en vez de 10 sugiere que falta el indicativo de ciudad).
+  - **Dos huecos reales expuestos por esta instrucción, corregidos antes de construir lo nuevo:**
+    1) El RUT no bloqueaba el envío cuando estaba vencido (`extraer_rut`, Módulo 2) — a
+       diferencia de Cámara de Comercio y certificación bancaria, que sí lo hacían. Corregido con
+       el mismo patrón (`estado: "RECHAZADO"`). Confirmado contra los 5 RUT reales de la sesión:
+       **2 de ellos llevaban más de 2 años vencidos** y antes pasaban silenciosamente.
+    2) `cerrar_tramite` no verificaba nada de esto antes de enviar — el portal ya ocultaba la
+       fase siguiente en la interfaz cuando un documento venía vencido, pero esas funciones son
+       invocables directamente (ya se probó en esta sesión vía `gradio_client`), así que se
+       agregó `_documentos_no_aptos_para_envio` como defensa en profundidad dentro de
+       `cerrar_tramite`, sin excepción.
+  - **`CATALOGO_TIPIFICACION_REVISION`**: catálogo cerrado (no texto libre) de motivos, para que
+    sean medibles — incluye `TELEFONO_SIN_INDICATIVO`, detectado automáticamente por
+    `detectar_telefono_sin_indicativo` (heurística: 7 dígitos sugiere indicativo faltante, no
+    una regla oficial de numeración) y ofrecido como sugerencia al revisor, no como rechazo
+    automático.
+  - **`procesar_cierre_completo`**: hueco encontrado al construir esto — `cerrar_tramite` nunca
+    llamaba a `cruzar_documentos` (Módulo 3) ni a `evaluar_modulo4` (Módulo 4); el prototipo
+    terminaba en el payload sin decidir aprobación automática vs. revisión humana. Ahora sí cierra
+    ese circuito, y conecta con `procesar_decision_modulo4` (Módulo 5) para escribir en el ERP
+    cuando corresponde.
+  - **Tabla `revision_manual`** (extiende la misma base SQLite del Módulo 5, no una aparte):
+    `decidir_revision_manual` registra cada aprobación/devolución con sus tipificaciones;
+    `contar_tipificaciones` agrega la recurrencia — la base del proceso de mejora continua que
+    pidió el usuario.
+  - **Pestaña "Revisión manual" en la interfaz Gradio**: visualizar documentos originales (los
+    PDF cargados, vía `gr.File`) y datos extraídos, tipificar con el catálogo, y decidir aprobar
+    o devolver. Requirió **reubicar la celda de la interfaz Gradio al final del notebook**
+    (antes iba justo después de la sección 16.3): la nueva pestaña necesita funciones de los
+    Módulos 3, 4, 5 y 6, que se definen después de la sección 16 en este notebook — construir la
+    interfaz antes de sus dependencias no era sostenible. Queda documentado con una nota en el
+    notebook para quien lea de arriba hacia abajo.
+  - 20 pruebas Pytest nuevas (`tests/test_modulo7.py`, 104/104 en total). Regresión completa del
+    notebook (48 celdas ejecutables, todas OK, incluida la construcción del `gr.Blocks` con la
+    pestaña nueva) y prueba de punta a punta con un RUT real: invitación → apertura → carga real
+    → cierre → enrutamiento a revisión humana → carga en la pestaña de revisión → devolución
+    tipificada → métrica de recurrencia — sin errores.
+  - **Mejora hecha al propio proceso de desarrollo:** mover celdas rompió los índices que
+    `scripts/build_src_from_notebook.py` usaba para generar `src/` (generó contenido equivocado
+    en silencio la primera vez). Se corrigió el script para que cada celda se referencie por
+    (índice, marcador de contenido esperado) y falle con un error explícito si no coinciden, en
+    vez de fallar silenciosamente ante una futura reestructuración del notebook.
 
 ---
 

@@ -176,8 +176,10 @@ def cargar_rut(codigo, archivo):
     if archivo is None:
         return "⚠️ Debe cargar un archivo PDF de RUT.", gr.update(visible=False)
 
-    resultado = extraer_rut(archivo.name if hasattr(archivo, "name") else archivo)
+    ruta_archivo = archivo.name if hasattr(archivo, "name") else archivo
+    resultado = extraer_rut(ruta_archivo)
     tramite["rut_resultado"] = resultado
+    tramite["rut_archivo_ruta"] = ruta_archivo  # para poder visualizarlo en revisión manual (Módulo 1 ext.)
 
     # Cualquier estado que no sea una extracción normal se trata como
     # bloqueante: además del bloqueo por contraseña y el error técnico, un
@@ -186,7 +188,7 @@ def cargar_rut(codigo, archivo):
     # fase (hueco real: antes solo se revisaban BLOQUEADO/ERROR, y estos
     # otros estados dejaban pasar el trámite silenciosamente).
     if resultado.get("estado") in ("BLOQUEADO", "ERROR", "DOCUMENTO_NO_VALIDO",
-                                     "PAIS_NO_SOPORTADO", "OCR_BAJA_CONFIANZA"):
+                                     "PAIS_NO_SOPORTADO", "OCR_BAJA_CONFIANZA", "RECHAZADO"):
         return f"❌ {resultado.get('mensaje_usuario', resultado.get('estado'))}", gr.update(visible=False)
 
     tipo_extraido = resultado.get("tipo_persona")
@@ -225,8 +227,10 @@ def cargar_camara_comercio(codigo, archivo):
     if archivo is None:
         return "⚠️ Debe cargar un archivo PDF de Cámara de Comercio.", gr.update(visible=False)
 
-    resultado = extraer_camara_comercio(archivo.name if hasattr(archivo, "name") else archivo)
+    ruta_archivo = archivo.name if hasattr(archivo, "name") else archivo
+    resultado = extraer_camara_comercio(ruta_archivo)
     tramite["cc_resultado"] = resultado
+    tramite["cc_archivo_ruta"] = ruta_archivo
 
     if resultado.get("estado") in ("BLOQUEADO", "ERROR", "RECHAZADO", "PENDIENTE_OCR", "DOCUMENTO_NO_VALIDO", "PAIS_NO_SOPORTADO"):
         return f"❌ {resultado.get('mensaje_usuario', resultado.get('estado'))}", gr.update(visible=False)
@@ -317,6 +321,7 @@ def cargar_certificacion_bancaria(codigo, archivo):
     ruta = archivo.name if hasattr(archivo, "name") else archivo
     resultado = extraer_certificacion_bancaria(ruta)
     tramite["cert_bancaria_resultado"] = resultado
+    tramite["cb_archivo_ruta"] = ruta
 
     if resultado.get("estado") in ("BLOQUEADO", "ERROR", "RECHAZADO", "OCR_BAJA_CONFIANZA", "DOCUMENTO_NO_VALIDO", "PAIS_NO_SOPORTADO"):
         return f"❌ {resultado.get('mensaje_usuario', resultado.get('estado'))}", gr.update(visible=False)
@@ -418,12 +423,45 @@ def construir_payload_tercero(tramite):
     return {"erp": payload_erp, "compliance": payload_compliance}
 
 
+def _documentos_no_aptos_para_envio(tramite):
+    """
+    Defensa en profundidad (instrucción explícita del usuario): el portal ya oculta la
+    fase siguiente cuando un documento viene vencido/rechazado (ver cargar_rut,
+    cargar_camara_comercio, cargar_certificacion_bancaria), pero eso es solo control de
+    interfaz -- estas funciones son invocables directamente (como ya se probó en esta
+    sesión vía gradio_client), así que el cierre del trámite necesita su propia
+    verificación: si algún documento quedó marcado RECHAZADO (vencido u otro motivo de
+    bloqueo), el formulario diligenciado no debe poder enviarse, sin excepción.
+    """
+    problemas = []
+    for etiqueta, resultado in (
+        ("RUT", tramite.get("rut_resultado")),
+        ("Cámara de Comercio", tramite.get("cc_resultado")),
+        ("certificación bancaria", tramite.get("cert_bancaria_resultado")),
+    ):
+        if resultado and resultado.get("estado") == "RECHAZADO":
+            problemas.append(f"{etiqueta}: {resultado.get('mensaje_usuario', 'documento rechazado')}")
+    return problemas
+
+
 def cerrar_tramite(codigo, nombre_diligencia, cargo_diligencia, veracidad):
     tramite = TRAMITES.get(codigo)
     if not tramite:
         return {"error": "Trámite no encontrado."}
     if not (nombre_diligencia and cargo_diligencia and veracidad):
         return {"error": "Faltan datos de cierre: nombre, cargo y confirmación de veracidad."}
+
+    problemas = _documentos_no_aptos_para_envio(tramite)
+    if problemas:
+        return {
+            "error": (
+                "No se puede enviar el formulario diligenciado: uno o más documentos no "
+                "cumplen las características exigidas (vigencia u otro motivo de rechazo). "
+                "Debe reemplazarlos antes de continuar."
+            ),
+            "detalle": problemas,
+        }
+
     tramite["cierre"] = {
         "nombre_diligencia": nombre_diligencia,
         "cargo_diligencia": cargo_diligencia,

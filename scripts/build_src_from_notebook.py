@@ -9,6 +9,13 @@ celdas a archivos .py planos para que scripts/tests puedan importarlas sin
 depender de Jupyter. Ejecutar después de cualquier cambio en el notebook:
 
     python scripts/build_src_from_notebook.py
+
+Cada celda se referencia por (índice, marcador) en vez de solo el índice: el
+marcador es una subcadena que debe aparecer al inicio de esa celda. Si una
+edición del notebook inserta o mueve celdas y los índices quedan
+desactualizados, el script falla con un error claro señalando cuál celda no
+coincide, en vez de generar silenciosamente el archivo equivocado (esto ya
+pasó una vez al mover celdas para la sección de revisión manual).
 """
 import io
 import json
@@ -27,42 +34,110 @@ CABECERA = (
 
 MODULOS = {
     "rut.py": {
-        "celdas": [4, 6, 8, 10, 12, 14, 16, 18, 20],
+        "celdas": [
+            (4, "import re"),
+            (6, "# CATÁLOGOS DE REFERENCIA"),
+            (8, "# UTILIDADES GENERALES"),
+            (10, "# HOJA 1"),
+            (12, "# HOJA 2"),
+            (14, "# HOJA 3"),
+            (16, "# HOJA 4"),
+            (18, '# ESCENARIO "PDF ESCANEADO"'),
+            (20, "# ORQUESTADOR"),
+        ],
         "imports_extra": "",
     },
     "camara_comercio.py": {
-        "celdas": [29, 31, 33, 35, 37],
+        "celdas": [
+            (29, "VIGENCIA_MAXIMA_DIAS_CC"),
+            (31, "def parsear_camara_comercio"),
+            (33, "# Cargos conocidos"),
+            (35, "# ORQUESTADOR"),
+            (37, "def cruzar_rut_camara_comercio"),
+        ],
         "imports_extra": "import re\nfrom datetime import datetime, timedelta\n\n",
     },
     "certificacion_bancaria.py": {
-        "celdas": [46, 48, 50, 52],
+        "celdas": [
+            (46, "VIGENCIA_MAXIMA_DIAS_CB"),
+            (48, "# Frases conectoras"),
+            (50, 'def parsear_certificacion_bancaria'),
+            (52, "# ORQUESTADOR"),
+        ],
         "imports_extra": "import re\nfrom datetime import datetime, timedelta\n\n",
     },
     "modulo1.py": {
-        "celdas": [58, 60, 62],
+        "celdas": [
+            (58, '# "ERP simulado"'),
+            (60, "# PORTAL DEL PROVEEDOR"),
+            (62, "def construir_payload_tercero"),
+        ],
         "imports_extra": "import re\nfrom datetime import datetime, timedelta\n\n",
     },
     "modulo3.py": {
-        "celdas": [71, 73, 75],
+        "celdas": [
+            (67, "# MÓDULO 3 — UTILIDADES DE COMPARACIÓN DIFUSA"),
+            (69, "# MÓDULO 3 — CONSOLIDACIÓN DE REPRESENTANTES Y SOCIOS"),
+            (71, "# MÓDULO 3 — ORQUESTADOR"),
+        ],
         "imports_extra": "import re\nfrom rapidfuzz import fuzz\n\n",
     },
     "modulo4.py": {
-        "celdas": [81, 83, 85],
+        "celdas": [
+            (77, "# MÓDULO 4 — SCORE DE CONFIABILIDAD DE LA EXTRACCIÓN"),
+            (79, "# MÓDULO 4 — COMPLIANCE SIMULADO"),
+            (81, "# MÓDULO 4 — ENRUTAMIENTO Y ORQUESTADOR"),
+        ],
         "imports_extra": "from .modulo3 import normalizar_texto_comparacion\n\n",
     },
     "modulo5.py": {
-        "celdas": [91, 93, 95, 97, 99, 101],
+        "celdas": [
+            (87, "# MÓDULO 5 — ESQUEMA Y CONEXIÓN"),
+            (89, "# MÓDULO 5 — MOTOR DE DELTAS"),
+            (91, "# MÓDULO 5 — MAESTRO DE TERCEROS"),
+            (93, "# MÓDULO 5 — CICLO DE CORRECCIÓN DE TRÁMITES"),
+            (95, "# MÓDULO 5 — CONSULTA DE TRAZABILIDAD"),
+            (97, "# MÓDULO 5 — ORQUESTADOR (integración con el Módulo 4)"),
+        ],
         "imports_extra": "",
     },
     "modulo6.py": {
-        "celdas": [107, 109],
+        "celdas": [
+            (103, "# MÓDULO 6 — RESTRICCIÓN DE FORMATO DE CARGA"),
+            (105, "# MÓDULO 6 — NOMENCLATURA Y ALMACENAMIENTO"),
+        ],
         "imports_extra": "",
+    },
+    "modulo7.py": {
+        "celdas": [
+            (111, "# MÓDULO 1 (EXT.) — CATÁLOGO DE TIPIFICACIÓN Y DETECTORES DE CALIDAD"),
+            (113, "# MÓDULO 1 (EXT.) — CIERRE COMPLETO"),
+            (115, "# MÓDULO 1 (EXT.) — PERSISTENCIA DE REVISIÓN MANUAL"),
+            (117, "# MÓDULO 1 (EXT.) — DECISIÓN DE REVISIÓN MANUAL"),
+            (119, "# MÓDULO 1 (EXT.) — MÉTRICAS DE MEJORA CONTINUA"),
+        ],
+        "imports_extra": (
+            "from .modulo1 import TRAMITES, construir_payload_tercero, cerrar_tramite\n"
+            "from .modulo3 import cruzar_documentos\n"
+            "from .modulo4 import evaluar_modulo4\n"
+            "from .modulo5 import conectar_erp, registrar_en_erp, procesar_decision_modulo4\n"
+            "import re\n"
+            "import json\n"
+            "from datetime import datetime\n\n"
+        ),
     },
 }
 
 
-def celda_fuente(nb, indice):
-    return "".join(nb["cells"][indice]["source"])
+def celda_fuente(nb, indice, marcador):
+    fuente = "".join(nb["cells"][indice]["source"])
+    if marcador not in fuente:
+        raise AssertionError(
+            f"La celda {indice} ya no empieza con el marcador esperado {marcador!r} — el "
+            "notebook probablemente se reestructuró (celdas insertadas/movidas) y los índices "
+            "en MODULOS de este script quedaron desactualizados. Revisar y corregir a mano."
+        )
+    return fuente
 
 
 def main():
@@ -77,9 +152,9 @@ def main():
     for nombre_archivo, cfg in MODULOS.items():
         celdas = cfg["celdas"]
         cuerpo = cfg["imports_extra"] + "\n\n".join(
-            celda_fuente(nb, i) for i in celdas
+            celda_fuente(nb, indice, marcador) for indice, marcador in celdas
         )
-        contenido = CABECERA.format(celdas=", ".join(str(c) for c in celdas)) + cuerpo
+        contenido = CABECERA.format(celdas=", ".join(str(i) for i, _ in celdas)) + cuerpo
         ruta = os.path.join(SRC_DIR, nombre_archivo)
         with io.open(ruta, "w", encoding="utf-8") as f:
             f.write(contenido)

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # ARCHIVO GENERADO — no editar a mano.
-# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 81, 83, 85)
+# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 77, 79, 81)
 # Regenerar con: python scripts/build_src_from_notebook.py
 
 from .modulo3 import normalizar_texto_comparacion

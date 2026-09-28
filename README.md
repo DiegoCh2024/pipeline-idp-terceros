@@ -29,11 +29,14 @@ describe el *cómo* correr y navegar el código.
 Modulo2_Extraccion_RUT.ipynb   Notebook principal — FUENTE DE VERDAD del código.
                                 Contiene, en orden: catálogos DIAN, extracción de
                                 RUT (nativo + OCR), Cámara de Comercio, certificación
-                                bancaria, el prototipo Gradio del Módulo 1, el
-                                cruce/consolidación entre documentos del Módulo 3, el
-                                score de confiabilidad + enrutamiento del Módulo 4, el
-                                ERP simulado + trazabilidad del Módulo 5, y el
-                                repositorio documental del Módulo 6.
+                                bancaria, el prototipo Gradio del Módulo 1 (backoffice
+                                + portal), el cruce/consolidación entre documentos del
+                                Módulo 3, el score de confiabilidad + enrutamiento del
+                                Módulo 4, el ERP simulado + trazabilidad del Módulo 5,
+                                el repositorio documental del Módulo 6, y el flujo de
+                                revisión manual + tipificación + mejora continua
+                                (extensión del Módulo 1) con su pestaña en la interfaz
+                                Gradio (reubicada al final del notebook por eso mismo).
 
 src/idp_terceros/               Espejo importable del notebook, GENERADO
     rut.py                      automáticamente (no editar a mano) para que el
@@ -44,6 +47,7 @@ src/idp_terceros/               Espejo importable del notebook, GENERADO
     modulo4.py
     modulo5.py
     modulo6.py
+    modulo7.py                  Revisión manual, tipificación y mejora continua.
     modulo1.py
 
 scripts/
