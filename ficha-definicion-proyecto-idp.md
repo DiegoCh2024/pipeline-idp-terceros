@@ -199,9 +199,47 @@ afecta a una sección específica, se referencia desde ahí también.
      queda documentado como limitación pendiente de más muestras.
   **Cobertura del instructivo tras esta ronda:** casillas 2/4/5/6/12/24/25/26/28-45/46-52/53/80-90/
   93-97/98-107/111-118 ya validadas o corregidas. **Sin revisar todavía:** casilla 54 (catálogo
-  CIIU — miles de códigos, fuera de alcance práctico), casillas 62-70 (naturaleza jurídica/formas
-  asociativas — no se extraen actualmente), casillas 71-79 (notaría/registro mercantil — redundante
-  con lo que ya aporta Cámara de Comercio), casillas 170-173 (identificación tributaria exterior).
+  CIIU — miles de códigos, fuera de alcance práctico).
+- **Casillas 62-70 (Naturaleza/Formas asociativas y clasificaciones especiales de entidad) revisadas
+  contra el instructivo — decisión: NO automatizar su extracción, con evidencia concreta, no solo
+  criterio.** Se extrajo el texto crudo de hoja 2 de 9 RUT jurídicos reales para probar la
+  viabilidad. Hallazgos:
+  1) El PDF de la DIAN imprime esta sección como una grilla densa de casillas de verificación
+     (62 a 70) donde el orden de extracción de texto de `pdfplumber` entrelaza el dígito real de la
+     casilla 63 con el ruido del encabezado de la casilla 64 siguiente ("64. Entidades o institutos
+     de derecho público...", cuyo primer carácter también es un dígito: "6"). Se confirmó con un RUT
+     de persona natural (casilla 63 vacía, sin forma societaria aplicable) que ese ruido por sí solo
+     se leería como código **"6" — "Sociedad de hecho"**, un falso positivo real, no hipotético.
+     Distinguirlo del dato verdadero exigiría extraer por coordenadas (x/y de cada carácter) en vez
+     de texto lineal, un cambio de técnica que no está justificado por el valor que aporta este dato
+     (ver punto 2).
+  2) La forma societaria que reportaría la casilla 63 (S.A.S., S.A., Ltda., etc.) **ya es legible
+     directamente en la razón social** que el parser extrae de la casilla 35 (ej. "EMPRESA C SAS", "EMPRESA D S.A. COMPAÑÍA DE FINANCIAMIENTO") — verificado contra los 9
+     RUT reales, sin una sola discrepancia entre el sufijo de la razón social y lo que decodifiqué
+     manualmente de la casilla 63 para validar el catálogo. No hay información nueva que justifique
+     el riesgo del punto 1.
+  3) Las casillas 64-70 (entidad pública, fondos, cooperativas, sociedades extranjeras, sin
+     personería jurídica, otras organizaciones, beneficio) no tienen valor en ninguno de los 9 RUT
+     reales disponibles — todos son S.A.S./S.A. estándar — así que no hay datos reales contra los
+     que calibrar una extracción, y aplicaría el mismo riesgo de grilla del punto 1.
+  **Casillas 71-79 (notaría, constitución, registro mercantil) — revisadas, decisión: tampoco
+  automatizar.** A diferencia de 62-70, esta sección sí se extrae limpia (sin entrelazado) del PDF,
+  pero es enteramente redundante: `fecha_matricula` (Cámara de Comercio) ya cubre el dato
+  equivalente a la casilla 76, y Cámara de Comercio es obligatoria para toda persona jurídica por
+  regla de negocio — no hay ganancia neta en duplicar la extracción desde el RUT.
+  **Casillas 170-173 (identificación tributaria otorgada en el exterior)** — ninguno de los RUT
+  reales disponibles tiene esta sección poblada (aplica solo a establecimientos permanentes de
+  sociedades extranjeras en Colombia, un caso raro); queda como límite conocido sin evidencia para
+  calibrar, no como pendiente activo.
+  **Con esto, la revisión práctica del instructivo completo queda cerrada** — la única sección
+  fuera de alcance de forma permanente es la casilla 54 (catálogo CIIU).
+- **Infraestructura del proyecto: control de versiones y pruebas automatizadas.** El proyecto pasó
+  de ser solo un notebook a un repositorio git con `src/idp_terceros/` (espejo importable de las
+  celdas del notebook, regenerado con `scripts/build_src_from_notebook.py` — el notebook sigue
+  siendo la fuente de verdad, pensado para correr en Colab sin clonar el repo) y `tests/` (24
+  pruebas Pytest sobre catálogos, validaciones y reglas de negocio, con datos sintéticos, nunca
+  documentos reales de proveedores). Se agregó `README.md` con la estructura del proyecto y cómo
+  correr todo. Commit inicial hecho; ver [README.md](README.md) para el detalle.
 - **Terminología de medio de pago precisada: "tarjeta de crédito", no "tarjeta débito o crédito"**
   (instrucción explícita del usuario) — actualizado en la ficha (sección 1, Fase 4) y en la
   interfaz Gradio (sección 16.4). Las reglas de obligatoriedad de Cámara de Comercio (opcional
