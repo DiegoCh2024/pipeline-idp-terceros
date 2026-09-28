@@ -1,0 +1,399 @@
+# -*- coding: utf-8 -*-
+# ARCHIVO GENERADO — no editar a mano.
+# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 46, 48, 50, 52)
+# Regenerar con: python scripts/build_src_from_notebook.py
+
+import re
+from datetime import datetime, timedelta
+
+VIGENCIA_MAXIMA_DIAS_CB = 30
+
+# Catálogo de bancos conocidos — necesario porque no todos los formatos de
+# certificación bancaria nombran el banco de forma explícita y estandarizada
+# (ver limitación del documento real de Itaú, donde el nombre del banco no
+# aparece en el texto salvo mencionado de pasada y con ruido de OCR).
+# Los patrones toleran confusiones típicas de OCR (ej. "l" por "I").
+BANCOS_CONOCIDOS_PATRONES = {
+    "BANCOLOMBIA": r"Bancolombia",
+    "ITAÚ": r"[lI]ta[uú]",
+    "DAVIVIENDA": r"Davivienda",
+    "BBVA": r"BBVA",
+    "BANCO DE BOGOTÁ": r"Banco\s+de\s+Bogot[aá]",
+    "BANCO POPULAR": r"Banco\s+Popular",
+    "BANCO AGRARIO": r"Banco\s+Agrario",
+    "AV VILLAS": r"AV\s*Villas",
+    "BANCO CAJA SOCIAL": r"Caja\s+Social",
+    "SCOTIABANK COLPATRIA": r"Colpatria|Scotiabank",
+    "GNB SUDAMERIS": r"GNB\s+Sudameris",
+    "BANCO FALABELLA": r"Falabella",
+    "BANCO PICHINCHA": r"Pichincha",
+    "BANCOOMEVA": r"Bancoomeva",
+    "BANCO W": r"\bBanco\s+W\b",
+    "CONFIAR": r"Confiar",
+}
+
+# Umbral de confianza de OCR a nivel de documento completo — mismo patrón
+# usado para el RUT escaneado. Calibrado sobre solo 3 muestras reales (89.6,
+# 87.7, 93.7 de confianza media) que en este caso resultaron todas "buenas"
+# a nivel de documento completo: el problema real de estos 3 documentos no
+# es legibilidad general, sino que la TABLA de producto (número de cuenta)
+# se corrompe de forma localizada aunque el resto del texto salga limpio.
+# Este umbral queda como piso de seguridad general, no como el mecanismo que
+# resuelve el problema real de esta tabla — ver limitaciones.
+OCR_CONFIANZA_MINIMA_DOCUMENTO_CB = 60
+
+# Frases conectoras conocidas entre el nombre del titular y la identificación
+# — 4 bancos reales de prueba, 4 verbos distintos ("informar", "certificar",
+# "hacemos constar", con o sin "nuestro cliente"). Se buscan como ancla para
+# recortar el nombre, no como parte rígida de un único patrón — así una
+# quinta variante de verbo no calza igual de mal que si todo dependiera de
+# una sola frase exacta.
+_CONECTORES_NOMBRE_CB = [
+    r"se permite informar que",
+    r"a solicitud del interesado informa que",
+    r"hacemos constar que nuestro cliente",
+    r"hacemos constar que",
+    r"certificar que nuestro cliente",
+]
+
+# Tipo + número de identificación del titular — se busca en todo el
+# documento, no anclado a una frase específica, porque la frase que la
+# precede varía demasiado entre bancos (ver _CONECTORES_NOMBRE_CB). "Cédula"
+# se acepta con o sin tilde y con o sin "de ciudadanía" (Banco de Bogotá la
+# escribe completa; otros usan "C.C."/"CC").
+_PATRON_ID_CB = re.compile(
+    r"\b(NIT|N\.I\.T\.|C\.?C\.?|C[ée]dula(?:\s+de\s+[Cc]iudadan[ií]a)?)\b\.?\s*"
+    r"(?:Nro\.?|n[uú]mero)?\s*[:\.]?\s*([\d][\d\.\s]{4,20}\d|\d{6,15})",
+    re.IGNORECASE,
+)
+
+
+def _normalizar_tipo_doc_cb(texto_tipo):
+    return "NIT" if "NIT" in texto_tipo.upper() else "CC"
+
+
+def _extraer_nombre_identificacion_cb(texto):
+    """
+    Calibrado contra 6 certificaciones bancarias reales de 3 bancos con
+    plantillas muy distintas (Bancolombia, Itaú, Banco de Bogotá,
+    Davivienda). En vez de un único patrón rígido "conector + nombre +
+    identificado(a) con + tipo + número" (que solo cubría Bancolombia/Itaú
+    y fallaba por completo en Banco de Bogotá y Davivienda, con verbos y
+    conectores distintos), se separan las dos partes:
+      1) localizar tipo+número de identificación en cualquier parte del
+         documento (_PATRON_ID_CB, sin depender de la frase que lo precede);
+      2) tomar el nombre como el texto entre el ÚLTIMO conector conocido y
+         la identificación, recortando cualquier cola tipo "identificado(a)
+         con..." o "... con" (Davivienda ni siquiera usa la palabra
+         "identificado").
+    """
+    m = _PATRON_ID_CB.search(texto)
+    if not m:
+        return None, None, None
+    tipo_doc = _normalizar_tipo_doc_cb(m.group(1))
+    numero = re.sub(r"\D", "", m.group(2))
+
+    ventana = texto[:m.start()].replace("\n", " ")
+    patron_conectores = "|".join(_CONECTORES_NOMBRE_CB)
+    partes = re.split(patron_conectores, ventana, flags=re.IGNORECASE)
+    nombre_candidato = partes[-1] if partes else ventana
+    # cortar desde "identificad..." (identificado/identificada/identificado(a))
+    # hasta el final, y si no aparece esa palabra (caso Davivienda), cortar
+    # al menos un "con" colgante justo antes de la identificación.
+    nombre_candidato = re.sub(r",?\s*identificad.*$", "", nombre_candidato,
+                               flags=re.IGNORECASE | re.DOTALL)
+    nombre_candidato = re.sub(r"\s+con\s*$", "", nombre_candidato, flags=re.IGNORECASE)
+    nombre_candidato = " ".join(nombre_candidato.split()).strip(" ,.")
+
+    return (nombre_candidato or None), tipo_doc, numero
+
+
+def _extraer_banco(texto):
+    """
+    Primero intenta la plantilla explícita de Bancolombia ("{BANCO} se
+    permite informar..."). Si no calza (ej. Itaú, que no nombra el banco de
+    forma estandarizada en el cuerpo del texto), cae a un catálogo de bancos
+    colombianos conocidos buscado en todo el documento.
+
+    El nombre del banco y "se permite informar" siempre quedan en la MISMA
+    línea física del documento real (el saludo "A quien pueda interesar"
+    está en la línea anterior) — se usa un espacio literal, no \\s, para que
+    la captura no cruce el salto de línea y arrastre el saludo previo.
+    """
+    m = re.search(r"([A-ZÁÉÍÓÚÑa-z\. ]{2,40}?) se permite informar", texto)
+    if m:
+        return " ".join(m.group(1).split()).upper()
+    for nombre_canonico, patron in BANCOS_CONOCIDOS_PATRONES.items():
+        if re.search(patron, texto, re.IGNORECASE):
+            return nombre_canonico
+    return None
+
+
+_PATRON_FECHA_TEXTO_EXTENDIDA = re.compile(
+    r"d[ií]a\s+(\d{1,2})\s+del\s+mes\s+de\s+(\w+)\s+del\s+a[ñn]o\s+(\d{4})",
+    re.IGNORECASE,
+)
+_PATRON_FECHA_TEXTO_SIMPLE = re.compile(r"(\d{1,2})\s+de\s+(\w+)\s+de\s+(\d{4})", re.IGNORECASE)
+_PATRON_FECHA_NUMERICA = re.compile(r"\b(\d{1,2})[/\-](\d{1,2})[/\-](\d{4})\b")
+
+
+def _extraer_fecha_expedicion_cb(texto):
+    """
+    Calibrado contra 6 documentos reales con 3 formatos de fecha distintos:
+      - "D de MES de AAAA" (Bancolombia, Itaú) — ej. "13 de agosto de 2026".
+      - "el día D del mes de MES del año AAAA" (Banco de Bogotá) — mismo
+        formato pero con "del mes"/"del año" intercalados, que la versión
+        simple no reconocía.
+      - Numérico DD/MM/AAAA (Davivienda) — ej. "26/08/2026", casi siempre en
+        el encabezado ("CHIA, CUNDINAMARCA, 26/08/2026").
+    Se prueban en ese orden (de más específico a más genérico) y se toma la
+    PRIMERA coincidencia del documento — la fecha de expedición siempre
+    aparece antes que cualquier fecha de apertura/vinculación de producto
+    dentro de la carta, así que no hay riesgo real de cruce entre ellas.
+    """
+    m = _PATRON_FECHA_TEXTO_EXTENDIDA.search(texto)
+    if m:
+        mes = _MESES.get(m.group(2).lower())
+        if mes:
+            return datetime(int(m.group(3)), mes, int(m.group(1)))
+
+    m = _PATRON_FECHA_TEXTO_SIMPLE.search(texto)
+    if m:
+        mes = _MESES.get(m.group(2).lower())
+        if mes:
+            return datetime(int(m.group(3)), mes, int(m.group(1)))
+
+    m = _PATRON_FECHA_NUMERICA.search(texto)
+    if m:
+        try:
+            return datetime(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+        except ValueError:
+            return None
+
+    return None
+
+
+def _extraer_producto_bancario(texto):
+    """
+    Tipo de cuenta: búsqueda literal de "cuenta corriente"/"cuenta de
+    ahorros" — funcionó en 2 de los 3 documentos reales; en el tercero
+    (OCR más corrupto) ni siquiera esa frase se pudo reconocer.
+
+    Número de cuenta: SOLO se acepta un número que aparezca justo después
+    de la palabra "Corriente"/"Ahorros" en el texto (ancla al tipo de
+    cuenta) — de lo contrario, en documentos donde la celda de número de
+    producto se perdió en el OCR, el primer número disponible después del
+    tipo de cuenta suele ser en realidad la FECHA DE APERTURA (ej.
+    "2014/10/17"), no el número de cuenta. Anclar al tipo de cuenta y
+    exigir 6-15 dígitos contiguos evita capturar fragmentos de fecha
+    (2014, 10, 17 por separado, ninguno llega a 6 dígitos) como si fueran
+    el número de cuenta — se prefiere reportar "no encontrado" a inventar
+    un número.
+    """
+    # re.IGNORECASE es necesario aquí: Davivienda escribe el producto en
+    # MAYÚSCULA SOSTENIDA ("CUENTA DE AHORROS DAMAS") — sin esta bandera,
+    # "[Aa]horros?" no matchea "AHORROS" (solo la primera letra tenía
+    # flexibilidad de mayúscula/minúscula, el resto del patrón era literal
+    # en minúscula) y el campo salía vacío incluso con texto nativo limpio.
+    tipo_cuenta = None
+    if re.search(r"cuenta\s*corriente", texto, re.IGNORECASE):
+        tipo_cuenta = "CUENTA_CORRIENTE"
+    elif re.search(r"cuenta\s*(?:de)?\s*ahorros?", texto, re.IGNORECASE):
+        tipo_cuenta = "CUENTA_AHORROS"
+
+    # Ancla al tipo de cuenta y exige 6-15 dígitos contiguos para no
+    # capturar una fecha de apertura como si fuera el número de cuenta (ver
+    # docstring de la función) — tolera un nombre de producto propietario
+    # de por medio (ej. "Cuenta de Ahorros LibreAhorro No. 000123456").
+    numero_cuenta = None
+    m = re.search(r"(?:corriente|ahorros?)\D{0,25}?(\d{6,15})", texto, re.IGNORECASE)
+    if m:
+        numero_cuenta = m.group(1)
+
+    return tipo_cuenta, numero_cuenta
+
+
+def validar_vigencia_certificacion_bancaria(fecha_expedicion, fecha_referencia=None):
+    """Regla BLOQUEANTE (ficha 1.1): vigente si expedición <= 30 días — mismo límite que Cámara de Comercio."""
+    if not fecha_expedicion:
+        return {"vigente": None, "dias_transcurridos": None,
+                "motivo": "No se encontró la fecha de expedición del certificado"}
+    fecha_ref = fecha_referencia or datetime.now()
+    dias = (fecha_ref - fecha_expedicion).days
+    if dias < 0:
+        return {
+            "vigente": None, "dias_transcurridos": dias,
+            "limite_dias": VIGENCIA_MAXIMA_DIAS_CB,
+            "motivo": ("La fecha de expedición es posterior a la fecha actual — probable error "
+                       "de lectura, no una fecha real. Revisar manualmente."),
+        }
+    return {
+        "vigente": dias <= VIGENCIA_MAXIMA_DIAS_CB,
+        "dias_transcurridos": dias,
+        "limite_dias": VIGENCIA_MAXIMA_DIAS_CB,
+    }
+
+def parsear_certificacion_bancaria(texto, fuente="nativo"):
+    """
+    Calibrado contra 6 certificaciones bancarias reales de 4 bancos
+    distintos: Bancolombia (3, escaneadas y nativa), Itaú (1, escaneada),
+    Banco de Bogotá (1, nativa) y Davivienda (1, nativa). Cada banco redacta
+    la carta con su propia plantilla (verbo, orden de campos, mayúsculas) —
+    ver _extraer_nombre_identificacion_cb, _extraer_fecha_expedicion_cb y
+    _extraer_producto_bancario para el detalle de qué variante resuelve cada
+    una.
+    """
+    r = {"campos": {}, "advertencias": []}
+
+    def campo(nombre, valor, categoria, confianza):
+        r["campos"][nombre] = {"valor": valor, "categoria": categoria,
+                                "confianza": confianza, "fuente": fuente}
+
+    nombre, tipo_doc, numero_doc = _extraer_nombre_identificacion_cb(texto)
+    conf_base = 0.85 if fuente == "nativo" else 0.6
+    campo("nombre_titular", nombre, "A", conf_base if nombre else 0.0)
+    campo("tipo_identificacion_titular", tipo_doc, "A", conf_base if tipo_doc else 0.0)
+    campo("numero_identificacion_titular", numero_doc, "A", conf_base if numero_doc else 0.0)
+    if not nombre:
+        r["advertencias"].append("No se pudo extraer nombre/identificación del titular del texto reconocido.")
+
+    banco = _extraer_banco(texto)
+    campo("banco", banco, "A", conf_base if banco else 0.0)
+    if not banco:
+        r["advertencias"].append("No se pudo identificar el banco (no coincide con ninguna plantilla ni catálogo conocido).")
+
+    fecha_exp = _extraer_fecha_expedicion_cb(texto)
+    campo("fecha_expedicion", fecha_exp.strftime("%d-%m-%Y") if fecha_exp else None,
+          "A", conf_base if fecha_exp else 0.0)
+    r["vigencia"] = validar_vigencia_certificacion_bancaria(fecha_exp)
+    if not fecha_exp:
+        r["advertencias"].append("No se pudo extraer la fecha de expedición.")
+
+    tipo_cuenta, numero_cuenta = _extraer_producto_bancario(texto)
+    campo("tipo_cuenta", tipo_cuenta, "B", round(conf_base - 0.1, 2) if tipo_cuenta else 0.0)
+    campo("numero_cuenta", numero_cuenta, "B", round(conf_base - 0.2, 2) if numero_cuenta else 0.0)
+    if not numero_cuenta:
+        r["advertencias"].append(
+            "No se pudo leer el número de cuenta con confianza — la tabla de producto es la parte "
+            "más propensa a corromperse en el OCR de este tipo de documento; requiere confirmación "
+            "manual contra el documento (ver limitaciones)."
+        )
+
+    return r
+
+# =====================================================================
+# ORQUESTADOR
+# =====================================================================
+
+def extraer_certificacion_bancaria(pdf_path, dpi=300):
+    """
+    Igual patrón que extraer_rut/extraer_camara_comercio: distingue archivo
+    protegido con contraseña de archivo corrupto. A diferencia de RUT y
+    Cámara de Comercio (donde el PDF nativo fue el primer escenario
+    calibrado), aquí las 3 muestras reales disponibles son las 3
+    escaneadas — el camino OCR es el único calibrado contra un documento
+    real por ahora; el camino nativo reutiliza los mismos patrones de texto
+    sin haberlos confirmado contra una muestra nativa real.
+    """
+    import pdfplumber
+    from pdfplumber.utils.exceptions import PdfminerException
+
+    try:
+        with pdfplumber.open(pdf_path) as pdf:
+            paginas = [(p.extract_text() or "") for p in pdf.pages]
+    except PdfminerException as e:
+        causa_original = e.args[0] if e.args else None
+        if type(causa_original).__name__ == "PDFPasswordIncorrect":
+            return {
+                "archivo": pdf_path,
+                "estado": "BLOQUEADO",
+                "motivo_bloqueo": "archivo_protegido_con_contrasena",
+                "mensaje_usuario": (
+                    "El archivo PDF está protegido con contraseña y no puede procesarse. Debe "
+                    "cargar nuevamente el documento sin protección para continuar con el trámite."
+                ),
+            }
+        return {
+            "archivo": pdf_path,
+            "estado": "ERROR",
+            "motivo_bloqueo": "archivo_no_procesable",
+            "mensaje_usuario": "El archivo no pudo abrirse como PDF válido. Verifique el archivo y cárguelo nuevamente.",
+            "detalle_tecnico": str(causa_original),
+        }
+
+    pais_extranjero = detectar_pais_extranjero(paginas[0] if paginas else "")
+    if pais_extranjero:
+        return {
+            "archivo": pdf_path,
+            "estado": "PAIS_NO_SOPORTADO",
+            "pais_detectado": pais_extranjero,
+            "mensaje_usuario": (
+                f"Este documento menciona a {pais_extranjero}, no a Colombia. El proyecto "
+                "solo procesa proveedores nacionales (Colombia) — no se puede procesar."
+            ),
+        }
+
+    if paginas and len(paginas[0].strip()) >= 200:
+        resultado = {"archivo": pdf_path, "estado": "OK", "fuente": "nativo"}
+        resultado.update(parsear_certificacion_bancaria(paginas[0], fuente="nativo"))
+    else:
+        import pytesseract
+        from pdf2image import convert_from_path
+
+        paginas_img = convert_from_path(pdf_path, dpi=dpi)
+        if not paginas_img:
+            return {"archivo": pdf_path, "estado": "ERROR", "mensaje_usuario": "No se pudo rasterizar el PDF."}
+        imagen = paginas_img[0]
+        data = pytesseract.image_to_data(imagen, lang="spa", config="--psm 6", output_type=pytesseract.Output.DICT)
+        confs = [int(c) for c in data["conf"] if int(c) >= 0]
+        confianza_doc = (sum(confs) / len(confs)) if confs else 0.0
+
+        if confianza_doc < OCR_CONFIANZA_MINIMA_DOCUMENTO_CB:
+            texto_crudo = pytesseract.image_to_string(imagen, lang="spa", config="--psm 6")
+            return {
+                "archivo": pdf_path,
+                "estado": "OCR_BAJA_CONFIANZA",
+                "confianza_ocr_documento": round(confianza_doc, 1),
+                "umbral_minimo": OCR_CONFIANZA_MINIMA_DOCUMENTO_CB,
+                "mensaje_usuario": (
+                    "El documento escaneado tiene calidad de imagen insuficiente para extracción "
+                    "automática confiable. Requiere digitación manual."
+                ),
+                "texto_ocr_crudo": texto_crudo,
+            }
+
+        texto = pytesseract.image_to_string(imagen, lang="spa", config="--psm 6")
+
+        pais_extranjero = detectar_pais_extranjero(texto)
+        if pais_extranjero:
+            return {
+                "archivo": pdf_path,
+                "estado": "PAIS_NO_SOPORTADO",
+                "pais_detectado": pais_extranjero,
+                "confianza_ocr_documento": round(confianza_doc, 1),
+                "mensaje_usuario": (
+                    f"Este documento menciona a {pais_extranjero}, no a Colombia. El proyecto "
+                    "solo procesa proveedores nacionales (Colombia) — no se puede procesar."
+                ),
+            }
+        resultado = {
+            "archivo": pdf_path, "estado": "OK", "fuente": "ocr",
+            "confianza_ocr_documento": round(confianza_doc, 1),
+        }
+        resultado.update(parsear_certificacion_bancaria(texto, fuente="ocr"))
+        resultado["advertencias"].append(
+            "Extracción vía OCR (documento escaneado): todos los campos tienen confianza reducida "
+            "y deben confirmarse manualmente antes de actualizar el ERP."
+        )
+
+    vigencia = resultado.get("vigencia") or {}
+    if vigencia.get("vigente") is False:
+        resultado["estado"] = "RECHAZADO"
+        resultado["motivo_bloqueo"] = "documento_vencido"
+        resultado["mensaje_usuario"] = (
+            f"La certificación bancaria tiene {vigencia['dias_transcurridos']} días desde su "
+            f"expedición (máximo permitido: {vigencia['limite_dias']} días) — documento vencido, "
+            "debe reemplazarse por uno actualizado."
+        )
+
+    return resultado
