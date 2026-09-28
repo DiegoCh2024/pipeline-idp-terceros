@@ -300,6 +300,28 @@ afecta a una sección específica, se referencia desde ahí también.
     "más confiable definirlos después de correr las primeras extracciones que fijarlos a priori".
   - 18 pruebas Pytest nuevas (`tests/test_modulo4.py`, 60/60 en total). Regresión completa del
     notebook (31 celdas ejecutables, todas OK).
+- **Módulo 5 (ERP simulado y trazabilidad) construido — sección 19 del notebook.** Usa SQLite
+  (stdlib, sin dependencias nuevas) con dos tablas: `terceros` (el maestro) y `auditoria` (el log
+  de trazabilidad, indexado por código de trámite y versión). `calcular_delta` es el mismo motor
+  reutilizado para los dos propósitos que pide la ficha (sección 5): comparar una actualización
+  de tercero contra el maestro existente (`registrar_en_erp`), y comparar versiones sucesivas de
+  un mismo trámite en su ciclo de corrección (`registrar_correccion_tramite`, que no toca el
+  maestro porque el trámite aún no está aprobado). `procesar_decision_modulo4` conecta
+  directamente con la salida del Módulo 4: aprobación automática escribe en el ERP con su
+  trazabilidad completa; revisión humana no toca el maestro todavía.
+  - **Regla de negocio de la ficha implementada literalmente (sección 2, casilla 53):** un cambio
+    en `banderas_tributarias` (responsabilidades DIAN) se marca con `impacto: "alto"` en la
+    auditoría, distinto de un cambio menor como una dirección — probado tanto con datos
+    sintéticos como con un RUT real (el registro completo del tercero, incluyendo el desglose de
+    responsabilidades tributarias, se escribió correctamente en el ERP simulado y quedó
+    trazado campo por campo).
+  - 13 pruebas Pytest nuevas (`tests/test_modulo5.py`, 73/73 en total, cada una con su propia
+    base de datos SQLite en memoria para no interferir entre sí). Regresión completa del
+    notebook (38 celdas ejecutables, todas OK).
+  - **Pendiente documentado (sección 19.8 del notebook):** todavía no existe el flujo de
+    aprobación manual — cuando el Módulo 4 decide revisión humana, este módulo solo deja
+    constancia de que no se escribió nada; falta la pieza donde un revisor humano aprueba o
+    corrige el trámite y entonces sí se llama a `registrar_en_erp`.
 
 ---
 

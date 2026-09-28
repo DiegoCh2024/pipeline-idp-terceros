@@ -50,6 +50,10 @@ MODULOS = {
         "celdas": [81, 83, 85],
         "imports_extra": "from .modulo3 import normalizar_texto_comparacion\n\n",
     },
+    "modulo5.py": {
+        "celdas": [91, 93, 95, 97, 99, 101],
+        "imports_extra": "",
+    },
 }
 
 

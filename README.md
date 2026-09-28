@@ -17,6 +17,7 @@ describe el *cómo* correr y navegar el código.
   (OCR de PDF escaneado) para extracción de texto.
 - **Gradio** para el prototipo interactivo del Módulo 1 (portal de carga).
 - **rapidfuzz** (Levenshtein/Jaro-Winkler) para el cruce difuso de texto del Módulo 3.
+- **SQLite** (stdlib de Python) para el ERP simulado y el log de trazabilidad del Módulo 5.
 - **Pytest** para las pruebas unitarias de la lógica de negocio.
 - Notebook de **Jupyter/Google Colab** como entorno de desarrollo y
   ejecución principal — pensado para que el equipo del proyecto (sin
@@ -29,8 +30,9 @@ Modulo2_Extraccion_RUT.ipynb   Notebook principal — FUENTE DE VERDAD del códi
                                 Contiene, en orden: catálogos DIAN, extracción de
                                 RUT (nativo + OCR), Cámara de Comercio, certificación
                                 bancaria, el prototipo Gradio del Módulo 1, el
-                                cruce/consolidación entre documentos del Módulo 3, y
-                                el score de confiabilidad + enrutamiento del Módulo 4.
+                                cruce/consolidación entre documentos del Módulo 3, el
+                                score de confiabilidad + enrutamiento del Módulo 4, y
+                                el ERP simulado + trazabilidad del Módulo 5.
 
 src/idp_terceros/               Espejo importable del notebook, GENERADO
     rut.py                      automáticamente (no editar a mano) para que el
@@ -39,6 +41,7 @@ src/idp_terceros/               Espejo importable del notebook, GENERADO
     modulo1.py
     modulo3.py
     modulo4.py
+    modulo5.py
     modulo1.py
 
 scripts/
