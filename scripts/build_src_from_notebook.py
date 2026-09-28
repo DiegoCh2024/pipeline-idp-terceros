@@ -46,6 +46,10 @@ MODULOS = {
         "celdas": [71, 73, 75],
         "imports_extra": "import re\nfrom rapidfuzz import fuzz\n\n",
     },
+    "modulo4.py": {
+        "celdas": [81, 83, 85],
+        "imports_extra": "from .modulo3 import normalizar_texto_comparacion\n\n",
+    },
 }
 
 

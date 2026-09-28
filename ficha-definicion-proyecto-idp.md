@@ -274,6 +274,32 @@ afecta a una sección específica, se referencia desde ahí también.
   - 18 pruebas Pytest nuevas (`tests/test_modulo3.py`), todas con datos sintéticos. Regresión
     completa del notebook (27 celdas ejecutables, todas OK) y prueba contra 5 trámites reales sin
     errores.
+- **Módulo 4 (Score de confiabilidad y enrutamiento) construido — sección 18 del notebook.**
+  Implementa las dos dimensiones independientes de la ficha (sección 4): `calcular_score_extraccion`
+  (confianza OCR ponderada por categoría A/B + completitud documental + score de cruce del
+  Módulo 3, con penalización por campos ajustados a mano) y `evaluar_compliance_simulado`
+  (bandera de riesgo aparte, nunca promediada con el score) — `decidir_enrutamiento` aplica la
+  regla de la ficha: coincidencia de compliance → siempre revisión humana; si no, score ≥95% →
+  aprobación automática, si no → revisión humana.
+  - **Ajuste hecho durante la construcción, no en el diseño original:** la primera versión de
+    `completitud_documental` restaba la ausencia de Cámara de Comercio con el mismo peso sin
+    importar el tipo de persona. Al probarlo con datos sintéticos se detectó que esto
+    dejaría a **toda persona natural que correctamente no aporta Cámara de Comercio (el caso más
+    común, ficha 1.1) con completitud capada a la mitad para siempre**, aunque no hizo nada mal —
+    un efecto no intencional del primer diseño, no algo que pidiera la ficha. Se corrigió dándole
+    un peso distinto según si el documento es obligatorio (jurídica, peso 2) u opcional (natural,
+    peso 0.5) — sigue bajando la completitud si falta (como pide la ficha), pero ya no castiga
+    igual una ausencia esperada que una ausencia real.
+  - **Validado contra los 5 trámites reales con RUT+CC+CB disponibles:** los 5 fueron a revisión
+    humana (score 62-69%), consistente con que sus documentos de Cámara de Comercio están
+    vencidos o son escaneados sin calibrar (Módulo 2) — el sistema se comporta de forma
+    conservadora ante documentos reales degradados, en vez de aprobar automáticamente por error.
+  - Explícitamente pendiente de calibrar (documentado en el notebook, sección 18.5): los pesos
+    de la fórmula, la penalización por ajuste manual y el umbral de aprobación automática son
+    valores iniciales razonables, no un ajuste estadístico — la ficha ya marca esto como
+    "más confiable definirlos después de correr las primeras extracciones que fijarlos a priori".
+  - 18 pruebas Pytest nuevas (`tests/test_modulo4.py`, 60/60 en total). Regresión completa del
+    notebook (31 celdas ejecutables, todas OK).
 
 ---
 
