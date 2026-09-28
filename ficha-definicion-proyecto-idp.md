@@ -246,6 +246,34 @@ afecta a una sección específica, se referencia desde ahí también.
   para persona natural, obligatoria para jurídica) y de certificación bancaria (obligatoria solo
   con transferencia) ya estaban implementadas desde antes; se confirmaron contra esta instrucción
   sin necesitar cambios.
+- **Módulo 3 (Consolidación y cruce entre documentos) construido — sección 17 del notebook.**
+  Implementa las reglas no bloqueantes de la ficha (sección 3): comparación difusa de razón
+  social (RUT vs Cámara de Comercio, con `rapidfuzz` — Levenshtein normalizado sobre texto
+  normalizado, para que "S.A.S." y "SAS" no cuenten como discrepancia), comparación exacta de
+  código CIIU, comparación del titular de la certificación bancaria contra la razón social **o**
+  cualquier representante legal (toma el mejor candidato), y la consolidación deduplicada de
+  representantes legales (RUT hoja 3 + Cámara de Comercio, por número de identificación primero,
+  por similitud de nombre como respaldo) — cualquier persona presente en un solo documento queda
+  señalada explícitamente, tal como pide la ficha.
+  - **Hallazgo real al validar contra los 8 trámites completos disponibles (RUT+CC+CB):** el
+    cruce detectó automáticamente un certificado bancario defectuoso — Bancolombia emitió el
+    documento con el placeholder de plantilla **"APRECIADO USUARIO"** en el lugar del nombre del
+    titular (no es un error de nuestra extracción; el texto crudo del PDF literalmente dice eso).
+    El Módulo 3 lo marcó correctamente como discrepancia para revisión humana en vez de aceptarlo
+    o fallar silenciosamente — validación en vivo de que el diseño funciona ante un documento
+    fuente genuinamente malo, no solo ante datos sintéticos.
+  - **Decisión documentada, no implementada: detección de litigios/embargos de Cámara de
+    Comercio.** Se revisaron los 8 certificados reales buscando esa sección; ninguno la tiene
+    poblada, y las coincidencias de palabras como "litigio" vienen de cláusulas estándar de poder
+    del representante legal, no de anotaciones reales — un detector por palabras clave
+    produciría falsos positivos confirmados con estos mismos documentos. Queda como limitación
+    documentada (sección 17.6 del notebook) hasta tener una muestra real con esa sección poblada.
+  - **Limitación estructural:** los socios/accionistas solo tienen al RUT como fuente — ningún
+    certificado de Cámara de Comercio real del proyecto incluye tabla de accionistas para
+    sociedades S.A.S. (vive en el libro interno de la empresa, no es de registro público).
+  - 18 pruebas Pytest nuevas (`tests/test_modulo3.py`), todas con datos sintéticos. Regresión
+    completa del notebook (27 celdas ejecutables, todas OK) y prueba contra 5 trámites reales sin
+    errores.
 
 ---
 

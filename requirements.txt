@@ -2,4 +2,5 @@ pdfplumber
 pdf2image
 pytesseract
 gradio
+rapidfuzz
 pytest

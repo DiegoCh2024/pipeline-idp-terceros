@@ -42,6 +42,10 @@ MODULOS = {
         "celdas": [58, 60, 62],
         "imports_extra": "import re\nfrom datetime import datetime, timedelta\n\n",
     },
+    "modulo3.py": {
+        "celdas": [71, 73, 75],
+        "imports_extra": "import re\nfrom rapidfuzz import fuzz\n\n",
+    },
 }
 
 

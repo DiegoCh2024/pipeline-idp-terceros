@@ -16,6 +16,7 @@ describe el *cómo* correr y navegar el código.
 - **Python 3.13**, `pdfplumber` (PDF nativo) + `pytesseract`/`pdf2image`
   (OCR de PDF escaneado) para extracción de texto.
 - **Gradio** para el prototipo interactivo del Módulo 1 (portal de carga).
+- **rapidfuzz** (Levenshtein/Jaro-Winkler) para el cruce difuso de texto del Módulo 3.
 - **Pytest** para las pruebas unitarias de la lógica de negocio.
 - Notebook de **Jupyter/Google Colab** como entorno de desarrollo y
   ejecución principal — pensado para que el equipo del proyecto (sin
@@ -27,12 +28,15 @@ describe el *cómo* correr y navegar el código.
 Modulo2_Extraccion_RUT.ipynb   Notebook principal — FUENTE DE VERDAD del código.
                                 Contiene, en orden: catálogos DIAN, extracción de
                                 RUT (nativo + OCR), Cámara de Comercio, certificación
-                                bancaria, y el prototipo Gradio del Módulo 1.
+                                bancaria, el prototipo Gradio del Módulo 1, y el
+                                cruce/consolidación entre documentos del Módulo 3.
 
 src/idp_terceros/               Espejo importable del notebook, GENERADO
     rut.py                      automáticamente (no editar a mano) para que el
     camara_comercio.py          código se pueda importar desde pruebas y scripts
     certificacion_bancaria.py   sin depender de Jupyter.
+    modulo1.py
+    modulo3.py
     modulo1.py
 
 scripts/
