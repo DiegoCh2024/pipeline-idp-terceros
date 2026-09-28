@@ -72,7 +72,15 @@ MODULOS = {
             (60, "# PORTAL DEL PROVEEDOR"),
             (62, "def construir_payload_tercero"),
         ],
-        "imports_extra": "import re\nfrom datetime import datetime, timedelta\n\n",
+        "imports_extra": (
+            "import re\n"
+            "import gradio as gr\n"
+            "from datetime import datetime, timedelta\n"
+            "from .rut import extraer_rut\n"
+            "from .camara_comercio import extraer_camara_comercio, cruzar_rut_camara_comercio\n"
+            "from .certificacion_bancaria import extraer_certificacion_bancaria\n"
+            "from .modulo6 import guardar_documento, RUTA_BASE_REPOSITORIO\n\n"
+        ),
     },
     "modulo3.py": {
         "celdas": [

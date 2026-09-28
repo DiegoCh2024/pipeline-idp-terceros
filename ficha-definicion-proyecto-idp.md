@@ -337,10 +337,8 @@ afecta a una sección específica, se referencia desde ahí también.
   - 11 pruebas Pytest nuevas (`tests/test_modulo6.py`, 84/84 en total, cada una con su propio
     directorio temporal de `pytest`). Regresión completa del notebook (41 celdas ejecutables,
     todas OK).
-  - **Pendiente documentado (sección 20.4 del notebook):** las celdas de carga interactiva de
-    RUT/Cámara de Comercio/certificación bancaria (secciones 11, 14.6, 15.4) todavía no llaman a
-    `guardar_documento` — siguen guardando solo el resultado de la extracción, no una copia del
-    PDF original en el repositorio. Conectar esto es el siguiente paso natural.
+  - ~~Pendiente: las celdas de carga interactiva no llamaban a `guardar_documento`~~ — **resuelto**,
+    ver la entrada de "Conectar `guardar_documento`" más abajo.
 - **Flujo de revisión manual, tipificación y mejora continua construido (extensión del Módulo 1,
   sección 21 del notebook) — instrucción explícita del usuario tras completar los Módulos 3-6.**
   El pedido: poder visualizar documentos y datos para decidir si un trámite es apto o debe
@@ -389,6 +387,30 @@ afecta a una sección específica, se referencia desde ahí también.
     en silencio la primera vez). Se corrigió el script para que cada celda se referencie por
     (índice, marcador de contenido esperado) y falle con un error explícito si no coinciden, en
     vez de fallar silenciosamente ante una futura reestructuración del notebook.
+- **Conectar `guardar_documento` (Módulo 6) con la carga real del portal (Módulo 1) — hueco
+  pendiente desde el Módulo 6.** `cargar_rut`, `cargar_camara_comercio` y
+  `cargar_certificacion_bancaria` ahora archivan una copia del PDF original en
+  `/repositorio/{NIT}/{codigo_tramite}/` justo después de extraer, usando el NIT ya identificado
+  (del propio RUT para Cámara de Comercio y certificación bancaria, ya que se cargan después).
+  **Se archiva incluso cuando el documento resulta rechazado** (ej. un RUT vencido) — auditoría
+  también necesita poder verificar qué se intentó cargar y por qué se rechazó, no solo lo que
+  quedó aceptado; solo se omite el archivo si ni siquiera se pudo identificar el NIT (no hay bajo
+  qué carpeta guardarlo).
+  - **Hallazgo al escribir las pruebas: `modulo1.py` nunca fue realmente importable de forma
+    aislada.** `cargar_rut` y las demás funciones del portal usan `gr.update(...)` y llaman a
+    `extraer_rut`/`extraer_camara_comercio`/`cruzar_rut_camara_comercio`/
+    `extraer_certificacion_bancaria`, pero el módulo generado nunca importaba `gradio` ni esas
+    funciones de los otros módulos — funcionaba en el notebook solo porque ahí todo comparte un
+    mismo kernel (un solo espacio de nombres global), pero `from idp_terceros import modulo1` en
+    un script o prueba aislada habría fallado con `NameError` en cuanto se llamara cualquiera de
+    esas funciones. No se había detectado antes porque ninguna prueba las invocaba directamente.
+    Corregido agregando esas importaciones a `scripts/build_src_from_notebook.py`.
+  - Validado con un RUT real de punta a punta (no solo mocks): el archivo apareció exactamente en
+    `repositorio/{NIT}/{codigo_tramite}/{NIT}_RUT_v1.pdf`, tal como define la convención de la
+    ficha (sección 6.3).
+  - 4 pruebas Pytest nuevas (`tests/test_modulo1.py`, 108/108 en total, con `monkeypatch` sobre
+    los extractores y `guardar_documento` para probar la integración sin depender de un PDF
+    real). Regresión completa del notebook sin errores.
 
 ---
 

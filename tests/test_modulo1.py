@@ -72,3 +72,101 @@ def test_construir_payload_tercero_sin_camara_de_comercio_no_falla():
     payload = modulo1.construir_payload_tercero(tramite)
     assert payload["compliance"]["situacion_control_grupo_empresarial"] is None
     assert payload["compliance"]["representantes_legales_camara_comercio"] == []
+
+
+# ---------------------------------------------------------------------
+# Integración con el repositorio documental (Módulo 6): cada carga exitosa
+# debe archivar una copia del PDF original, no solo el dato extraído. Se usa
+# monkeypatch sobre extraer_rut/extraer_camara_comercio/extraer_certificacion_bancaria
+# y guardar_documento para probar la conexión sin depender de un PDF real.
+# ---------------------------------------------------------------------
+
+class _ArchivoFalso:
+    def __init__(self, ruta):
+        self.name = ruta
+
+
+def _preparar_repo_falso(monkeypatch, tmp_path):
+    llamadas = []
+    monkeypatch.setattr(
+        modulo1, "guardar_documento",
+        lambda ruta_base, nit, codigo, tipo, ruta_origen: llamadas.append(
+            {"ruta_base": ruta_base, "nit": nit, "codigo": codigo, "tipo": tipo, "ruta_origen": ruta_origen}
+        ) or {"valido": True, "ruta": "simulada.pdf", "version": 1},
+    )
+    monkeypatch.setattr(modulo1, "RUTA_BASE_REPOSITORIO", str(tmp_path / "repo"))
+    return llamadas
+
+
+def test_cargar_rut_archiva_el_documento_original(tmp_path, monkeypatch):
+    codigo = "TRM-ARCHIVO-RUT"
+    modulo1.TRAMITES[codigo] = {"codigo": codigo, "tipo_persona_esperado": "juridica"}
+    monkeypatch.setattr(
+        modulo1, "extraer_rut",
+        lambda ruta: {"estado": "OK", "tipo_persona": "juridica", "campos": {"nit": {"valor": "000000000"}}},
+    )
+    llamadas = _preparar_repo_falso(monkeypatch, tmp_path)
+
+    modulo1.cargar_rut(codigo, _ArchivoFalso(str(tmp_path / "original.pdf")))
+
+    assert len(llamadas) == 1
+    assert llamadas[0]["nit"] == "000000000"
+    assert llamadas[0]["codigo"] == codigo
+    assert llamadas[0]["tipo"] == "rut"
+
+
+def test_cargar_rut_sin_nit_no_archiva(tmp_path, monkeypatch):
+    codigo = "TRM-ARCHIVO-SIN-NIT"
+    modulo1.TRAMITES[codigo] = {"codigo": codigo, "tipo_persona_esperado": "natural"}
+    monkeypatch.setattr(
+        modulo1, "extraer_rut",
+        lambda ruta: {"estado": "DOCUMENTO_NO_VALIDO", "mensaje_usuario": "no es un RUT", "campos": {}},
+    )
+    llamadas = _preparar_repo_falso(monkeypatch, tmp_path)
+
+    modulo1.cargar_rut(codigo, _ArchivoFalso(str(tmp_path / "original.pdf")))
+
+    assert llamadas == []  # no hay NIT bajo el cual archivar
+
+
+def test_cargar_camara_comercio_usa_el_nit_del_rut_ya_cargado(tmp_path, monkeypatch):
+    codigo = "TRM-ARCHIVO-CC"
+    modulo1.TRAMITES[codigo] = {
+        "codigo": codigo,
+        "rut_resultado": {"campos": {"nit": {"valor": "000000000"}}},
+    }
+    monkeypatch.setattr(
+        modulo1, "extraer_camara_comercio",
+        lambda ruta: {"estado": "OK", "campos": {"nit": {"valor": "000000000"}}},
+    )
+    monkeypatch.setattr(
+        modulo1, "cruzar_rut_camara_comercio",
+        lambda rut, cc: {"aplica": True, "coincide": True, "nit_rut": "000000000"},
+    )
+    llamadas = _preparar_repo_falso(monkeypatch, tmp_path)
+
+    modulo1.cargar_camara_comercio(codigo, _ArchivoFalso(str(tmp_path / "original.pdf")))
+
+    assert len(llamadas) == 1
+    assert llamadas[0]["nit"] == "000000000"
+    assert llamadas[0]["tipo"] == "camara_comercio"
+
+
+def test_cargar_certificacion_bancaria_archiva_el_documento(tmp_path, monkeypatch):
+    codigo = "TRM-ARCHIVO-CB"
+    modulo1.TRAMITES[codigo] = {
+        "codigo": codigo,
+        "rut_resultado": {"campos": {"nit": {"valor": "000000000"}, "dv": {"valor": "8"}}},
+    }
+    monkeypatch.setattr(
+        modulo1, "extraer_certificacion_bancaria",
+        lambda ruta: {"estado": "OK", "fuente": "nativo", "campos": {
+            "numero_identificacion_titular": {"valor": "000000000"},
+        }, "advertencias": []},
+    )
+    llamadas = _preparar_repo_falso(monkeypatch, tmp_path)
+
+    modulo1.cargar_certificacion_bancaria(codigo, _ArchivoFalso(str(tmp_path / "original.pdf")))
+
+    assert len(llamadas) == 1
+    assert llamadas[0]["tipo"] == "certificacion_bancaria"

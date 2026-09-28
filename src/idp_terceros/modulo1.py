@@ -4,7 +4,12 @@
 # Regenerar con: python scripts/build_src_from_notebook.py
 
 import re
+import gradio as gr
 from datetime import datetime, timedelta
+from .rut import extraer_rut
+from .camara_comercio import extraer_camara_comercio, cruzar_rut_camara_comercio
+from .certificacion_bancaria import extraer_certificacion_bancaria
+from .modulo6 import guardar_documento, RUTA_BASE_REPOSITORIO
 
 # =====================================================================
 # "ERP simulado" mínimo — solo para demostrar la regla de duplicidad del
@@ -181,6 +186,14 @@ def cargar_rut(codigo, archivo):
     tramite["rut_resultado"] = resultado
     tramite["rut_archivo_ruta"] = ruta_archivo  # para poder visualizarlo en revisión manual (Módulo 1 ext.)
 
+    # Archivar el original en el repositorio documental (Módulo 6) -- se guarda pase o no
+    # la validación, porque auditoría también necesita poder verificar un documento que se
+    # cargó y fue rechazado (ej. un RUT vencido), no solo los que quedaron aceptados. Solo
+    # se omite si ni siquiera se pudo identificar el NIT (no hay bajo qué carpeta archivarlo).
+    nit_para_repo = (resultado.get("campos", {}).get("nit") or {}).get("valor")
+    if nit_para_repo:
+        guardar_documento(RUTA_BASE_REPOSITORIO, nit_para_repo, codigo, "rut", ruta_archivo)
+
     # Cualquier estado que no sea una extracción normal se trata como
     # bloqueante: además del bloqueo por contraseña y el error técnico, un
     # documento de otro país, que no parece un RUT colombiano, o con
@@ -231,6 +244,10 @@ def cargar_camara_comercio(codigo, archivo):
     resultado = extraer_camara_comercio(ruta_archivo)
     tramite["cc_resultado"] = resultado
     tramite["cc_archivo_ruta"] = ruta_archivo
+
+    nit_para_repo = ((tramite.get("rut_resultado") or {}).get("campos", {}).get("nit") or {}).get("valor")
+    if nit_para_repo:
+        guardar_documento(RUTA_BASE_REPOSITORIO, nit_para_repo, codigo, "camara_comercio", ruta_archivo)
 
     if resultado.get("estado") in ("BLOQUEADO", "ERROR", "RECHAZADO", "PENDIENTE_OCR", "DOCUMENTO_NO_VALIDO", "PAIS_NO_SOPORTADO"):
         return f"❌ {resultado.get('mensaje_usuario', resultado.get('estado'))}", gr.update(visible=False)
@@ -322,6 +339,10 @@ def cargar_certificacion_bancaria(codigo, archivo):
     resultado = extraer_certificacion_bancaria(ruta)
     tramite["cert_bancaria_resultado"] = resultado
     tramite["cb_archivo_ruta"] = ruta
+
+    nit_para_repo = ((tramite.get("rut_resultado") or {}).get("campos", {}).get("nit") or {}).get("valor")
+    if nit_para_repo:
+        guardar_documento(RUTA_BASE_REPOSITORIO, nit_para_repo, codigo, "certificacion_bancaria", ruta)
 
     if resultado.get("estado") in ("BLOQUEADO", "ERROR", "RECHAZADO", "OCR_BAJA_CONFIANZA", "DOCUMENTO_NO_VALIDO", "PAIS_NO_SOPORTADO"):
         return f"❌ {resultado.get('mensaje_usuario', resultado.get('estado'))}", gr.update(visible=False)
