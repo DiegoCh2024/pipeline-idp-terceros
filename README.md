@@ -11,6 +11,31 @@ las reglas de negocio y el registro histórico de decisiones técnicas es
 esa ficha es la fuente de verdad del *qué* y el *por qué*; este README
 describe el *cómo* correr y navegar el código.
 
+## Estado actual del proyecto
+
+Todos los módulos de la ficha están construidos y probados (108 pruebas
+Pytest, regresión completa del notebook sin errores):
+
+| Módulo | Estado |
+|---|---|
+| 1 — Portal de carga (prototipo Gradio) | Construido, con pestaña de revisión manual |
+| 2 — Extracción (RUT, Cámara de Comercio, certificación bancaria) | Construido |
+| 3 — Consolidación y cruce entre documentos | Construido |
+| 4 — Score de confiabilidad y enrutamiento | Construido |
+| 5 — ERP simulado y trazabilidad | Construido |
+| 6 — Repositorio documental | Construido, conectado a la carga real |
+| Extensión — Revisión manual, tipificación y mejora continua | Construido |
+
+**Pendiente conocido (no bloqueante, documentado en la ficha):**
+- Calibrar el escenario de Cámara de Comercio **escaneada** (OCR) — ya hay 2
+  certificados reales sin calibrar disponibles para cuando se retome.
+- Calibrar los pesos del score de confiabilidad (Módulo 4) contra un volumen
+  real de trámites — hoy son valores iniciales razonables, no un ajuste
+  estadístico.
+- Flujo de aprobación manual del Módulo 4 → Módulo 5 conectado; falta la UI
+  de un panel de administración más completo (reenvío, eliminación,
+  métricas de gestión) — fuera de alcance obligatorio del demo.
+
 ## Stack
 
 - **Python 3.13**, `pdfplumber` (PDF nativo) + `pytesseract`/`pdf2image`
@@ -48,7 +73,6 @@ src/idp_terceros/               Espejo importable del notebook, GENERADO
     modulo5.py
     modulo6.py
     modulo7.py                  Revisión manual, tipificación y mejora continua.
-    modulo1.py
 
 scripts/
     build_src_from_notebook.py  Regenera src/idp_terceros/ a partir de las celdas
