@@ -322,6 +322,25 @@ afecta a una sección específica, se referencia desde ahí también.
     aprobación manual — cuando el Módulo 4 decide revisión humana, este módulo solo deja
     constancia de que no se escribió nada; falta la pieza donde un revisor humano aprueba o
     corrige el trámite y entonces sí se llama a `registrar_en_erp`.
+- **Módulo 6 (Repositorio documental) construido — sección 20 del notebook.** Dos decisiones de
+  diseño confirmadas con el usuario antes de construirlo (ficha, sección 6, "Preguntas por
+  resolver"): el repositorio se simula como **carpetas locales** (no un gestor documental
+  externo), y **no se implementa ninguna política de retención documental** — queda como nota de
+  diseño pendiente de definir con el director/asesor, sin bloquear la construcción.
+  - `validar_formato_documento` (ficha 6.1): rechaza cualquier formato distinto a PDF con mensaje
+    claro, antes de llegar al Módulo 2.
+  - `guardar_documento`/`siguiente_version_documento` (ficha 6.2/6.3): nomenclatura fija
+    `{NIT}_{TIPO}_v{n}.pdf` dentro de `/repositorio/{NIT}/{codigo_tramite}/`, calculando la
+    siguiente versión a partir de lo que ya existe en disco (no de un contador en memoria que se
+    perdería al reiniciar) — nunca sobrescribe una versión anterior, tal como exige la ficha para
+    no romper la trazabilidad frente a auditoría.
+  - 11 pruebas Pytest nuevas (`tests/test_modulo6.py`, 84/84 en total, cada una con su propio
+    directorio temporal de `pytest`). Regresión completa del notebook (41 celdas ejecutables,
+    todas OK).
+  - **Pendiente documentado (sección 20.4 del notebook):** las celdas de carga interactiva de
+    RUT/Cámara de Comercio/certificación bancaria (secciones 11, 14.6, 15.4) todavía no llaman a
+    `guardar_documento` — siguen guardando solo el resultado de la extracción, no una copia del
+    PDF original en el repositorio. Conectar esto es el siguiente paso natural.
 
 ---
 

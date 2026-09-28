@@ -9,6 +9,7 @@ venv/
 # Salidas generadas (no son código fuente, se regeneran al correr el notebook)
 resultados_extraccion_rut.json
 erp_simulado.db
+repositorio/
 
 # Documentos de identificación reales usados en pruebas (RUT, Cámara de Comercio,
 # certificaciones bancarias de proveedores) — nunca deben subirse a un repo,

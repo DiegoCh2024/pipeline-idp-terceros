@@ -31,8 +31,9 @@ Modulo2_Extraccion_RUT.ipynb   Notebook principal — FUENTE DE VERDAD del códi
                                 RUT (nativo + OCR), Cámara de Comercio, certificación
                                 bancaria, el prototipo Gradio del Módulo 1, el
                                 cruce/consolidación entre documentos del Módulo 3, el
-                                score de confiabilidad + enrutamiento del Módulo 4, y
-                                el ERP simulado + trazabilidad del Módulo 5.
+                                score de confiabilidad + enrutamiento del Módulo 4, el
+                                ERP simulado + trazabilidad del Módulo 5, y el
+                                repositorio documental del Módulo 6.
 
 src/idp_terceros/               Espejo importable del notebook, GENERADO
     rut.py                      automáticamente (no editar a mano) para que el
@@ -42,6 +43,7 @@ src/idp_terceros/               Espejo importable del notebook, GENERADO
     modulo3.py
     modulo4.py
     modulo5.py
+    modulo6.py
     modulo1.py
 
 scripts/

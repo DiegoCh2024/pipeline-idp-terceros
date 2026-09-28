@@ -54,6 +54,10 @@ MODULOS = {
         "celdas": [91, 93, 95, 97, 99, 101],
         "imports_extra": "",
     },
+    "modulo6.py": {
+        "celdas": [107, 109],
+        "imports_extra": "",
+    },
 }
 
 
