@@ -83,7 +83,18 @@ def sugerir_tipificaciones(tramite):
 # =====================================================================
 # MÓDULO 1 (EXT.) — CIERRE COMPLETO (conecta Módulos 3, 4 y 5)
 # =====================================================================
-CONEXION_ERP_DEMO = conectar_erp()
+
+def _conexion_erp_hilo():
+    """
+    Hueco real encontrado al probar la demo en Colab: Gradio ejecuta cada callback en un
+    hilo de trabajo distinto (vía anyio.to_thread.run_sync), y un objeto sqlite3.Connection
+    no se puede reutilizar entre hilos -- falla con
+    "SQLite objects created in a thread can only be used in that same thread". Antes se
+    guardaba una única conexión global (CONEXION_ERP_DEMO) creada en el hilo principal; se
+    reemplaza por abrir una conexión nueva cada vez que un callback la necesita -- abrir un
+    archivo SQLite es barato, y conectar_erp() ya es idempotente (CREATE TABLE IF NOT EXISTS).
+    """
+    return conectar_erp()
 
 
 def procesar_cierre_completo(codigo, nombre_diligencia, cargo_diligencia, veracidad):
@@ -105,7 +116,7 @@ def procesar_cierre_completo(codigo, nombre_diligencia, cargo_diligencia, veraci
     decision = resultado_modulo4["enrutamiento"]["decision"]
     if decision == "aprobacion_automatica":
         tramite["resultado_erp"] = procesar_decision_modulo4(
-            CONEXION_ERP_DEMO, resultado_cierre["erp"], codigo, resultado_modulo4,
+            _conexion_erp_hilo(), resultado_cierre["erp"], codigo, resultado_modulo4,
         )
         tramite["estado"] = "aprobado_automatico"
     else:

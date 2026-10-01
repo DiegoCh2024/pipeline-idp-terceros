@@ -444,6 +444,24 @@ afecta a una sección específica, se referencia desde ahí también.
   - 4 pruebas Pytest nuevas (`tests/test_modulo1.py`, 108/108 en total, con `monkeypatch` sobre
     los extractores y `guardar_documento` para probar la integración sin depender de un PDF
     real). Regresión completa del notebook sin errores.
+- **Bug real de concurrencia encontrado al correr la demo de verdad en Google Colab (no se había
+  visto en ninguna prueba local).** Al usar la pestaña "Revisión manual" (aprobar un trámite, y
+  también al pedir las métricas de tipificación), Gradio lanzó
+  `sqlite3.ProgrammingError: SQLite objects created in a thread can only be used in that same
+  thread`. Causa: Gradio ejecuta cada callback de botón en un hilo de trabajo distinto (vía
+  `anyio.to_thread.run_sync`), pero el Módulo 5 guardaba una única conexión SQLite
+  (`CONEXION_ERP_DEMO`) creada una sola vez en el hilo principal del notebook — y un objeto
+  `sqlite3.Connection` no se puede reutilizar desde un hilo distinto al que lo creó. Esto nunca
+  apareció en las pruebas de este proyecto porque todas llaman a las funciones directamente, sin
+  pasar por el despachador de eventos real de Gradio.
+  - **Corregido:** se reemplazó la conexión global única por `_conexion_erp_hilo()`, que abre una
+    conexión SQLite nueva cada vez que un callback la necesita, en el hilo donde realmente se usa
+    — abrir el archivo es barato y `conectar_erp()` ya es idempotente. Validado simulando el mismo
+    patrón de Gradio (llamar la función desde un hilo de trabajo distinto al que la definió) antes
+    de dar el fix por bueno.
+  - Aplica a los 4 puntos donde el prototipo escribe en el ERP simulado desde la interfaz:
+    `procesar_cierre_completo` (aprobación automática al cerrar el trámite), `accion_aprobar_revision_ui`,
+    `accion_devolver_revision_ui`, y el botón de métricas de recurrencia.
 
 ---
 
