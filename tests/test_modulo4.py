@@ -3,7 +3,7 @@
 Pruebas del Módulo 4 (score de confiabilidad y enrutamiento). Usa
 diccionarios sintéticos, igual que los demás tests de este proyecto.
 """
-from idp_terceros import modulo4
+from idp_terceros import modulo3, modulo4
 
 
 def _campo(valor, categoria="A", confianza=0.95):
@@ -156,3 +156,43 @@ def test_evaluar_modulo4_verifica_representantes_consolidados_no_solo_razon_soci
     resultado = modulo4.evaluar_modulo4(rut, None, None, reporte_cruce, medio_pago="tarjeta_credito")
     assert resultado["compliance"]["coincidencia"] is True
     assert resultado["enrutamiento"]["decision"] == "revision_humana"
+
+
+def test_caso_de_referencia_el_umbral_es_alcanzable():
+    """
+    Ningún trámite real de la muestra disponible (ver ficha, sección 7.1) alcanzó nunca la
+    aprobación automática -- las 5 Cámaras de Comercio reales están vencidas o sin OCR calibrado,
+    lo que le resta la mitad de la completitud documental sin importar qué tan bien se haya
+    extraído el resto. Este caso fija, como regresión, que el umbral del 95% SÍ es alcanzable por
+    construcción con un trámite completo y sin discrepancias -- para que un cambio futuro en la
+    fórmula no lo rompa sin que nadie se dé cuenta. Datos sintéticos, ninguna empresa real.
+    """
+    rut = {
+        "tipo_persona": "juridica", "estado_actual": [], "socios": [],
+        "representantes": [{"nombre_completo": "REPRESENTANTE SINTETICO UNO", "numero_identificacion": "10000003"}],
+        "campos": {
+            "nit": _campo("901234567"),
+            "razon_social": _campo("EMPRESA SINTETICA ZETA S.A.S."),
+            "actividad_principal_codigo": _campo("5229", categoria="B", confianza=0.9),
+            "direccion_principal": _campo("CALLE 93 N 11 30"),
+            "ciudad": _campo("Bogotá, D.C."),
+            "correo_electronico": _campo("correo@ejemplo.test"),
+            "telefono_1": _campo("6017431234"),
+        },
+    }
+    cc = {
+        "estado": "OK",
+        "campos": {
+            "razon_social": _campo("EMPRESA SINTETICA ZETA SAS"),
+            "ciiu_principal": _campo("5229", categoria="B", confianza=0.9),
+            "tamano_empresa": _campo("PEQUEÑA EMPRESA", categoria="B", confianza=0.9),
+        },
+        "representantes": [{"nombre": "Representante Sintetico Uno", "numero_identificacion": "10000003", "cargo": "Representante Legal"}],
+    }
+    cb = {"estado": "OK", "campos": {"nombre_titular": _campo("EMPRESA SINTETICA ZETA SAS", confianza=0.9)}}
+
+    reporte_cruce = modulo3.cruzar_documentos(rut, cc, cb)
+    resultado = modulo4.evaluar_modulo4(rut, cc, cb, reporte_cruce, medio_pago="tarjeta_credito")
+
+    assert resultado["score_extraccion"]["score"] >= 95
+    assert resultado["enrutamiento"]["decision"] == "aprobacion_automatica"

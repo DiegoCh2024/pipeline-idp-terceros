@@ -263,7 +263,8 @@ afecta a una sección específica, se referencia desde ahí también.
     o fallar silenciosamente — validación en vivo de que el diseño funciona ante un documento
     fuente genuinamente malo, no solo ante datos sintéticos.
   - **Decisión documentada, no implementada: detección de litigios/embargos de Cámara de
-    Comercio.** Se revisaron los 8 certificados reales buscando esa sección; ninguno la tiene
+    Comercio.** Se revisaron los 7 certificados reales disponibles (ver inventario, sección 7.1)
+    buscando esa sección; ninguno la tiene
     poblada, y las coincidencias de palabras como "litigio" vienen de cláusulas estándar de poder
     del representante legal, no de anotaciones reales — un detector por palabras clave
     produciría falsos positivos confirmados con estos mismos documentos. Queda como limitación
@@ -298,6 +299,18 @@ afecta a una sección específica, se referencia desde ahí también.
     de la fórmula, la penalización por ajuste manual y el umbral de aprobación automática son
     valores iniciales razonables, no un ajuste estadístico — la ficha ya marca esto como
     "más confiable definirlos después de correr las primeras extracciones que fijarlos a priori".
+  - **Caso de referencia agregado (sección 18.6 del notebook) — responde a la observación de que
+    ningún trámite real alcanzó nunca la aprobación automática.** Con los 5 trámites reales
+    disponibles, el score siempre cayó en 62-69%, lo que abre la pregunta legítima de si el
+    umbral de 95% es alcanzable en la práctica. Se construyó un trámite completo con datos
+    sintéticos realistas (ninguna empresa real) — RUT y Cámara de Comercio vigentes, sin
+    discrepancias entre documentos, sin campos ajustados a mano — y se corrió por el mismo
+    pipeline real (`cruzar_documentos` + `evaluar_modulo4`, no un atajo): alcanzó **96.8%** y
+    enrutó a `aprobacion_automatica`. Esto separa las dos preguntas que se estaban mezclando: el
+    umbral **sí es alcanzable por construcción**; que ningún caso real lo haya alcanzado todavía
+    es consecuencia de que las 5 Cámaras de Comercio reales disponibles están vencidas o
+    escaneadas sin OCR calibrado — una limitación de qué documentos reales hay disponibles hoy
+    (ver inventario, sección 7.1), no del diseño del umbral.
   - 18 pruebas Pytest nuevas (`tests/test_modulo4.py`, 60/60 en total). Regresión completa del
     notebook (31 celdas ejecutables, todas OK).
 - **Módulo 5 (ERP simulado y trazabilidad) construido — sección 19 del notebook.** Usa SQLite
@@ -501,6 +514,11 @@ Cada formulario generado desde el Backoffice recibe un **código único consecut
 - Permite ubicar el caso en el panel de administración (1.6) sin depender del nombre o NIT del proveedor
 - Queda como referencia en toda la trazabilidad del Módulo 5 (auditoría), así como en el ID de solicitud mencionado en la salida del Módulo 1
 - Debe generarse en el momento en que el analista completa el registro inicial en el Backoffice (1.0), antes de enviar el correo de invitación
+
+**Limitación de seguridad conocida (no resuelta, aceptable para el demo):** el código es
+secuencial y legible (`TRM-000001`, `TRM-000002`...), no un token aleatorio e impredecible, y no
+hay una verificación que invalide el enlace una vez el trámite ya se completó — ambas cosas
+harían que el código se pudiera adivinar o reutilizar en un escenario de producción real.
 
 ### Fases del formulario (lo que ve el proveedor al abrir el enlace)
 
@@ -918,6 +936,12 @@ No todo lo que necesita el formulario de terceros viene en los documentos fuente
 
 **Técnica:** distancia Levenshtein / Jaro-Winkler para comparar textos con tolerancia a errores menores de digitación u OCR.
 
+**Umbrales numéricos de aceptación (fijados en la construcción, antes no documentados aquí):**
+`UMBRAL_COINCIDENCIA_ALTA = 90` (score ≥90/100 se considera "mismo dato", ej. razón social) y
+`UMBRAL_COINCIDENCIA_MEDIA = 70` (entre 70 y 90: no es una discrepancia clara, pero se marca para
+revisión sugerida en vez de darse por buena automáticamente). Valores iniciales razonables, en el
+mismo estado de calibración que los pesos del Módulo 4 — ver limitación en la sección 4.2.
+
 **Salida esperada:**
 - Reporte de coincidencias/discrepancias por campo cruzado, con un puntaje de coincidencia (0-100%)
 - Lista consolidada y deduplicada de representantes y socios/accionistas, con su fuente documental
@@ -967,7 +991,7 @@ Esta dimensión no es un puntaje que se combine con el anterior — es una **ban
    - Score_extracción ≥ 95% → actualización automática al ERP simulado
    - Score_extracción < 95% → cola de revisión humana (aprobar / rechazar)
 
-**Pendiente:** calibrar los pesos (w1, w2, w3) y el valor de la penalización por ajuste manual con el set de prueba real — es más confiable definirlos después de correr las primeras extracciones que fijarlos a priori.
+**Pendiente:** calibrar los pesos (w1, w2, w3) y el valor de la penalización por ajuste manual con el set de prueba real — es más confiable definirlos después de correr las primeras extracciones que fijarlos a priori. **El umbral de 95% ya se demostró alcanzable por construcción** con un caso de referencia (notebook, sección 18.6) — ningún trámite real lo ha alcanzado todavía solo porque las Cámaras de Comercio reales disponibles están vencidas o sin OCR calibrado, no porque el umbral en sí sea irreal.
 
 ---
 
@@ -1033,6 +1057,28 @@ Esto conecta el documento físico con el código consecutivo (1.0.2) y su versi�
 | Documentos sintéticos | Generados con estructura real pero datos ficticios | Dar volumen y variar escenarios de robustez de forma controlada |
 | Documentos propios (RUT, Cámara de Comercio si aplica, certificación bancaria) | Reales | Validar con datos 100% autorizados sin ambigüedad |
 | Documentos de empresas conocidas por relación comercial | Reales, con consentimiento explícito y por escrito | Ampliar variedad de formatos reales |
+
+### 7.1 Inventario verificado de documentos reales (a la fecha)
+
+Conteo exacto, re-verificado directamente contra los archivos disponibles — para poder citar un
+`n` concreto junto a cualquier métrica en el informe o la sustentación, en vez de una cifra
+aproximada:
+
+| Tipo de documento | Reales disponibles | Trámites con los 3 documentos completos (RUT+CC+CB) |
+|---|---|---|
+| RUT (PDF nativo) | 15 | — |
+| RUT (escaneado, OCR) | 1 | — |
+| Cámara de Comercio | 7 (2 de ellos escaneados, sin OCR calibrado — ver Módulo 2) | — |
+| Certificación bancaria | 8 (4 bancos distintos: Bancolombia, Itaú, Banco de Bogotá, Davivienda) | — |
+| **Trámites completos (mismo NIT con los 3 documentos)** | — | **5** |
+
+Este es el `n` que respalda las pruebas de extremo a extremo de los Módulos 2-4 citadas en el
+registro de cambios de abajo. Cualquier cifra distinta mencionada en una revisión externa del
+proyecto (por ejemplo, un conteo de 8 trámites completos o 12 certificaciones bancarias) **no
+coincide con este inventario** y debe aclararse antes de citarla en la sustentación — o bien
+faltan documentos reales por incorporar al proyecto, o la cifra de esa revisión partía de otra
+base. Mientras no se resuelva esa diferencia, el número que se puede sustentar con evidencia
+verificable es el de esta tabla.
 
 **Nota de gobernanza de datos:** para cualquier documento o resultado que se muestre en el informe o sustentación, enmascarar parcialmente los campos sensibles (ej. "NIT: 900.***.***-1").
 

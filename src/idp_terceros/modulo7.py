@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # ARCHIVO GENERADO — no editar a mano.
-# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 111, 113, 115, 117, 119)
+# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 113, 115, 117, 119, 121)
 # Regenerar con: python scripts/build_src_from_notebook.py
 
 from .modulo1 import TRAMITES, construir_payload_tercero, cerrar_tramite

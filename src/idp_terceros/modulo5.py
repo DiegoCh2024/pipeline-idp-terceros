@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # ARCHIVO GENERADO — no editar a mano.
-# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 87, 89, 91, 93, 95, 97)
+# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 89, 91, 93, 95, 97, 99)
 # Regenerar con: python scripts/build_src_from_notebook.py
 
 # =====================================================================

@@ -100,29 +100,29 @@ MODULOS = {
     },
     "modulo5.py": {
         "celdas": [
-            (87, "# MÓDULO 5 — ESQUEMA Y CONEXIÓN"),
-            (89, "# MÓDULO 5 — MOTOR DE DELTAS"),
-            (91, "# MÓDULO 5 — MAESTRO DE TERCEROS"),
-            (93, "# MÓDULO 5 — CICLO DE CORRECCIÓN DE TRÁMITES"),
-            (95, "# MÓDULO 5 — CONSULTA DE TRAZABILIDAD"),
-            (97, "# MÓDULO 5 — ORQUESTADOR (integración con el Módulo 4)"),
+            (89, "# MÓDULO 5 — ESQUEMA Y CONEXIÓN"),
+            (91, "# MÓDULO 5 — MOTOR DE DELTAS"),
+            (93, "# MÓDULO 5 — MAESTRO DE TERCEROS"),
+            (95, "# MÓDULO 5 — CICLO DE CORRECCIÓN DE TRÁMITES"),
+            (97, "# MÓDULO 5 — CONSULTA DE TRAZABILIDAD"),
+            (99, "# MÓDULO 5 — ORQUESTADOR (integración con el Módulo 4)"),
         ],
         "imports_extra": "",
     },
     "modulo6.py": {
         "celdas": [
-            (103, "# MÓDULO 6 — RESTRICCIÓN DE FORMATO DE CARGA"),
-            (105, "# MÓDULO 6 — NOMENCLATURA Y ALMACENAMIENTO"),
+            (105, "# MÓDULO 6 — RESTRICCIÓN DE FORMATO DE CARGA"),
+            (107, "# MÓDULO 6 — NOMENCLATURA Y ALMACENAMIENTO"),
         ],
         "imports_extra": "",
     },
     "modulo7.py": {
         "celdas": [
-            (111, "# MÓDULO 1 (EXT.) — CATÁLOGO DE TIPIFICACIÓN Y DETECTORES DE CALIDAD"),
-            (113, "# MÓDULO 1 (EXT.) — CIERRE COMPLETO"),
-            (115, "# MÓDULO 1 (EXT.) — PERSISTENCIA DE REVISIÓN MANUAL"),
-            (117, "# MÓDULO 1 (EXT.) — DECISIÓN DE REVISIÓN MANUAL"),
-            (119, "# MÓDULO 1 (EXT.) — MÉTRICAS DE MEJORA CONTINUA"),
+            (113, "# MÓDULO 1 (EXT.) — CATÁLOGO DE TIPIFICACIÓN Y DETECTORES DE CALIDAD"),
+            (115, "# MÓDULO 1 (EXT.) — CIERRE COMPLETO"),
+            (117, "# MÓDULO 1 (EXT.) — PERSISTENCIA DE REVISIÓN MANUAL"),
+            (119, "# MÓDULO 1 (EXT.) — DECISIÓN DE REVISIÓN MANUAL"),
+            (121, "# MÓDULO 1 (EXT.) — MÉTRICAS DE MEJORA CONTINUA"),
         ],
         "imports_extra": (
             "from .modulo1 import TRAMITES, construir_payload_tercero, cerrar_tramite\n"
