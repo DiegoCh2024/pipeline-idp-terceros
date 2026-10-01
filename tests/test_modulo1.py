@@ -170,3 +170,41 @@ def test_cargar_certificacion_bancaria_archiva_el_documento(tmp_path, monkeypatc
 
     assert len(llamadas) == 1
     assert llamadas[0]["tipo"] == "certificacion_bancaria"
+
+
+# ---------------------------------------------------------------------
+# _documentos_no_aptos_para_envio — defensa en profundidad contra un
+# documento vencido, incluso si un extractor olvidara fijar estado=RECHAZADO
+# (hueco real encontrado con el camino OCR de RUT, ver extraer_rut_ocr).
+# ---------------------------------------------------------------------
+
+def test_documento_vencido_bloquea_aunque_estado_no_sea_rechazado():
+    tramite = {
+        "rut_resultado": {"estado": "OK_OCR", "vigencia": {"vigente": False, "dias_transcurridos": 106, "limite_dias": 90}},
+        "cc_resultado": None,
+        "cert_bancaria_resultado": None,
+    }
+    problemas = modulo1._documentos_no_aptos_para_envio(tramite)
+    assert len(problemas) == 1
+    assert "RUT" in problemas[0]
+
+
+def test_documento_vigente_no_bloquea():
+    tramite = {
+        "rut_resultado": {"estado": "OK", "vigencia": {"vigente": True, "dias_transcurridos": 10, "limite_dias": 90}},
+        "cc_resultado": None,
+        "cert_bancaria_resultado": None,
+    }
+    assert modulo1._documentos_no_aptos_para_envio(tramite) == []
+
+
+def test_cerrar_tramite_bloquea_rut_ocr_vencido_de_punta_a_punta():
+    codigo = "TRM-OCR-VENCIDO"
+    modulo1.TRAMITES[codigo] = {
+        "codigo": codigo,
+        "rut_resultado": {"estado": "OK_OCR", "vigencia": {"vigente": False, "dias_transcurridos": 106, "limite_dias": 90}},
+        "cc_resultado": None,
+        "cert_bancaria_resultado": None,
+    }
+    resultado = modulo1.cerrar_tramite(codigo, "Juan Perez", "Gerente", True)
+    assert "error" in resultado

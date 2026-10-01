@@ -1158,6 +1158,23 @@ def extraer_rut_ocr(pdf_path, dpi=300):
     fecha_gen_solo_fecha = fecha_gen.split()[0] if fecha_gen else None
     resultado["vigencia"] = validar_vigencia_rut(fecha_gen_solo_fecha)
 
+    # Misma regla BLOQUEANTE que el camino nativo (ver extraer_rut) -- hueco real
+    # encontrado al construir la matriz de cobertura: este camino calculaba la
+    # vigencia pero nunca la usaba para rechazar, así que un RUT escaneado vencido
+    # quedaba como "OK_OCR" en vez de "RECHAZADO" (confirmado con un documento real,
+    # 106 días vencido). La interfaz del portal igual lo bloqueaba por una revisión
+    # de vigencia aparte, pero cerrar_tramite -- la defensa en profundidad agregada
+    # para el camino nativo -- solo miraba el estado, así que este caso se le
+    # escapaba por completo y el trámite se podía cerrar igual.
+    if resultado["vigencia"].get("vigente") is False:
+        resultado["estado"] = "RECHAZADO"
+        resultado["motivo_bloqueo"] = "documento_vencido"
+        resultado["mensaje_usuario"] = (
+            f"El RUT tiene {resultado['vigencia']['dias_transcurridos']} días desde su generación "
+            f"(máximo permitido: {resultado['vigencia']['limite_dias']} días) — documento vencido, "
+            "debe reemplazarse por uno actualizado antes de continuar."
+        )
+
     return resultado
 
 

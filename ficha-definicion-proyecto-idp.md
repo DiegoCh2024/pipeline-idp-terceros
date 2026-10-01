@@ -291,26 +291,46 @@ afecta a una sección específica, se referencia desde ahí también.
     un peso distinto según si el documento es obligatorio (jurídica, peso 2) u opcional (natural,
     peso 0.5) — sigue bajando la completitud si falta (como pide la ficha), pero ya no castiga
     igual una ausencia esperada que una ausencia real.
-  - **Validado contra los 5 trámites reales con RUT+CC+CB disponibles:** los 5 fueron a revisión
-    humana (score 62-69%), consistente con que sus documentos de Cámara de Comercio están
-    vencidos o son escaneados sin calibrar (Módulo 2) — el sistema se comporta de forma
-    conservadora ante documentos reales degradados, en vez de aprobar automáticamente por error.
+  - **Corrección importante sobre cómo se había descrito esta validación.** Una ronda anterior
+    probó los 5 trámites reales llamando directamente a `cruzar_documentos`/`evaluar_modulo4`
+    (prueba de componente, saltándose el portal) y concluyó "los 5 fueron a revisión humana con
+    score 62-69%". Al construir la matriz de cobertura (sección 7.2) se corrió el flujo real
+    completo del portal (`cargar_rut` → `cargar_camara_comercio` → `cargar_certificacion_bancaria`
+    → `cerrar_tramite`) sobre los mismos 5, y la conclusión correcta es otra: **ninguno de los 5
+    llega siquiera a que el Módulo 4 calcule un score** — los 5 quedan bloqueados antes, en la
+    carga de un documento:
+    - `901.***.**56` → bloqueado en el RUT (vencido, 861 días).
+    - `900.***.**97` y `900.***.**44` → bloqueados en Cámara de Comercio (vencida).
+    - `902.***.**27` → bloqueado en Cámara de Comercio (escaneada, sin OCR calibrado).
+    - `830.***.**77` → su RUT y su Cámara de Comercio sí están vigentes, pero queda bloqueado en la
+      certificación bancaria (vencida).
+    La prueba anterior (probar Módulo 3/4 en aislamiento, pasando por alto el portal) sigue siendo
+    válida como prueba de componente y se mantiene en el notebook, pero debe leerse como eso — no
+    como lo que produciría el flujo real de punta a punta, que es más estricto.
   - Explícitamente pendiente de calibrar (documentado en el notebook, sección 18.5): los pesos
     de la fórmula, la penalización por ajuste manual y el umbral de aprobación automática son
     valores iniciales razonables, no un ajuste estadístico — la ficha ya marca esto como
     "más confiable definirlos después de correr las primeras extracciones que fijarlos a priori".
   - **Caso de referencia agregado (sección 18.6 del notebook) — responde a la observación de que
-    ningún trámite real alcanzó nunca la aprobación automática.** Con los 5 trámites reales
-    disponibles, el score siempre cayó en 62-69%, lo que abre la pregunta legítima de si el
-    umbral de 95% es alcanzable en la práctica. Se construyó un trámite completo con datos
-    sintéticos realistas (ninguna empresa real) — RUT y Cámara de Comercio vigentes, sin
+    ningún trámite real alcanzó nunca la aprobación automática.** Dado que ningún trámite real
+    llega siquiera al Módulo 4 (punto anterior), la pregunta de si el umbral de 95% es alcanzable
+    en la práctica solo se puede responder por construcción. Se armó un trámite completo con
+    datos sintéticos realistas (ninguna empresa real) — RUT y Cámara de Comercio vigentes, sin
     discrepancias entre documentos, sin campos ajustados a mano — y se corrió por el mismo
     pipeline real (`cruzar_documentos` + `evaluar_modulo4`, no un atajo): alcanzó **96.8%** y
-    enrutó a `aprobacion_automatica`. Esto separa las dos preguntas que se estaban mezclando: el
-    umbral **sí es alcanzable por construcción**; que ningún caso real lo haya alcanzado todavía
-    es consecuencia de que las 5 Cámaras de Comercio reales disponibles están vencidas o
-    escaneadas sin OCR calibrado — una limitación de qué documentos reales hay disponibles hoy
-    (ver inventario, sección 7.1), no del diseño del umbral.
+    enrutó a `aprobacion_automatica`. El umbral **sí es alcanzable por construcción**; que ningún
+    caso real lo haya alcanzado todavía es consecuencia de qué documentos reales hay disponibles
+    hoy (ver inventario y matriz de cobertura, secciones 7.1 y 7.2), no del diseño del umbral.
+  - **Dos huecos reales encontrados al construir la matriz de cobertura (no relacionados con el
+    umbral, pero descubiertos en el mismo ejercicio):** el camino OCR de `extraer_rut` (RUT
+    escaneado) calculaba la vigencia pero nunca la usaba para rechazar — confirmado con un
+    documento real vencido 106 días que pasaba como `OK_OCR` en vez de `RECHAZADO`. Peor aún, la
+    defensa en profundidad de `cerrar_tramite` (agregada en la ronda anterior) solo miraba el
+    campo `estado`, así que este caso se le escapaba igual y el trámite se podía cerrar completo.
+    Corregido en ambos lugares: `extraer_rut_ocr` ahora aplica la misma regla bloqueante que el
+    camino nativo, y `_documentos_no_aptos_para_envio` ahora revisa la vigencia directamente,
+    no solo el campo `estado` — para que un futuro extractor que olvide fijar `RECHAZADO`
+    correctamente no vuelva a abrir el mismo hueco en silencio.
   - 18 pruebas Pytest nuevas (`tests/test_modulo4.py`, 60/60 en total). Regresión completa del
     notebook (31 celdas ejecutables, todas OK).
 - **Módulo 5 (ERP simulado y trazabilidad) construido — sección 19 del notebook.** Usa SQLite
@@ -1079,6 +1099,95 @@ coincide con este inventario** y debe aclararse antes de citarla en la sustentac
 faltan documentos reales por incorporar al proyecto, o la cifra de esa revisión partía de otra
 base. Mientras no se resuelva esa diferencia, el número que se puede sustentar con evidencia
 verificable es el de esta tabla.
+
+### 7.2 Matriz de cobertura de pruebas (por documento, vigencia, calidad y resultado)
+
+Desglose por documento individual — no solo por trámite completo — para poder ver exactamente
+qué combinación de (tipo de documento × vigencia × calidad de extracción) ya tiene evidencia real
+y cuál no. Extraído corriendo el pipeline real sobre cada documento del inventario (sección 7.1).
+
+**RUT (15 nativos + los que el propio sistema detecta como escaneados):**
+
+| NIT | Tipo persona | Fuente | Vigencia | Resultado |
+|---|---|---|---|---|
+| 900.***.**44 | jurídica | nativo | vigente (40 d) | OK |
+| 900.***.**97 | jurídica | nativo | vigente (14 d) | OK |
+| 901.***.**76 | jurídica | nativo | vigente (29 d) | OK |
+| 902.***.**27 | jurídica | nativo | vigente (16 d) | OK |
+| 830.***.**77 | jurídica | nativo | vigente (28 d) | OK |
+| PN-1 | natural | nativo | vigente (37 d) | OK |
+| PN-2 | natural | nativo | vigente (34 d) | OK |
+| 900.***.**33 | jurídica | nativo | **vencido (266 d)** | RECHAZADO |
+| 900.***.**36 | jurídica | nativo | **vencido (777 d)** | RECHAZADO |
+| 901.***.**56 | jurídica | nativo | **vencido (861 d)** | RECHAZADO |
+| 800.***.**55 | jurídica | **escaneado (OCR)** | **vencido (106 d)** | RECHAZADO *(corregido en esta ronda — ver hallazgo abajo)* |
+| PN-3 | natural | escaneado (OCR) | indeterminada | OK_OCR (fecha no legible con confianza) |
+| PN-4 | natural | escaneado (OCR) | indeterminada | OK_OCR (fecha no legible con confianza) |
+| 900.***.**00 | — | escaneado (OCR) | — | OCR_BAJA_CONFIANZA (calidad de imagen insuficiente) |
+| 188.***.**89 | — | nativo | — | PAÍS_NO_SOPORTADO |
+
+**Cámara de Comercio (7):**
+
+| NIT | Fuente | Vigencia | Resultado |
+|---|---|---|---|
+| 830.***.**77 | nativo | vigente (28 d) | OK |
+| 901.***.**76 | nativo (Superintendencia Financiera, formato distinto) | indeterminada | OK (sin fecha de expedición legible) |
+| 900.***.**97 | nativo | **vencida (35 d)** | RECHAZADO |
+| 900.***.**44 | nativo | **vencida (36 d)** | RECHAZADO |
+| 901.***.**56 | nativo | **vencida (860 d)** | RECHAZADO |
+| 900.***.**36 | escaneado | sin calibrar | PENDIENTE_OCR |
+| 902.***.**27 | escaneado | sin calibrar | PENDIENTE_OCR |
+
+**Certificación bancaria (8):**
+
+| NIT | Fuente | Vigencia | Resultado |
+|---|---|---|---|
+| PN-2 | nativo | vigente (16 d) | OK |
+| 902.***.**27 | nativo | vigente (16 d) | OK |
+| 900.***.**97 | nativo | **vencida (35 d)** | RECHAZADO |
+| 901.***.**56 | nativo | **vencida (861 d)** | RECHAZADO |
+| PN-1 | OCR | **vencida (37 d)** | RECHAZADO |
+| 830.***.**77 | OCR | **vencida (36 d)** | RECHAZADO |
+| 900.***.**44 | OCR | **vencida (48 d)** | RECHAZADO |
+| 188.***.**89 | nativo | — | PAÍS_NO_SOPORTADO |
+
+**Los 5 trámites completos (RUT+CC+CB), dónde se bloquean en el flujo real del portal:**
+
+| NIT | RUT | Cámara de Comercio | Certificación bancaria | Se bloquea en |
+|---|---|---|---|---|
+| 901.***.**56 | RECHAZADO (vencido) | RECHAZADO (vencida) | RECHAZADO (vencida) | **RUT** (lo más temprano posible) |
+| 900.***.**97 | OK | RECHAZADO (vencida) | RECHAZADO (vencida) | **Cámara de Comercio** |
+| 900.***.**44 | OK | RECHAZADO (vencida) | RECHAZADO (OCR, vencida) | **Cámara de Comercio** |
+| 902.***.**27 | OK | PENDIENTE_OCR (sin calibrar) | OK | **Cámara de Comercio** |
+| 830.***.**77 | OK | OK | RECHAZADO (OCR, vencida) | **Certificación bancaria** |
+
+Ningún trámite real llega a `cerrar_tramite` ni, por lo tanto, al Módulo 4 — confirmado corriendo
+el flujo real del portal (`cargar_rut` → `cargar_camara_comercio` → `cargar_certificacion_bancaria`
+→ `cerrar_tramite`), no solo probando Módulo 3/4 en aislamiento.
+
+**Hallazgo de esta ronda:** al construir esta matriz se encontró que el camino OCR de `extraer_rut`
+(fila `800.***.**55`) calculaba la vigencia pero nunca rechazaba por ella — un RUT escaneado vencido
+pasaba como `OK_OCR`. Peor, la defensa en profundidad de `cerrar_tramite` solo miraba el campo
+`estado`, así que este caso se le escapaba también. Ambos corregidos (ver registro de cambios del
+Módulo 4 / extensión de revisión manual).
+
+**Evidencia que falta — lo que esta matriz deja ver con claridad:**
+1. **RUT escaneado + vigente, confirmado con confianza alta.** Los 2 casos OCR "OK" disponibles
+   tienen la fecha de generación ilegible — no hay ningún caso real donde el camino OCR del RUT
+   se haya validado con una fecha de vigencia legible y correcta.
+2. **Cámara de Comercio escaneada, calibrada.** Las 2 disponibles están sin calibrar
+   (`PENDIENTE_OCR`) — cero casos reales de Cámara de Comercio vía OCR funcionando.
+3. **Certificación bancaria vía OCR + vigente.** Las 3 certificaciones OCR disponibles están
+   vencidas — no hay un caso real de OCR bancario que resulte en `OK`.
+4. **Un trámite real con los 3 documentos simultáneamente vigentes.** Cero casos — es exactamente
+   la razón por la que se construyó el caso de referencia sintético (sección 18.6).
+5. **Persona natural que sí aporta Cámara de Comercio** (el caso opcional previsto en la ficha,
+   sección 1.1) — ninguna de las personas naturales de la muestra tiene una.
+6. **Discrepancia real de NIT entre RUT y Cámara de Comercio** (el rechazo bloqueante de
+   `cruzar_rut_camara_comercio`) — solo probado con datos sintéticos, nunca con un par de
+   documentos reales que de verdad no correspondan al mismo tercero.
+7. **Cámara de Comercio con la sección de litigios/embargos poblada** — ya documentado como
+   limitación (Módulo 3, sección 17.6 del notebook).
 
 **Nota de gobernanza de datos:** para cualquier documento o resultado que se muestre en el informe o sustentación, enmascarar parcialmente los campos sensibles (ej. "NIT: 900.***.***-1").
 

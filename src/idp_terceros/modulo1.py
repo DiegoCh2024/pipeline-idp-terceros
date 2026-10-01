@@ -453,6 +453,13 @@ def _documentos_no_aptos_para_envio(tramite):
     sesión vía gradio_client), así que el cierre del trámite necesita su propia
     verificación: si algún documento quedó marcado RECHAZADO (vencido u otro motivo de
     bloqueo), el formulario diligenciado no debe poder enviarse, sin excepción.
+
+    No basta con mirar `estado` -- se encontró un caso real donde no era confiable: el
+    camino OCR de extraer_rut (RUT escaneado) calculaba la vigencia pero no la usaba
+    para marcar RECHAZADO, así que un RUT escaneado vencido pasaba esta verificación
+    sin ser detectado (ya corregido en extraer_rut_ocr, pero esta función revisa la
+    vigencia por su cuenta también, para no volver a depender únicamente de que cada
+    extractor nuevo recuerde fijar el estado correctamente).
     """
     problemas = []
     for etiqueta, resultado in (
@@ -460,8 +467,12 @@ def _documentos_no_aptos_para_envio(tramite):
         ("Cámara de Comercio", tramite.get("cc_resultado")),
         ("certificación bancaria", tramite.get("cert_bancaria_resultado")),
     ):
-        if resultado and resultado.get("estado") == "RECHAZADO":
+        if not resultado:
+            continue
+        if resultado.get("estado") == "RECHAZADO":
             problemas.append(f"{etiqueta}: {resultado.get('mensaje_usuario', 'documento rechazado')}")
+        elif (resultado.get("vigencia") or {}).get("vigente") is False:
+            problemas.append(f"{etiqueta}: documento vencido (vigencia calculada como no vigente).")
     return problemas
 
 
