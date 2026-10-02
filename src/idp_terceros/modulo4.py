@@ -41,21 +41,34 @@ def confianza_ocr_promedio_ponderada(*resultados):
 def completitud_documental(resultado_rut, resultado_cc=None, resultado_cb=None, medio_pago=None):
     """
     Promedio ponderado (0-1) de las fuentes documentales esperadas que realmente están
-    presentes. Para persona jurídica cuenta las hojas 2/3/4 del RUT (la hoja 5 — Revisor
-    Fiscal — queda fuera, es categoría C-opcional). Cámara de Comercio reduce completitud si
-    falta (ficha 4.1: "no es un error, pero reduce la cantidad de fuentes disponibles para
+    presentes. Para persona jurídica cuenta las hojas 2/3/4 del RUT que el documento
+    realmente debería traer según su propio número de páginas (la hoja 5 — Revisor Fiscal —
+    queda fuera, es categoría C-opcional). Cámara de Comercio reduce completitud si falta
+    (ficha 4.1: "no es un error, pero reduce la cantidad de fuentes disponibles para
     validar"), pero con un peso distinto según sea obligatoria (jurídica) u opcional
     (natural) — de lo contrario una persona natural que correctamente NO aportó Cámara de
     Comercio (el caso más común, ficha 1.1) quedaría con completitud capada a la mitad para
     siempre, aunque no haya hecho nada mal. Certificación bancaria solo cuenta cuando el
     medio de pago es transferencia (con tarjeta de crédito no aplica).
+
+    Caso real confirmado (ficha, sección 7.2, trámite 0000000000): un RUT de persona
+    jurídica sin socios/accionistas que declarar simplemente no trae la hoja 4 en el PDF —
+    el pie de página del documento real dice "Página 2 de 3", es decir, el documento tiene
+    3 hojas, no 4. Contar la hoja 4 como "faltante" en ese caso penalizaría un documento
+    perfectamente completo. Por eso se usa `num_hojas` (el número real de páginas del PDF,
+    no cuántas hojas se lograron parsear) para decidir qué hojas son exigibles antes de
+    penalizar por su ausencia — solo una hoja que el documento SÍ tiene pero que no se pudo
+    parsear cuenta como una falla de completitud real.
     """
     componentes = []  # lista de (peso, valor 0-1)
 
     if resultado_rut.get("tipo_persona") == "juridica":
-        hojas_juridica = {"hoja2": "estado_actual", "hoja3": "representantes", "hoja4": "socios"}
-        presentes = sum(1 for clave in hojas_juridica.values() if clave in resultado_rut)
-        componentes.append((2, (1 + presentes) / (1 + len(hojas_juridica))))
+        # (nombre, página donde debería estar si existe, clave esperada en resultado_rut)
+        hojas_juridica = [("hoja2", 2, "estado_actual"), ("hoja3", 3, "representantes"), ("hoja4", 4, "socios")]
+        num_hojas = resultado_rut.get("num_hojas", 1)
+        hojas_aplicables = [clave for _, pagina, clave in hojas_juridica if num_hojas >= pagina]
+        presentes = sum(1 for clave in hojas_aplicables if clave in resultado_rut)
+        componentes.append((2, (1 + presentes) / (1 + len(hojas_aplicables))))
         peso_camara_comercio = 2  # obligatoria para persona jurídica
     else:
         componentes.append((2, 1.0))  # persona natural: solo hoja 1, siempre completa si estado==OK

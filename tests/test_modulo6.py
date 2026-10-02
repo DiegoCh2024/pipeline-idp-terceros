@@ -44,7 +44,7 @@ def test_guardar_primer_documento_es_version_1(tmp_path):
     resultado = modulo6.guardar_documento(str(tmp_path / "repo"), "000000000", "TRM-001", "rut", origen)
     assert resultado["valido"] is True
     assert resultado["version"] == 1
-    assert os.path.basename(resultado["ruta"]) == "000000000_RUT_v1.pdf"
+    assert os.path.basename(resultado["ruta"]) == "000000000_rut_v1.pdf"
     assert os.path.exists(resultado["ruta"])
 
 
@@ -82,7 +82,7 @@ def test_tipos_de_documento_independientes_versionan_por_separado(tmp_path):
     r_cc = modulo6.guardar_documento(repo, "000000000", "TRM-001", "camara_comercio", origen)
     assert r_rut["version"] == 1
     assert r_cc["version"] == 1
-    assert os.path.basename(r_cc["ruta"]) == "000000000_CC_v1.pdf"
+    assert os.path.basename(r_cc["ruta"]) == "000000000_cc_v1.pdf"
 
 
 # ---------------------------------------------------------------------

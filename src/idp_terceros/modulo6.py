@@ -29,10 +29,12 @@ def validar_formato_documento(nombre_archivo):
 # =====================================================================
 RUTA_BASE_REPOSITORIO = "repositorio"
 
+# Minúsculas por preferencia explícita del usuario (más legible al ordenar la carpeta
+# del repositorio junto a otros archivos administrativos).
 TIPO_DOCUMENTO_SUFIJO = {
-    "rut": "RUT",
-    "camara_comercio": "CC",
-    "certificacion_bancaria": "CB",
+    "rut": "rut",
+    "camara_comercio": "cc",
+    "certificacion_bancaria": "cb",
 }
 
 

@@ -462,6 +462,23 @@ afecta a una sección específica, se referencia desde ahí también.
   - Aplica a los 4 puntos donde el prototipo escribe en el ERP simulado desde la interfaz:
     `procesar_cierre_completo` (aprobación automática al cerrar el trámite), `accion_aprobar_revision_ui`,
     `accion_devolver_revision_ui`, y el botón de métricas de recurrencia.
+- **Dos ajustes hechos al validar el trámite `900.***.**66` con el usuario, confirmados con una
+  captura de pantalla del documento real.**
+  1. `completitud_documental` (Módulo 4) penalizaba un RUT real que no trae hoja 4 (sin
+     socios/accionistas que declarar) como si le faltara un dato — el documento real solo tiene 3
+     páginas, confirmado en su propio pie de página. Corregido usando `num_hojas` para decidir qué
+     hojas son exigibles antes de penalizar: solo cuenta como "faltante" una hoja que el documento
+     sí debería traer pero no se pudo parsear, no una que estructuralmente nunca existió. Sube el
+     score del trámite de referencia de 91.0% a 93.5% — ver detalle en la sección 7.2.
+  2. **Nomenclatura del repositorio documental (Módulo 6) en minúsculas, por preferencia explícita
+     del usuario** (`{NIT}_rut_v{n}.pdf`, `{NIT}_cc_v{n}.pdf`, `{NIT}_cb_v{n}.pdf`, antes en
+     mayúsculas) — más legible para administrar la carpeta del repositorio junto a otros archivos.
+     No depende de cómo se llame el archivo que el proveedor sube (eso nunca se tocó): la
+     nomenclatura del repositorio siempre la define `guardar_documento`, sin importar si el
+     proveedor subió `escaneo_1234.pdf` o `RUT_empresa.pdf`.
+  - 2 pruebas Pytest nuevas sobre la distinción de `completitud_documental` (123/123 en total,
+    incluyendo las de `test_certificacion_bancaria.py` del hallazgo anterior). Regresión completa
+    del notebook sin errores.
 
 ---
 
@@ -1193,12 +1210,23 @@ y cuál no. Extraído corriendo el pipeline real sobre cada documento del invent
 real completo del portal (`cargar_rut` → `cargar_camara_comercio` → `cargar_certificacion_bancaria`
 → `cerrar_tramite`), no solo probando Módulo 3/4 en aislamiento. Razón social y CIIU coinciden al
 100% entre RUT y Cámara de Comercio, y el titular de la cuenta bancaria coincide con la razón
-social — sin discrepancias. Aun así, el Módulo 4 lo enruta a **revisión humana con score 91.0%**,
-por debajo del umbral de 95%: la completitud documental queda en 91.7% porque este RUT real solo
-trae 3 hojas (no incluye la hoja 4 de socios), y la confianza promedio de extracción (87%) es algo
-menor que la del caso de referencia sintético (93.6%). Es el primer dato real sobre qué tan cerca
-del umbral puede quedar un trámite genuinamente bueno — útil para la conversación sobre si el peso
-que la fórmula le da a la hoja 4 es demasiado severo para RUT reales que legítimamente no la traen.
+social — sin discrepancias. El Módulo 4 lo enruta a **revisión humana con score 93.5%**, por
+debajo del umbral de 95% pero cerca — cerca por una sola razón real: la confianza promedio de
+extracción (87%) es algo menor que la del caso de referencia sintético (93.6%); la completitud
+documental ya no es el problema (ver corrección siguiente).
+
+**Corrección hecha al validar este caso con el usuario, confirmada con una captura de pantalla
+del documento real:** la primera versión de `completitud_documental` penalizaba a `900.***.**66`
+por "no traer la hoja 4 (socios)", bajándole la completitud a 91.7% — pero el RUT real
+efectivamente solo tiene 3 páginas (`Página 2 de 3`, confirmado en el pie de página del
+documento), no 4: la empresa no tiene socios/accionistas que declarar además de su representante
+legal, así que la hoja 4 nunca existió en el PDF. Penalizar por una hoja que el documento nunca
+tuvo es un error de diseño, no un hallazgo real sobre el documento. Se corrigió usando `num_hojas`
+(el número real de páginas del PDF que ya se guarda en el resultado) para decidir qué hojas son
+exigibles **antes** de penalizar por su ausencia: solo cuenta como "faltante" una hoja que el
+documento sí debería tener según su propio número de páginas pero que no se pudo parsear — no una
+que estructuralmente nunca existió. Con la corrección, la completitud de este trámite sube a 100%
+y el score total a 93.5% (antes 91.0%).
 
 **Hallazgos de esta ronda (3 bugs reales, los 3 corregidos):**
 1. El camino OCR de `extraer_rut` (fila `800.***.**55`) calculaba la vigencia pero nunca rechazaba
@@ -1245,7 +1273,7 @@ que la fórmula le da a la hoja 4 es demasiado severo para RUT reales que legít
    documentos reales que de verdad no correspondan al mismo tercero.
 7. **Cámara de Comercio con la sección de litigios/embargos poblada** — ya documentado como
    limitación (Módulo 3, sección 17.6 del notebook).
-8. **Un trámite real que alcance el 95% y apruebe automático.** `900.***.**66` quedó cerca (91.0%)
+8. **Un trámite real que alcance el 95% y apruebe automático.** `900.***.**66` quedó cerca (93.5%)
    pero no lo cruzó — sigue sin existir un caso real (no sintético) que confirme el camino de
    aprobación automática de punta a punta.
 

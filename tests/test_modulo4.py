@@ -12,7 +12,7 @@ def _campo(valor, categoria="A", confianza=0.95):
 
 def _rut_juridica_completo():
     return {
-        "tipo_persona": "juridica",
+        "tipo_persona": "juridica", "num_hojas": 4,
         "estado_actual": [], "representantes": [], "socios": [],
         "campos": {
             "nit": _campo("000000000"),
@@ -57,25 +57,49 @@ def test_completitud_natural_sin_camara_de_comercio_no_se_desploma():
 
 def test_completitud_juridica_sin_camara_de_comercio_si_baja_fuerte():
     # Cámara de Comercio es obligatoria para jurídica -- su ausencia sí debe pesar mucho.
-    rut_juridica = {"tipo_persona": "juridica", "estado_actual": [], "representantes": [], "socios": []}
+    rut_juridica = {"tipo_persona": "juridica", "num_hojas": 4, "estado_actual": [], "representantes": [], "socios": []}
     completitud = modulo4.completitud_documental(rut_juridica, resultado_cc=None, medio_pago="tarjeta_credito")
     assert completitud <= 0.5
 
 
 def test_completitud_juridica_completa_con_cc_es_1():
-    rut_juridica = {"tipo_persona": "juridica", "estado_actual": [], "representantes": [], "socios": []}
+    rut_juridica = {"tipo_persona": "juridica", "num_hojas": 4, "estado_actual": [], "representantes": [], "socios": []}
     cc_ok = {"estado": "OK"}
     completitud = modulo4.completitud_documental(rut_juridica, resultado_cc=cc_ok, medio_pago="tarjeta_credito")
     assert completitud == 1.0
 
 
 def test_completitud_certificacion_bancaria_solo_cuenta_con_transferencia():
-    rut_juridica = {"tipo_persona": "juridica", "estado_actual": [], "representantes": [], "socios": []}
+    rut_juridica = {"tipo_persona": "juridica", "num_hojas": 4, "estado_actual": [], "representantes": [], "socios": []}
     cc_ok = {"estado": "OK"}
     con_tarjeta = modulo4.completitud_documental(rut_juridica, cc_ok, resultado_cb=None, medio_pago="tarjeta_credito")
     con_transferencia_sin_cb = modulo4.completitud_documental(rut_juridica, cc_ok, resultado_cb=None, medio_pago="transferencia")
     assert con_tarjeta == 1.0
     assert con_transferencia_sin_cb < 1.0
+
+
+def test_completitud_rut_de_3_hojas_sin_socios_no_se_penaliza():
+    """
+    Caso real confirmado (NIT 0000000000, ficha sección 7.2): un RUT de persona jurídica sin
+    socios/accionistas que declarar simplemente no trae la hoja 4 -- el documento real tiene 3
+    páginas, no 4 (confirmado contra el pie de página "Página 2 de 3"). Antes esto hacía bajar
+    la completitud a 91.7% aunque el documento estuviera perfectamente completo para lo que
+    realmente contiene. Con num_hojas=3, la hoja 4 ya no cuenta como "faltante".
+    """
+    rut_tres_hojas = {"tipo_persona": "juridica", "num_hojas": 3, "estado_actual": [], "representantes": []}
+    cc_ok = {"estado": "OK"}
+    completitud = modulo4.completitud_documental(rut_tres_hojas, resultado_cc=cc_ok, medio_pago="tarjeta_credito")
+    assert completitud == 1.0
+
+
+def test_completitud_hoja_que_el_documento_si_tiene_pero_no_se_parseo_si_penaliza():
+    """Lo contrario del caso anterior: si num_hojas indica que la hoja 4 SÍ existe en el PDF
+    pero no se encontró la clave "socios" (fallo real de parseo, no ausencia legítima), sí
+    debe penalizar -- la distinción es por qué falta el dato, no si falta."""
+    rut_con_hoja4_sin_parsear = {"tipo_persona": "juridica", "num_hojas": 4, "estado_actual": [], "representantes": []}
+    cc_ok = {"estado": "OK"}
+    completitud = modulo4.completitud_documental(rut_con_hoja4_sin_parsear, resultado_cc=cc_ok, medio_pago="tarjeta_credito")
+    assert completitud < 1.0
 
 
 # ---------------------------------------------------------------------
@@ -168,7 +192,7 @@ def test_caso_de_referencia_el_umbral_es_alcanzable():
     fórmula no lo rompa sin que nadie se dé cuenta. Datos sintéticos, ninguna empresa real.
     """
     rut = {
-        "tipo_persona": "juridica", "estado_actual": [], "socios": [],
+        "tipo_persona": "juridica", "num_hojas": 4, "estado_actual": [], "socios": [],
         "representantes": [{"nombre_completo": "REPRESENTANTE SINTETICO UNO", "numero_identificacion": "10000003"}],
         "campos": {
             "nit": _campo("901234567"),
