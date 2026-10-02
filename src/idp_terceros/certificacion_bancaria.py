@@ -5,6 +5,8 @@
 
 import re
 from datetime import datetime, timedelta
+from .rut import detectar_pais_extranjero
+from .camara_comercio import _MESES
 
 VIGENCIA_MAXIMA_DIAS_CB = 30
 
@@ -43,33 +45,42 @@ BANCOS_CONOCIDOS_PATRONES = {
 OCR_CONFIANZA_MINIMA_DOCUMENTO_CB = 60
 
 # Frases conectoras conocidas entre el nombre del titular y la identificación
-# — 4 bancos reales de prueba, 4 verbos distintos ("informar", "certificar",
-# "hacemos constar", con o sin "nuestro cliente"). Se buscan como ancla para
-# recortar el nombre, no como parte rígida de un único patrón — así una
-# quinta variante de verbo no calza igual de mal que si todo dependiera de
-# una sola frase exacta.
+# — 5 bancos reales de prueba, 5 verbos/fórmulas distintas ("informar",
+# "certificar", "hacemos constar", con o sin "nuestro cliente", y "que el
+# (los) cliente(s)"). Se buscan como ancla para recortar el nombre, no como
+# parte rígida de un único patrón — así una sexta variante de verbo no calza
+# igual de mal que si todo dependiera de una sola frase exacta.
 _CONECTORES_NOMBRE_CB = [
     r"se permite informar que",
     r"a solicitud del interesado informa que",
     r"hacemos constar que nuestro cliente",
     r"hacemos constar que",
     r"certificar que nuestro cliente",
+    r"que el \(los\) cliente\(s\)",
 ]
 
 # Tipo + número de identificación del titular — se busca en todo el
 # documento, no anclado a una frase específica, porque la frase que la
 # precede varía demasiado entre bancos (ver _CONECTORES_NOMBRE_CB). "Cédula"
 # se acepta con o sin tilde y con o sin "de ciudadanía" (Banco de Bogotá la
-# escribe completa; otros usan "C.C."/"CC").
+# escribe completa; otros usan "C.C."/"CC"). "NI" (sin la T) se encontró en
+# un quinto banco real -- un documento real, no una errata esperada, así que
+# se agrega como alias de NIT. Se fuerza sensible a mayúsculas solo para esa
+# alternativa ((?-i:NI)) porque "ni" en minúscula es una palabra común del
+# español (conjunción) y con IGNORECASE habría generado falsos positivos en
+# cualquier documento.
 _PATRON_ID_CB = re.compile(
-    r"\b(NIT|N\.I\.T\.|C\.?C\.?|C[ée]dula(?:\s+de\s+[Cc]iudadan[ií]a)?)\b\.?\s*"
+    r"\b(NIT|N\.I\.T\.|C\.?C\.?|C[ée]dula(?:\s+de\s+[Cc]iudadan[ií]a)?|(?-i:NI))\b\.?\s*"
     r"(?:Nro\.?|n[uú]mero)?\s*[:\.]?\s*([\d][\d\.\s]{4,20}\d|\d{6,15})",
     re.IGNORECASE,
 )
 
 
 def _normalizar_tipo_doc_cb(texto_tipo):
-    return "NIT" if "NIT" in texto_tipo.upper() else "CC"
+    # "NI" (sin la T) es el alias real encontrado en un quinto banco -- también
+    # cuenta como NIT, no como cédula.
+    tipo_normalizado = texto_tipo.upper()
+    return "NIT" if ("NIT" in tipo_normalizado or tipo_normalizado == "NI") else "CC"
 
 
 def _extraer_nombre_identificacion_cb(texto):
@@ -137,6 +148,29 @@ _PATRON_FECHA_TEXTO_SIMPLE = re.compile(r"(\d{1,2})\s+de\s+(\w+)\s+de\s+(\d{4})"
 _PATRON_FECHA_NUMERICA = re.compile(r"\b(\d{1,2})[/\-](\d{1,2})[/\-](\d{4})\b")
 
 
+def _primera_fecha_en(fragmento):
+    m = _PATRON_FECHA_TEXTO_EXTENDIDA.search(fragmento)
+    if m:
+        mes = _MESES.get(m.group(2).lower())
+        if mes:
+            return datetime(int(m.group(3)), mes, int(m.group(1)))
+
+    m = _PATRON_FECHA_TEXTO_SIMPLE.search(fragmento)
+    if m:
+        mes = _MESES.get(m.group(2).lower())
+        if mes:
+            return datetime(int(m.group(3)), mes, int(m.group(1)))
+
+    m = _PATRON_FECHA_NUMERICA.search(fragmento)
+    if m:
+        try:
+            return datetime(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+        except ValueError:
+            return None
+
+    return None
+
+
 def _extraer_fecha_expedicion_cb(texto):
     """
     Calibrado contra 6 documentos reales con 3 formatos de fecha distintos:
@@ -146,31 +180,33 @@ def _extraer_fecha_expedicion_cb(texto):
         simple no reconocía.
       - Numérico DD/MM/AAAA (Davivienda) — ej. "26/08/2026", casi siempre en
         el encabezado ("CHIA, CUNDINAMARCA, 26/08/2026").
-    Se prueban en ese orden (de más específico a más genérico) y se toma la
-    PRIMERA coincidencia del documento — la fecha de expedición siempre
-    aparece antes que cualquier fecha de apertura/vinculación de producto
-    dentro de la carta, así que no hay riesgo real de cruce entre ellas.
+
+    Hallazgo con un documento real adicional (quinto formato de banco): el
+    supuesto original — "la fecha de expedición siempre aparece antes que
+    cualquier otra fecha en la carta" — NO se cumple en todos los formatos. Un
+    documento real trae primero "Fecha de apertura: 8 de Septiembre de 2018"
+    (la apertura de la cuenta, años atrás) y solo hasta el final la fecha de
+    expedición real, junto a la frase "esta constancia se expide ... el día
+    [fecha]". Tomar la primera fecha del documento habría devuelto 2018 en vez
+    de la fecha real de expedición.
+
+    Por eso ahora se busca primero una fecha dentro de una ventana de 200
+    caracteres después de la palabra "expide"/"expedición" (ancla de alta
+    confianza cuando existe) y solo si no aparece se cae al comportamiento
+    anterior — probar las 3 patrones en todo el documento y tomar la primera
+    coincidencia, que sigue siendo correcto para los formatos que no
+    mencionan "expide" explícitamente. Verificado contra los 8 certificados
+    bancarios reales del proyecto: solo 2 contienen "expide" -- uno es este
+    hallazgo, el otro (Banco de Bogotá) ya daba la fecha correcta con ambos
+    métodos, así que no cambia su resultado.
     """
-    m = _PATRON_FECHA_TEXTO_EXTENDIDA.search(texto)
-    if m:
-        mes = _MESES.get(m.group(2).lower())
-        if mes:
-            return datetime(int(m.group(3)), mes, int(m.group(1)))
+    m_ancla = re.search(r"expid\w*", texto, re.IGNORECASE)
+    if m_ancla:
+        fecha = _primera_fecha_en(texto[m_ancla.start():m_ancla.start() + 200])
+        if fecha:
+            return fecha
 
-    m = _PATRON_FECHA_TEXTO_SIMPLE.search(texto)
-    if m:
-        mes = _MESES.get(m.group(2).lower())
-        if mes:
-            return datetime(int(m.group(3)), mes, int(m.group(1)))
-
-    m = _PATRON_FECHA_NUMERICA.search(texto)
-    if m:
-        try:
-            return datetime(int(m.group(3)), int(m.group(2)), int(m.group(1)))
-        except ValueError:
-            return None
-
-    return None
+    return _primera_fecha_en(texto)
 
 
 def _extraer_producto_bancario(texto):

@@ -1104,11 +1104,11 @@ aproximada:
 
 | Tipo de documento | Reales disponibles | Trámites con los 3 documentos completos (RUT+CC+CB) |
 |---|---|---|
-| RUT (PDF nativo) | 15 | — |
+| RUT (PDF nativo) | 16 | — |
 | RUT (escaneado, OCR) | 1 | — |
-| Cámara de Comercio | 7 (2 de ellos escaneados, sin OCR calibrado — ver Módulo 2) | — |
-| Certificación bancaria | 8 (4 bancos distintos: Bancolombia, Itaú, Banco de Bogotá, Davivienda) | — |
-| **Trámites completos (mismo NIT con los 3 documentos)** | — | **5** |
+| Cámara de Comercio | 8 (2 de ellos escaneados, sin OCR calibrado — ver Módulo 2) | — |
+| Certificación bancaria | 9 (al menos 5 bancos distintos: Bancolombia —2 plantillas—, Itaú, Banco de Bogotá, Davivienda) | — |
+| **Trámites completos (mismo NIT con los 3 documentos)** | — | **6** |
 
 Este es el `n` que respalda las pruebas de extremo a extremo de los Módulos 2-4 citadas en el
 registro de cambios de abajo. Cualquier cifra distinta mencionada en una revisión externa del
@@ -1118,16 +1118,23 @@ faltan documentos reales por incorporar al proyecto, o la cifra de esa revisión
 base. Mientras no se resuelva esa diferencia, el número que se puede sustentar con evidencia
 verificable es el de esta tabla.
 
+**Actualización — primer trámite real con los 3 documentos simultáneamente vigentes (NIT
+900.***.**66, `EMPRESA A SAS`).** Aportado para una prueba puntual, no formaba parte del lote
+original. Cierra uno de los huecos que la propia matriz de cobertura (sección 7.2) había
+señalado como "evidencia que falta". Al procesarlo con el pipeline real se encontraron y
+corrigieron 3 bugs reales — ver el registro de cambios al final de esta sección.
+
 ### 7.2 Matriz de cobertura de pruebas (por documento, vigencia, calidad y resultado)
 
 Desglose por documento individual — no solo por trámite completo — para poder ver exactamente
 qué combinación de (tipo de documento × vigencia × calidad de extracción) ya tiene evidencia real
 y cuál no. Extraído corriendo el pipeline real sobre cada documento del inventario (sección 7.1).
 
-**RUT (15 nativos + los que el propio sistema detecta como escaneados):**
+**RUT (16 nativos + los que el propio sistema detecta como escaneados):**
 
 | NIT | Tipo persona | Fuente | Vigencia | Resultado |
 |---|---|---|---|---|
+| 900.***.**66 | jurídica | nativo | vigente (1 d) | OK |
 | 900.***.**44 | jurídica | nativo | vigente (40 d) | OK |
 | 900.***.**97 | jurídica | nativo | vigente (14 d) | OK |
 | 901.***.**76 | jurídica | nativo | vigente (29 d) | OK |
@@ -1144,10 +1151,11 @@ y cuál no. Extraído corriendo el pipeline real sobre cada documento del invent
 | 900.***.**00 | — | escaneado (OCR) | — | OCR_BAJA_CONFIANZA (calidad de imagen insuficiente) |
 | 188.***.**89 | — | nativo | — | PAÍS_NO_SOPORTADO |
 
-**Cámara de Comercio (7):**
+**Cámara de Comercio (8):**
 
 | NIT | Fuente | Vigencia | Resultado |
 |---|---|---|---|
+| 900.***.**66 | nativo | vigente (0 d, expedida el mismo día) | OK |
 | 830.***.**77 | nativo | vigente (28 d) | OK |
 | 901.***.**76 | nativo (Superintendencia Financiera, formato distinto) | indeterminada | OK (sin fecha de expedición legible) |
 | 900.***.**97 | nativo | **vencida (35 d)** | RECHAZADO |
@@ -1156,10 +1164,11 @@ y cuál no. Extraído corriendo el pipeline real sobre cada documento del invent
 | 900.***.**36 | escaneado | sin calibrar | PENDIENTE_OCR |
 | 902.***.**27 | escaneado | sin calibrar | PENDIENTE_OCR |
 
-**Certificación bancaria (8):**
+**Certificación bancaria (9):**
 
 | NIT | Fuente | Vigencia | Resultado |
 |---|---|---|---|
+| 900.***.**66 | nativo | vigente (0 d, expedida el mismo día) | OK *(corregido en esta ronda — ver hallazgos abajo)* |
 | PN-2 | nativo | vigente (16 d) | OK |
 | 902.***.**27 | nativo | vigente (16 d) | OK |
 | 900.***.**97 | nativo | **vencida (35 d)** | RECHAZADO |
@@ -1169,7 +1178,7 @@ y cuál no. Extraído corriendo el pipeline real sobre cada documento del invent
 | 900.***.**44 | OCR | **vencida (48 d)** | RECHAZADO |
 | 188.***.**89 | nativo | — | PAÍS_NO_SOPORTADO |
 
-**Los 5 trámites completos (RUT+CC+CB), dónde se bloquean en el flujo real del portal:**
+**Los 6 trámites completos (RUT+CC+CB), dónde se bloquean en el flujo real del portal:**
 
 | NIT | RUT | Cámara de Comercio | Certificación bancaria | Se bloquea en |
 |---|---|---|---|---|
@@ -1178,16 +1187,45 @@ y cuál no. Extraído corriendo el pipeline real sobre cada documento del invent
 | 900.***.**44 | OK | RECHAZADO (vencida) | RECHAZADO (OCR, vencida) | **Cámara de Comercio** |
 | 902.***.**27 | OK | PENDIENTE_OCR (sin calibrar) | OK | **Cámara de Comercio** |
 | 830.***.**77 | OK | OK | RECHAZADO (OCR, vencida) | **Certificación bancaria** |
+| **900.***.**66** | OK | OK | OK | **Ninguno — primer trámite real que llega a cierre y al Módulo 4** |
 
-Ningún trámite real llega a `cerrar_tramite` ni, por lo tanto, al Módulo 4 — confirmado corriendo
-el flujo real del portal (`cargar_rut` → `cargar_camara_comercio` → `cargar_certificacion_bancaria`
-→ `cerrar_tramite`), no solo probando Módulo 3/4 en aislamiento.
+**El trámite `900.***.**66` es el primero que llega hasta el final** — confirmado corriendo el flujo
+real completo del portal (`cargar_rut` → `cargar_camara_comercio` → `cargar_certificacion_bancaria`
+→ `cerrar_tramite`), no solo probando Módulo 3/4 en aislamiento. Razón social y CIIU coinciden al
+100% entre RUT y Cámara de Comercio, y el titular de la cuenta bancaria coincide con la razón
+social — sin discrepancias. Aun así, el Módulo 4 lo enruta a **revisión humana con score 91.0%**,
+por debajo del umbral de 95%: la completitud documental queda en 91.7% porque este RUT real solo
+trae 3 hojas (no incluye la hoja 4 de socios), y la confianza promedio de extracción (87%) es algo
+menor que la del caso de referencia sintético (93.6%). Es el primer dato real sobre qué tan cerca
+del umbral puede quedar un trámite genuinamente bueno — útil para la conversación sobre si el peso
+que la fórmula le da a la hoja 4 es demasiado severo para RUT reales que legítimamente no la traen.
 
-**Hallazgo de esta ronda:** al construir esta matriz se encontró que el camino OCR de `extraer_rut`
-(fila `800.***.**55`) calculaba la vigencia pero nunca rechazaba por ella — un RUT escaneado vencido
-pasaba como `OK_OCR`. Peor, la defensa en profundidad de `cerrar_tramite` solo miraba el campo
-`estado`, así que este caso se le escapaba también. Ambos corregidos (ver registro de cambios del
-Módulo 4 / extensión de revisión manual).
+**Hallazgos de esta ronda (3 bugs reales, los 3 corregidos):**
+1. El camino OCR de `extraer_rut` (fila `800.***.**55`) calculaba la vigencia pero nunca rechazaba
+   por ella — un RUT escaneado vencido pasaba como `OK_OCR`. Peor, la defensa en profundidad de
+   `cerrar_tramite` solo miraba el campo `estado`, así que este caso se le escapaba también.
+2. **Al procesar el trámite `900.***.**66` (documento real aportado para esta prueba) se encontraron
+   2 bugs más en certificación bancaria, de un quinto banco/plantilla no visto antes:**
+   - `_extraer_fecha_expedicion_cb` asumía que "la fecha de expedición siempre aparece primero en
+     el documento" — en este banco la "Fecha de apertura" de la cuenta (2018) aparece antes que la
+     fecha real de expedición (al final, junto a "esta constancia se expide..."), así que tomaba
+     la fecha equivocada (2018 en vez de la fecha real) y rechazaba por vigencia un documento que
+     en realidad estaba vigente. Corregido: ahora se busca primero una fecha cerca de la palabra
+     "expide"/"expedición", y solo si no aparece se usa el comportamiento anterior.
+   - El mismo banco identifica al titular con "NI" (sin la T) en vez de "NIT" — el patrón de
+     identificación no lo reconocía, así que ni el nombre ni el número de identificación del
+     titular se extraían. Corregido agregando "NI" como alias de NIT (sensible a mayúsculas
+     únicamente para esa alternativa, para no confundirlo con la conjunción española "ni").
+   Los 3 corregidos y verificados contra los 9 certificados bancarios reales sin ninguna
+   regresión — ver `tests/test_certificacion_bancaria.py` (nuevo, este módulo no tenía pruebas
+   dedicadas hasta ahora).
+3. **Hueco adicional detectado al construir la prueba, no de este módulo:** al correr
+   `extraer_camara_comercio`/`extraer_certificacion_bancaria` como módulos de Python aislados
+   (`import idp_terceros.camara_comercio`), ambos fallaban con `NameError` — usaban
+   `detectar_pais_extranjero` (y `certificacion_bancaria.py` también `_MESES`) sin importarlos.
+   Funcionaba en el notebook porque ahí comparten un mismo kernel, igual que el hueco ya
+   encontrado y corregido en `modulo1.py`. Corregido agregando esas importaciones a
+   `scripts/build_src_from_notebook.py`.
 
 **Evidencia que falta — lo que esta matriz deja ver con claridad:**
 1. **RUT escaneado + vigente, confirmado con confianza alta.** Los 2 casos OCR "OK" disponibles
@@ -1197,8 +1235,9 @@ Módulo 4 / extensión de revisión manual).
    (`PENDIENTE_OCR`) — cero casos reales de Cámara de Comercio vía OCR funcionando.
 3. **Certificación bancaria vía OCR + vigente.** Las 3 certificaciones OCR disponibles están
    vencidas — no hay un caso real de OCR bancario que resulte en `OK`.
-4. **Un trámite real con los 3 documentos simultáneamente vigentes.** Cero casos — es exactamente
-   la razón por la que se construyó el caso de referencia sintético (sección 18.6).
+4. ~~Un trámite real con los 3 documentos simultáneamente vigentes.~~ **Resuelto** con
+   `900.***.**66` (ver arriba) — aunque no alcanzó la aprobación automática, confirma que el flujo
+   completo funciona de punta a punta con documentos reales.
 5. **Persona natural que sí aporta Cámara de Comercio** (el caso opcional previsto en la ficha,
    sección 1.1) — ninguna de las personas naturales de la muestra tiene una.
 6. **Discrepancia real de NIT entre RUT y Cámara de Comercio** (el rechazo bloqueante de
@@ -1206,6 +1245,9 @@ Módulo 4 / extensión de revisión manual).
    documentos reales que de verdad no correspondan al mismo tercero.
 7. **Cámara de Comercio con la sección de litigios/embargos poblada** — ya documentado como
    limitación (Módulo 3, sección 17.6 del notebook).
+8. **Un trámite real que alcance el 95% y apruebe automático.** `900.***.**66` quedó cerca (91.0%)
+   pero no lo cruzó — sigue sin existir un caso real (no sintético) que confirme el camino de
+   aprobación automática de punta a punta.
 
 **Nota de gobernanza de datos:** para cualquier documento o resultado que se muestre en el informe o sustentación, enmascarar parcialmente los campos sensibles (ej. "NIT: 900.***.***-1").
 

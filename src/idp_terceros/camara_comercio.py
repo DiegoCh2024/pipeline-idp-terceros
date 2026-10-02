@@ -5,6 +5,7 @@
 
 import re
 from datetime import datetime, timedelta
+from .rut import detectar_pais_extranjero
 
 VIGENCIA_MAXIMA_DIAS_CC = 30
 

@@ -55,7 +55,11 @@ MODULOS = {
             (35, "# ORQUESTADOR"),
             (37, "def cruzar_rut_camara_comercio"),
         ],
-        "imports_extra": "import re\nfrom datetime import datetime, timedelta\n\n",
+        "imports_extra": (
+            "import re\n"
+            "from datetime import datetime, timedelta\n"
+            "from .rut import detectar_pais_extranjero\n\n"
+        ),
     },
     "certificacion_bancaria.py": {
         "celdas": [
@@ -64,7 +68,12 @@ MODULOS = {
             (50, 'def parsear_certificacion_bancaria'),
             (52, "# ORQUESTADOR"),
         ],
-        "imports_extra": "import re\nfrom datetime import datetime, timedelta\n\n",
+        "imports_extra": (
+            "import re\n"
+            "from datetime import datetime, timedelta\n"
+            "from .rut import detectar_pais_extranjero\n"
+            "from .camara_comercio import _MESES\n\n"
+        ),
     },
     "modulo1.py": {
         "celdas": [
