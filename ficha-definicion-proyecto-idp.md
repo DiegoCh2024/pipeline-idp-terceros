@@ -498,6 +498,107 @@ afecta a una sección específica, se referencia desde ahí también.
     repositorio y no la temporal (125/125 en total). Validado también contra un documento real de
     punta a punta (`900.***.**66`): la ruta queda en `repositorio/900.***.**66/.../900.***.**66_rut_v1.pdf`,
     y el archivo existe ahí.
+- **Catálogo de bancos conocidos extendido con el registro oficial de la Superintendencia
+  Financiera de Colombia.** El usuario descargó el listado oficial "Entidades Vigiladas"
+  (31 bancos con licencia activa al 01-10-2026) y lo aportó para ampliar `BANCOS_CONOCIDOS_
+  PATRONES`, que hasta ahora solo cubría los 16 bancos encontrados en documentos de prueba. Se
+  agregaron los 16 bancos oficiales restantes (Citibank, Banco de Occidente, Davibank, Ban100,
+  Bancamía, Finandina, Coopcentral, Santander, Mundo Mujer, Mibanco, Serfinanza, JP Morgan, Lulo
+  Bank, BTG Pactual, Banco Unión, Banco Contactar, Revolut) — sin documento real propio de
+  prueba todavía, a diferencia de los 16 originales, y así quedó documentado en el comentario del
+  código.
+- **Bug real encontrado con una certificación de Banco Caja Social (NIT `900.***.**66`, mismo
+  trámite real ya usado como caso de referencia): el campo "banco" quedaba en `None` con
+  confianza 0, aunque "Banco Caja Social" SÍ está en el catálogo de patrones conocidos.** La causa
+  no era el patrón, sino que el nombre del banco en este documento solo existe como **logo del
+  membrete (una imagen)** y como texto rotado en el margen izquierdo — en ningún lugar del cuerpo
+  de texto nativo del PDF se menciona el nombre del banco. Como el resto de la carta sí tiene
+  suficiente texto nativo (≥200 caracteres: titular, cuenta, fecha de expedición), el documento
+  nunca entraba al camino OCR, que es el único que "ve" la imagen del logo.
+  - **Corregido con un segundo intento dirigido solo al campo "banco":** si la extracción nativa
+    no logra identificar el banco, se renderiza la página y se corre OCR sobre ella exclusivamente
+    para reintentar `_extraer_banco` (sin descartar el resto de los campos ya extraídos de forma
+    nativa, más confiables). Si el OCR encuentra el banco, el campo queda con `fuente: "ocr_
+    membrete"` y confianza reducida (0.6, igual que el resto de extracción vía OCR); si tampoco lo
+    encuentra, se mantiene el comportamiento anterior (`None` con advertencia).
+  - Verificado contra el PDF real (`CERTIFICACION BANCARIA.pdf`, Banco Caja Social) simulando la
+    respuesta de OCR con el texto visible del logo ("Banco / Caja Social / Su banco amigo.") — no
+    se pudo correr Tesseract real en este entorno local (no está instalado), así que la validación
+    de punta a punta con OCR real queda pendiente de confirmar en Colab. Con la corrección, el
+    campo "banco" del trámite real queda en `"BANCO CAJA SOCIAL"` y el score de extracción
+    completo (RUT+CC+CB, medio de pago transferencia) sube a **94.2%** (antes 93.5% con datos
+    parciales) — sigue sin cruzar el umbral de 95%, ver gap #8 en la sección 7.2.
+  - 3 pruebas Pytest nuevas con `pdfplumber`/`pdf2image`/`pytesseract` simulados (128/128 en
+    total): el banco se recupera vía OCR del membrete cuando el nativo no lo encuentra, el OCR del
+    membrete no se dispara si el banco ya se identificó de forma nativa (evita trabajo
+    innecesario), y el campo queda en `None` con su advertencia si ni el texto nativo ni el OCR
+    del membrete logran identificar ningún banco conocido.
+- **Verificación de identificación de banco contra los 6 certificados bancarios reales restantes
+  del inventario (`902.***.**27`, `PN-2`, `900.***.**97`, nativos; `900.***.**44`, `PN-1`,
+  `830.***.**77`, escaneados) — instrucción explícita del usuario: el ERP necesita saber a qué banco
+  pertenece cada certificación.** Las 3 nativas se corrieron por el pipeline real: Bancolombia,
+  Banco de Bogotá y Davivienda, los 3 identificados. Las 3 escaneadas no se pudieron correr de
+  punta a punta en este entorno (sin Tesseract/Poppler instalados localmente), pero se identificó
+  el banco a simple vista renderizando la página (2 Bancolombia, 1 Itaú) para confirmar que los
+  patrones del catálogo los cubren una vez se corran por OCR en Colab.
+  - **Bug real encontrado al revisar las 3 nativas: dos certificaciones reales de Bancolombia
+    quedaban con el campo "banco" en valores distintos** (`"BANCOLOMBIA S.A."` vs. lo que devolvía
+    el catálogo para otros documentos, `"BANCOLOMBIA"`), porque `_extraer_banco` probaba primero
+    la plantilla explícita de Bancolombia ("{texto crudo} se permite informar...") y solo caía al
+    catálogo (que sí normaliza a un nombre canónico) si esa plantilla no calzaba. Como el texto
+    real siempre dice "Bancolombia S.A. se permite informar...", el campo quedaba con el sufijo
+    "S.A." sin normalizar — exactamente el tipo de inconsistencia que el ERP no puede tener para
+    un campo que se usa como identificador de banco.
+  - **Corregido invirtiendo el orden:** ahora se prueba primero el catálogo de bancos conocidos
+    (siempre devuelve el nombre canónico) y la plantilla de Bancolombia queda solo como respaldo
+    para un banco que la use pero todavía no esté catalogado. No afecta a ningún banco ya
+    calibrado — Itaú, por ejemplo, nunca usó esa plantilla y seguía resolviéndose por catálogo.
+  - 1 prueba Pytest nueva de regresión (129/129 en total) que fija este caso exacto.
+- **Bug real encontrado con un cuarto documento de Davivienda, aportado por el usuario (NIT
+  `900.***.**54`, nativo): el número de cuenta real de 16 dígitos quedaba truncado en silencio a
+  15.** `_extraer_producto_bancario` exigía entre 6 y 15 dígitos contiguos después de "Corriente"/
+  "Ahorros" (tope elegido para no confundir una fecha de apertura con el número de cuenta, pero
+  sin ningún documento real que necesitara más de 15 dígitos al momento de fijarlo). El número
+  real, `0000000000000000` (16 dígitos), quedaba como `000000000000000` — sin ningún error ni
+  advertencia que lo señalara. Es un hallazgo más serio que "no encontrado": un número de cuenta
+  incorrecto presentado con confianza 0.65 es un dato dañado que aparenta ser válido, justo el
+  tipo de error que este proyecto busca evitar (ver principio de "degradación honesta").
+  - **Corregido subiendo el tope a 20 dígitos** — cubre los formatos largos conocidos en
+    Colombia sin perder la discriminación contra fechas, que ya la da el mínimo de 6 dígitos (una
+    fecha como "2014/10/17" nunca produce un fragmento contiguo de 6 dígitos o más).
+  - Verificado contra los otros 3 documentos nativos ya calibrados (`902.***.**27`, `PN-2`,
+    `900.***.**97`): mismos números de cuenta que antes, sin regresión. 1 prueba Pytest nueva
+    (130/130 en total) que fija este caso exacto.
+- **Bug real encontrado con un sexto banco (BBVA, NIT `830.***.**60`, nativo) — el más serio de
+  identidad hasta ahora: el titular extraído era el banco, no el cliente.** El membrete del
+  documento imprime el NIT del propio BBVA ("BBVA COLOMBIA\nNIT 860.003.020-1") antes de llegar
+  al cliente real, más abajo en el texto ("Que EMPRESA B SAS identificado(a) con
+  número 830.***.**60..."). `_extraer_nombre_identificacion_cb` buscaba el patrón de
+  identificación en **todo el documento sin ningún punto de anclaje**, así que encontraba primero
+  el NIT del banco — el resultado completo quedaba `nombre_titular: "BBVA COLOMBIA"`,
+  `numero_identificacion_titular: "860003020"` (el NIT del banco, no del cliente). Si esto hubiera
+  llegado al ERP, habría registrado al banco como si fuera el tercero vinculado.
+  - Segundo hallazgo del mismo documento: el cliente está identificado con la palabra genérica
+    "**número**", sin decir "NIT" ni "CC" — tipo de identificación no contemplado hasta ahora.
+  - **Corregido con dos cambios:**
+    1. La búsqueda del tipo+número de identificación ahora empieza **a partir del último
+       conector conocido** (`_CONECTORES_NOMBRE_CB`, con un conector nuevo agregado para la
+       plantilla de BBVA, `"CERTIFICA Que"`), nunca desde el inicio absoluto del documento — así
+       nunca vuelve a mirar el membrete, sin importar qué imprima ahí el banco.
+    2. "Número" a secas se acepta ahora como tipo de identificación y se normaliza a NIT en
+       `_normalizar_tipo_doc_cb` — en la única muestra real con esta redacción el titular es una
+       persona jurídica (razón social con "SAS"), que en Colombia no puede tener cédula. Si en el
+       futuro aparece una persona natural con esta misma redacción ambigua, quedaría mal
+       calibrado para ese caso específico — documentado en el propio código.
+  - Verificado contra los 4 documentos nativos ya calibrados (`902.***.**27`, `PN-2`,
+    `900.***.**97`, `900.***.**54`) y la certificación de Banco Caja Social (vía el conector "que el
+    (los) cliente(s)"): mismos resultados que antes, sin regresión. 2 pruebas Pytest nuevas
+    (132/132 en total).
+  - **Nota aparte, no relacionada con este bug:** al revisar el titular de `902.***.**27` se notó
+    que el documento real dice literalmente "identificado(a) con NIT ... que APRECIADO USUARIO"
+    en vez del nombre real del cliente — un defecto de la plantilla de generación del documento
+    de prueba (un marcador de posición sin reemplazar), no un error de extracción: el sistema
+    está leyendo exactamente lo que el PDF contiene.
 
 ---
 
@@ -1200,19 +1301,29 @@ y cuál no. Extraído corriendo el pipeline real sobre cada documento del invent
 | 900.***.**36 | escaneado | sin calibrar | PENDIENTE_OCR |
 | 902.***.**27 | escaneado | sin calibrar | PENDIENTE_OCR |
 
-**Certificación bancaria (9):**
+**Certificación bancaria (13):**
 
 | NIT | Fuente | Vigencia | Resultado |
 |---|---|---|---|
-| 900.***.**66 | nativo | vigente (0 d, expedida el mismo día) | OK *(corregido en esta ronda — ver hallazgos abajo)* |
+| 900.***.**66 | nativo (campo "banco" recuperado vía OCR del membrete — ver hallazgos abajo) | vigente (0 d, expedida el mismo día) | OK, Banco Caja Social |
 | PN-2 | nativo | vigente (16 d) | OK |
-| 902.***.**27 | nativo | vigente (16 d) | OK |
+| 902.***.**27 | nativo | vigente (16 d) | OK, Bancolombia *(titular "APRECIADO USUARIO" — defecto de la plantilla del documento de prueba, no de la extracción)* |
+| 900.***.**54 | nativo | vigente (0 d, expedida el mismo día) | OK, Davivienda *(número de cuenta de 16 dígitos truncado antes de esta ronda — ver hallazgos abajo)* |
+| 830.***.**60 | nativo | vigente (8 d) | OK, BBVA *(titular/NIT quedaban como los del propio banco antes de esta ronda — ver hallazgos abajo)* |
 | 900.***.**97 | nativo | **vencida (35 d)** | RECHAZADO |
 | 901.***.**56 | nativo | **vencida (861 d)** | RECHAZADO |
 | PN-1 | OCR | **vencida (37 d)** | RECHAZADO |
 | 830.***.**77 | OCR | **vencida (36 d)** | RECHAZADO |
 | 900.***.**44 | OCR | **vencida (48 d)** | RECHAZADO |
+| PN-5 | escaneado — solo simulado, OCR real sin confirmar (ver nota) | vigente (3 d) | OK, Bancolombia |
+| PN-6 | escaneado — solo simulado, OCR real sin confirmar (ver nota) | vigente (3 d) | OK, Bancolombia |
 | 188.***.**89 | nativo | — | PAÍS_NO_SOPORTADO |
+
+**Nota sobre las filas "solo simulado":** para `PN-5` y `PN-6` no se corrió Tesseract real
+(no está instalado en el entorno local de desarrollo) — se simuló la respuesta de OCR con el texto
+tal como se lee visualmente en la imagen renderizada del documento, para validar la lógica de
+extracción contra el contenido real. El resultado de un OCR real en Colab podría diferir si la
+calidad de imagen introduce ruido que esta simulación no reproduce.
 
 **Los 6 trámites completos (RUT+CC+CB), dónde se bloquean en el flujo real del portal:**
 
@@ -1229,10 +1340,12 @@ y cuál no. Extraído corriendo el pipeline real sobre cada documento del invent
 real completo del portal (`cargar_rut` → `cargar_camara_comercio` → `cargar_certificacion_bancaria`
 → `cerrar_tramite`), no solo probando Módulo 3/4 en aislamiento. Razón social y CIIU coinciden al
 100% entre RUT y Cámara de Comercio, y el titular de la cuenta bancaria coincide con la razón
-social — sin discrepancias. El Módulo 4 lo enruta a **revisión humana con score 93.5%**, por
-debajo del umbral de 95% pero cerca — cerca por una sola razón real: la confianza promedio de
-extracción (87%) es algo menor que la del caso de referencia sintético (93.6%); la completitud
-documental ya no es el problema (ver corrección siguiente).
+social — sin discrepancias. El Módulo 4 lo enruta a **revisión humana con score 94.2%** (tras las
+correcciones de completitud y del campo "banco", ver abajo), por debajo del umbral de 95% pero
+cerca — cerca por una sola razón real: la confianza promedio de extracción (88.3%) es algo menor
+que la del caso de referencia sintético (93.6%), en parte por la confianza reducida (0.6) del
+campo "banco" recuperado vía OCR del membrete; la completitud documental ya no es el problema (ver
+corrección siguiente).
 
 **Corrección hecha al validar este caso con el usuario, confirmada con una captura de pantalla
 del documento real:** la primera versión de `completitud_documental` penalizaba a `900.***.**66`
@@ -1292,9 +1405,9 @@ y el score total a 93.5% (antes 91.0%).
    documentos reales que de verdad no correspondan al mismo tercero.
 7. **Cámara de Comercio con la sección de litigios/embargos poblada** — ya documentado como
    limitación (Módulo 3, sección 17.6 del notebook).
-8. **Un trámite real que alcance el 95% y apruebe automático.** `900.***.**66` quedó cerca (93.5%)
-   pero no lo cruzó — sigue sin existir un caso real (no sintético) que confirme el camino de
-   aprobación automática de punta a punta.
+8. **Un trámite real que alcance el 95% y apruebe automático.** `900.***.**66` quedó cerca (94.2%
+   tras la corrección del campo "banco") pero no lo cruzó — sigue sin existir un caso real (no
+   sintético) que confirme el camino de aprobación automática de punta a punta.
 
 **Nota de gobernanza de datos:** para cualquier documento o resultado que se muestre en el informe o sustentación, enmascarar parcialmente los campos sensibles (ej. "NIT: 900.***.***-1").
 

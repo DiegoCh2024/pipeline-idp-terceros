@@ -15,6 +15,16 @@ VIGENCIA_MAXIMA_DIAS_CB = 30
 # (ver limitación del documento real de Itaú, donde el nombre del banco no
 # aparece en el texto salvo mencionado de pasada y con ruido de OCR).
 # Los patrones toleran confusiones típicas de OCR (ej. "l" por "I").
+#
+# Los primeros 16 vienen de documentos reales de prueba. El resto se agregó a
+# partir del registro oficial "Entidades Vigiladas" de la Superintendencia
+# Financiera de Colombia (consultado 01-10-2026, 31 bancos con licencia activa
+# a esa fecha) para no depender solo de la muestra de documentos disponible --
+# sin esto, un banco real pero no visto antes en una prueba (ej. Lulo Bank,
+# Revolut) quedaría con el campo "banco" en confianza 0 aunque su nombre
+# aparezca tal cual en el documento. Estos bancos adicionales están tomados de
+# una fuente oficial, no de un documento real propio -- quedan pendientes de
+# confirmar contra una certificación bancaria real de cada uno.
 BANCOS_CONOCIDOS_PATRONES = {
     "BANCOLOMBIA": r"Bancolombia",
     "ITAÚ": r"[lI]ta[uú]",
@@ -22,7 +32,7 @@ BANCOS_CONOCIDOS_PATRONES = {
     "BBVA": r"BBVA",
     "BANCO DE BOGOTÁ": r"Banco\s+de\s+Bogot[aá]",
     "BANCO POPULAR": r"Banco\s+Popular",
-    "BANCO AGRARIO": r"Banco\s+Agrario",
+    "BANCO AGRARIO": r"Banco\s+Agrario|Banagrario",
     "AV VILLAS": r"AV\s*Villas",
     "BANCO CAJA SOCIAL": r"Caja\s+Social",
     "SCOTIABANK COLPATRIA": r"Colpatria|Scotiabank",
@@ -32,6 +42,24 @@ BANCOS_CONOCIDOS_PATRONES = {
     "BANCOOMEVA": r"Bancoomeva",
     "BANCO W": r"\bBanco\s+W\b",
     "CONFIAR": r"Confiar",
+    # --- resto del registro oficial Superfinanciera (sin documento real de prueba aún) ---
+    "CITIBANK": r"Citibank",
+    "BANCO DE OCCIDENTE": r"Banco\s+de\s+Occidente",
+    "DAVIBANK": r"Davibank",
+    "BAN100": r"Ban\s*100",
+    "BANCAMÍA": r"Bancam[ií]a",
+    "FINANDINA": r"Finandina",
+    "COOPCENTRAL": r"Coopcentral",
+    "BANCO SANTANDER": r"Banco\s+Santander",
+    "BANCO MUNDO MUJER": r"Mundo\s+Mujer",
+    "MIBANCO": r"\bMibanco\b",
+    "BANCO SERFINANZA": r"Serfinanza",
+    "BANCO JP MORGAN": r"J\.?P\.?\s*Morgan",
+    "LULO BANK": r"Lulo\s*Bank",
+    "BANCO BTG PACTUAL": r"BTG\s*Pactual",
+    "BANCO UNIÓN": r"Banco\s+Uni[oó]n",
+    "BANCO CONTACTAR": r"Banco\s+Contactar",
+    "REVOLUT": r"Revolut",
 }
 
 # Umbral de confianza de OCR a nivel de documento completo — mismo patrón
@@ -57,20 +85,30 @@ _CONECTORES_NOMBRE_CB = [
     r"hacemos constar que",
     r"certificar que nuestro cliente",
     r"que el \(los\) cliente\(s\)",
+    r"CERTIFICA\s*Que",
 ]
 
-# Tipo + número de identificación del titular — se busca en todo el
-# documento, no anclado a una frase específica, porque la frase que la
-# precede varía demasiado entre bancos (ver _CONECTORES_NOMBRE_CB). "Cédula"
-# se acepta con o sin tilde y con o sin "de ciudadanía" (Banco de Bogotá la
-# escribe completa; otros usan "C.C."/"CC"). "NI" (sin la T) se encontró en
-# un quinto banco real -- un documento real, no una errata esperada, así que
-# se agrega como alias de NIT. Se fuerza sensible a mayúsculas solo para esa
-# alternativa ((?-i:NI)) porque "ni" en minúscula es una palabra común del
-# español (conjunción) y con IGNORECASE habría generado falsos positivos en
-# cualquier documento.
+# Tipo + número de identificación del titular — se busca a partir del
+# ÚLTIMO conector conocido (ver _CONECTORES_NOMBRE_CB), nunca desde el
+# inicio del documento completo. Hallazgo real (sexto banco, BBVA): buscar
+# en todo el documento encontraba primero el NIT del propio banco, impreso
+# en su membrete ("BBVA COLOMBIA NIT 860.003.020-1") -- el titular quedaba
+# identificado como el banco mismo, no como el cliente real, que aparece
+# más abajo ("identificado(a) con número..."). Anclar la búsqueda a partir
+# del conector evita mirar el membrete en absoluto.
+#
+# "Cédula" se acepta con o sin tilde y con o sin "de ciudadanía" (Banco de
+# Bogotá la escribe completa; otros usan "C.C."/"CC"). "NI" (sin la T) se
+# encontró en un quinto banco real -- un documento real, no una errata
+# esperada, así que se agrega como alias de NIT. Se fuerza sensible a
+# mayúsculas solo para esa alternativa ((?-i:NI)) porque "ni" en minúscula
+# es una palabra común del español (conjunción) y con IGNORECASE habría
+# generado falsos positivos en cualquier documento. "Número" a secas (sin
+# NIT/CC/Cédula) es el otro hallazgo real de BBVA -- el documento no dice
+# si es NIT o CC; se acepta como tipo ambiguo y se normaliza en
+# _normalizar_tipo_doc_cb (ver ahí el razonamiento).
 _PATRON_ID_CB = re.compile(
-    r"\b(NIT|N\.I\.T\.|C\.?C\.?|C[ée]dula(?:\s+de\s+[Cc]iudadan[ií]a)?|(?-i:NI))\b\.?\s*"
+    r"\b(NIT|N\.I\.T\.|C\.?C\.?|C[ée]dula(?:\s+de\s+[Cc]iudadan[ií]a)?|(?-i:NI)|n[uú]mero)\b\.?\s*"
     r"(?:Nro\.?|n[uú]mero)?\s*[:\.]?\s*([\d][\d\.\s]{4,20}\d|\d{6,15})",
     re.IGNORECASE,
 )
@@ -80,34 +118,49 @@ def _normalizar_tipo_doc_cb(texto_tipo):
     # "NI" (sin la T) es el alias real encontrado en un quinto banco -- también
     # cuenta como NIT, no como cédula.
     tipo_normalizado = texto_tipo.upper()
-    return "NIT" if ("NIT" in tipo_normalizado or tipo_normalizado == "NI") else "CC"
+    if "NIT" in tipo_normalizado or tipo_normalizado == "NI":
+        return "NIT"
+    if "NUMERO" in tipo_normalizado or "N\u00daMERO" in tipo_normalizado:
+        # BBVA (hallazgo real): el documento no dice si es NIT o CC, solo
+        # "identificado(a) con número X". En la única muestra real con esta
+        # redacción el titular es una persona jurídica (razón social con
+        # "SAS"), que en Colombia no puede tener cédula -- se asume NIT. Si
+        # algún día aparece un documento real de persona natural con esta
+        # misma redacción ambigua, esta regla quedaría mal calibrada para
+        # ese caso y habría que distinguir por el nombre del titular.
+        return "NIT"
+    return "CC"
 
 
 def _extraer_nombre_identificacion_cb(texto):
     """
-    Calibrado contra 6 certificaciones bancarias reales de 3 bancos con
+    Calibrado contra 7 certificaciones bancarias reales de 4 bancos con
     plantillas muy distintas (Bancolombia, Itaú, Banco de Bogotá,
-    Davivienda). En vez de un único patrón rígido "conector + nombre +
+    Davivienda, BBVA). En vez de un único patrón rígido "conector + nombre +
     identificado(a) con + tipo + número" (que solo cubría Bancolombia/Itaú
     y fallaba por completo en Banco de Bogotá y Davivienda, con verbos y
     conectores distintos), se separan las dos partes:
-      1) localizar tipo+número de identificación en cualquier parte del
-         documento (_PATRON_ID_CB, sin depender de la frase que lo precede);
-      2) tomar el nombre como el texto entre el ÚLTIMO conector conocido y
-         la identificación, recortando cualquier cola tipo "identificado(a)
+      1) localizar el ÚLTIMO conector conocido (_CONECTORES_NOMBRE_CB) y
+         buscar tipo+número de identificación SOLO a partir de ahí -- nunca
+         desde el inicio del documento completo (ver nota en _PATRON_ID_CB:
+         buscar en todo el documento puede encontrar primero un NIT que no
+         es del cliente, ej. el del propio banco impreso en su membrete);
+      2) tomar el nombre como el texto entre ese conector y la
+         identificación, recortando cualquier cola tipo "identificado(a)
          con..." o "... con" (Davivienda ni siquiera usa la palabra
          "identificado").
     """
-    m = _PATRON_ID_CB.search(texto)
+    patron_conectores = "|".join(_CONECTORES_NOMBRE_CB)
+    conectores = list(re.finditer(patron_conectores, texto, re.IGNORECASE))
+    inicio = conectores[-1].end() if conectores else 0
+
+    m = _PATRON_ID_CB.search(texto, inicio)
     if not m:
         return None, None, None
     tipo_doc = _normalizar_tipo_doc_cb(m.group(1))
     numero = re.sub(r"\D", "", m.group(2))
 
-    ventana = texto[:m.start()].replace("\n", " ")
-    patron_conectores = "|".join(_CONECTORES_NOMBRE_CB)
-    partes = re.split(patron_conectores, ventana, flags=re.IGNORECASE)
-    nombre_candidato = partes[-1] if partes else ventana
+    nombre_candidato = texto[inicio:m.start()].replace("\n", " ")
     # cortar desde "identificad..." (identificado/identificada/identificado(a))
     # hasta el final, y si no aparece esa palabra (caso Davivienda), cortar
     # al menos un "con" colgante justo antes de la identificación.
@@ -121,22 +174,34 @@ def _extraer_nombre_identificacion_cb(texto):
 
 def _extraer_banco(texto):
     """
-    Primero intenta la plantilla explícita de Bancolombia ("{BANCO} se
-    permite informar..."). Si no calza (ej. Itaú, que no nombra el banco de
-    forma estandarizada en el cuerpo del texto), cae a un catálogo de bancos
-    colombianos conocidos buscado en todo el documento.
+    Busca primero en el catálogo de bancos conocidos (en todo el documento) y
+    solo si ninguno calza cae a la plantilla explícita de Bancolombia ("{BANCO}
+    se permite informar..."), devolviendo lo que haya capturado tal cual.
+
+    Bug real encontrado con 2 certificaciones Bancolombia reales (NIT
+    000000000 y una segunda persona natural): el documento dice literalmente
+    "Bancolombia S.A. se permite informar...", así que probar la plantilla
+    primero devolvía el texto crudo "BANCOLOMBIA S.A." en vez del nombre
+    canónico "BANCOLOMBIA" que sí devuelve el catálogo -- dos certificaciones
+    reales del mismo banco quedaban con valores distintos en el campo "banco",
+    lo cual es justo lo que el ERP no puede tener (necesita un identificador de
+    banco consistente, no texto libre que varía según cómo redactó cada carta).
+    Probar el catálogo primero normaliza cualquier variante conocida (con o sin
+    "S.A.", mayúsculas, etc.) a un único nombre canónico; la plantilla queda
+    como respaldo solo para un banco que use esta frase pero todavía no esté en
+    el catálogo (ej. Itaú no la usa en absoluto, así que nunca pasaba por aquí).
 
     El nombre del banco y "se permite informar" siempre quedan en la MISMA
     línea física del documento real (el saludo "A quien pueda interesar"
     está en la línea anterior) — se usa un espacio literal, no \\s, para que
     la captura no cruce el salto de línea y arrastre el saludo previo.
     """
-    m = re.search(r"([A-ZÁÉÍÓÚÑa-z\. ]{2,40}?) se permite informar", texto)
-    if m:
-        return " ".join(m.group(1).split()).upper()
     for nombre_canonico, patron in BANCOS_CONOCIDOS_PATRONES.items():
         if re.search(patron, texto, re.IGNORECASE):
             return nombre_canonico
+    m = re.search(r"([A-ZÁÉÍÓÚÑa-z\. ]{2,40}?) se permite informar", texto)
+    if m:
+        return " ".join(m.group(1).split()).upper()
     return None
 
 
@@ -221,10 +286,20 @@ def _extraer_producto_bancario(texto):
     producto se perdió en el OCR, el primer número disponible después del
     tipo de cuenta suele ser en realidad la FECHA DE APERTURA (ej.
     "2014/10/17"), no el número de cuenta. Anclar al tipo de cuenta y
-    exigir 6-15 dígitos contiguos evita capturar fragmentos de fecha
-    (2014, 10, 17 por separado, ninguno llega a 6 dígitos) como si fueran
-    el número de cuenta — se prefiere reportar "no encontrado" a inventar
-    un número.
+    exigir un mínimo de 6 dígitos contiguos evita capturar fragmentos de
+    fecha (2014, 10, 17 por separado, ninguno llega a 6 dígitos) como si
+    fueran el número de cuenta — se prefiere reportar "no encontrado" a
+    inventar un número.
+
+    Bug real encontrado con un cuarto documento de Davivienda: el tope
+    máximo de dígitos (15, elegido sin un caso real que lo necesitara más
+    largo) truncaba en silencio un número de cuenta real de 16 dígitos
+    ("0000000000000000" quedaba en "000000000000000", sin ningún error ni
+    advertencia) — peor que "no encontrado", porque un número de cuenta
+    incorrecto presentado con confianza alta es un dato dañado que parece
+    válido. Se subió el tope a 20 dígitos (cubre los formatos largos
+    conocidos en Colombia) sin perder la discriminación contra fechas, que
+    ya la da el mínimo de 6.
     """
     # re.IGNORECASE es necesario aquí: Davivienda escribe el producto en
     # MAYÚSCULA SOSTENIDA ("CUENTA DE AHORROS DAMAS") — sin esta bandera,
@@ -237,12 +312,12 @@ def _extraer_producto_bancario(texto):
     elif re.search(r"cuenta\s*(?:de)?\s*ahorros?", texto, re.IGNORECASE):
         tipo_cuenta = "CUENTA_AHORROS"
 
-    # Ancla al tipo de cuenta y exige 6-15 dígitos contiguos para no
+    # Ancla al tipo de cuenta y exige 6-20 dígitos contiguos para no
     # capturar una fecha de apertura como si fuera el número de cuenta (ver
     # docstring de la función) — tolera un nombre de producto propietario
     # de por medio (ej. "Cuenta de Ahorros LibreAhorro No. 000123456").
     numero_cuenta = None
-    m = re.search(r"(?:corriente|ahorros?)\D{0,25}?(\d{6,15})", texto, re.IGNORECASE)
+    m = re.search(r"(?:corriente|ahorros?)\D{0,25}?(\d{6,20})", texto, re.IGNORECASE)
     if m:
         numero_cuenta = m.group(1)
 
@@ -372,6 +447,30 @@ def extraer_certificacion_bancaria(pdf_path, dpi=300):
     if paginas and len(paginas[0].strip()) >= 200:
         resultado = {"archivo": pdf_path, "estado": "OK", "fuente": "nativo"}
         resultado.update(parsear_certificacion_bancaria(paginas[0], fuente="nativo"))
+
+        # Hallazgo con un documento real (Banco Caja Social, NIT 000000000-6): el nombre
+        # del banco a veces solo aparece en el logo del membrete -- una imagen, no texto
+        # -- aunque el resto de la carta tenga texto nativo completo y nunca mencione el
+        # nombre del banco en ningún otro lugar del cuerpo. El camino nativo no ve
+        # imágenes, así que el campo "banco" queda en None sin importar qué tan bueno sea
+        # el catálogo de patrones. Si pasó eso, se hace un segundo intento dirigido SOLO a
+        # este campo, vía OCR sobre la página completa (el logo incluido) -- sin descartar
+        # el resto de los datos ya extraídos de forma nativa, que son más confiables.
+        if resultado["campos"]["banco"]["valor"] is None:
+            import pytesseract
+            from pdf2image import convert_from_path
+
+            paginas_img = convert_from_path(pdf_path, dpi=dpi)
+            if paginas_img:
+                texto_membrete = pytesseract.image_to_string(paginas_img[0], lang="spa", config="--psm 6")
+                banco_ocr = _extraer_banco(texto_membrete)
+                if banco_ocr:
+                    resultado["campos"]["banco"] = {
+                        "valor": banco_ocr, "categoria": "A", "confianza": 0.6, "fuente": "ocr_membrete",
+                    }
+                    resultado["advertencias"] = [
+                        a for a in resultado["advertencias"] if "identificar el banco" not in a
+                    ]
     else:
         import pytesseract
         from pdf2image import convert_from_path
