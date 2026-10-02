@@ -184,15 +184,25 @@ def cargar_rut(codigo, archivo):
     ruta_archivo = archivo.name if hasattr(archivo, "name") else archivo
     resultado = extraer_rut(ruta_archivo)
     tramite["rut_resultado"] = resultado
-    tramite["rut_archivo_ruta"] = ruta_archivo  # para poder visualizarlo en revisión manual (Módulo 1 ext.)
+    # Nombre provisional: el archivo temporal de Gradio, con un nombre arbitrario que no
+    # sobrevive más allá de esta sesión. Se reemplaza abajo por la copia en el repositorio
+    # (Módulo 6) en cuanto se archiva -- el renombrado ocurre aquí, en el momento de la
+    # carga, no después: así la trazabilidad (ERP, pestaña de revisión manual) nunca termina
+    # apuntando a un nombre de archivo arbitrario, siempre al nombre estándar y versionado.
+    tramite["rut_archivo_ruta"] = ruta_archivo
 
     # Archivar el original en el repositorio documental (Módulo 6) -- se guarda pase o no
     # la validación, porque auditoría también necesita poder verificar un documento que se
-    # cargó y fue rechazado (ej. un RUT vencido), no solo los que quedaron aceptados. Solo
-    # se omite si ni siquiera se pudo identificar el NIT (no hay bajo qué carpeta archivarlo).
+    # cargó y fue rechazado (ej. un RUT vencido), no solo los que quedaron aceptados. Para
+    # compliance, conservar el histórico es lo correcto -- el documento viejo es evidencia
+    # de qué se validó en su momento, por eso guardar_documento nunca sobrescribe una
+    # versión anterior (ver siguiente_version_documento, Módulo 6). Solo se omite archivar
+    # si ni siquiera se pudo identificar el NIT (no hay bajo qué carpeta archivarlo).
     nit_para_repo = (resultado.get("campos", {}).get("nit") or {}).get("valor")
     if nit_para_repo:
-        guardar_documento(RUTA_BASE_REPOSITORIO, nit_para_repo, codigo, "rut", ruta_archivo)
+        archivado = guardar_documento(RUTA_BASE_REPOSITORIO, nit_para_repo, codigo, "rut", ruta_archivo)
+        if archivado.get("valido"):
+            tramite["rut_archivo_ruta"] = archivado["ruta"]
 
     # Cualquier estado que no sea una extracción normal se trata como
     # bloqueante: además del bloqueo por contraseña y el error técnico, un
@@ -243,11 +253,13 @@ def cargar_camara_comercio(codigo, archivo):
     ruta_archivo = archivo.name if hasattr(archivo, "name") else archivo
     resultado = extraer_camara_comercio(ruta_archivo)
     tramite["cc_resultado"] = resultado
-    tramite["cc_archivo_ruta"] = ruta_archivo
+    tramite["cc_archivo_ruta"] = ruta_archivo  # provisional -- ver nota en cargar_rut
 
     nit_para_repo = ((tramite.get("rut_resultado") or {}).get("campos", {}).get("nit") or {}).get("valor")
     if nit_para_repo:
-        guardar_documento(RUTA_BASE_REPOSITORIO, nit_para_repo, codigo, "camara_comercio", ruta_archivo)
+        archivado = guardar_documento(RUTA_BASE_REPOSITORIO, nit_para_repo, codigo, "camara_comercio", ruta_archivo)
+        if archivado.get("valido"):
+            tramite["cc_archivo_ruta"] = archivado["ruta"]
 
     if resultado.get("estado") in ("BLOQUEADO", "ERROR", "RECHAZADO", "PENDIENTE_OCR", "DOCUMENTO_NO_VALIDO", "PAIS_NO_SOPORTADO"):
         return f"❌ {resultado.get('mensaje_usuario', resultado.get('estado'))}", gr.update(visible=False)
@@ -338,11 +350,13 @@ def cargar_certificacion_bancaria(codigo, archivo):
     ruta = archivo.name if hasattr(archivo, "name") else archivo
     resultado = extraer_certificacion_bancaria(ruta)
     tramite["cert_bancaria_resultado"] = resultado
-    tramite["cb_archivo_ruta"] = ruta
+    tramite["cb_archivo_ruta"] = ruta  # provisional -- ver nota en cargar_rut
 
     nit_para_repo = ((tramite.get("rut_resultado") or {}).get("campos", {}).get("nit") or {}).get("valor")
     if nit_para_repo:
-        guardar_documento(RUTA_BASE_REPOSITORIO, nit_para_repo, codigo, "certificacion_bancaria", ruta)
+        archivado = guardar_documento(RUTA_BASE_REPOSITORIO, nit_para_repo, codigo, "certificacion_bancaria", ruta)
+        if archivado.get("valido"):
+            tramite["cb_archivo_ruta"] = archivado["ruta"]
 
     if resultado.get("estado") in ("BLOQUEADO", "ERROR", "RECHAZADO", "OCR_BAJA_CONFIANZA", "DOCUMENTO_NO_VALIDO", "PAIS_NO_SOPORTADO"):
         return f"❌ {resultado.get('mensaje_usuario', resultado.get('estado'))}", gr.update(visible=False)

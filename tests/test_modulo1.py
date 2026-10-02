@@ -88,12 +88,15 @@ class _ArchivoFalso:
 
 def _preparar_repo_falso(monkeypatch, tmp_path):
     llamadas = []
-    monkeypatch.setattr(
-        modulo1, "guardar_documento",
-        lambda ruta_base, nit, codigo, tipo, ruta_origen: llamadas.append(
-            {"ruta_base": ruta_base, "nit": nit, "codigo": codigo, "tipo": tipo, "ruta_origen": ruta_origen}
-        ) or {"valido": True, "ruta": "simulada.pdf", "version": 1},
-    )
+
+    def _guardar_falso(ruta_base, nit, codigo, tipo, ruta_origen):
+        llamadas.append({"ruta_base": ruta_base, "nit": nit, "codigo": codigo, "tipo": tipo, "ruta_origen": ruta_origen})
+        # Ruta "del repositorio" realista (no el nombre arbitrario del archivo original) --
+        # para poder distinguir en las pruebas si el trámite terminó apuntando a esta ruta o
+        # al archivo temporal original.
+        return {"valido": True, "ruta": f"{nit}_{tipo}_v1.pdf", "version": 1}
+
+    monkeypatch.setattr(modulo1, "guardar_documento", _guardar_falso)
     monkeypatch.setattr(modulo1, "RUTA_BASE_REPOSITORIO", str(tmp_path / "repo"))
     return llamadas
 
@@ -113,6 +116,46 @@ def test_cargar_rut_archiva_el_documento_original(tmp_path, monkeypatch):
     assert llamadas[0]["nit"] == "000000000"
     assert llamadas[0]["codigo"] == codigo
     assert llamadas[0]["tipo"] == "rut"
+
+
+def test_cargar_rut_la_trazabilidad_apunta_al_repositorio_no_al_temporal(tmp_path, monkeypatch):
+    """
+    El renombrado debe ocurrir en el momento de la carga (Módulo 1), no después -- así la
+    trazabilidad (ERP, pestaña de revisión manual) nunca termina apuntando a un nombre de
+    archivo arbitrario (el temporal que asigna Gradio), siempre al nombre estándar y
+    versionado del repositorio.
+    """
+    codigo = "TRM-ARCHIVO-TRAZA"
+    modulo1.TRAMITES[codigo] = {"codigo": codigo, "tipo_persona_esperado": "juridica"}
+    monkeypatch.setattr(
+        modulo1, "extraer_rut",
+        lambda ruta: {"estado": "OK", "tipo_persona": "juridica", "campos": {"nit": {"valor": "000000000"}}},
+    )
+    _preparar_repo_falso(monkeypatch, tmp_path)
+    ruta_temporal = str(tmp_path / "7f3a9c_tmpupload.pdf")
+
+    modulo1.cargar_rut(codigo, _ArchivoFalso(ruta_temporal))
+
+    ruta_final = modulo1.TRAMITES[codigo]["rut_archivo_ruta"]
+    assert ruta_final != ruta_temporal
+    assert ruta_final == "000000000_rut_v1.pdf"
+
+
+def test_cargar_rut_sin_nit_mantiene_la_ruta_temporal_como_respaldo(tmp_path, monkeypatch):
+    """Si no se pudo identificar el NIT, no hay bajo qué carpeta archivar -- se mantiene la
+    ruta temporal como respaldo en vez de perder la referencia al documento por completo."""
+    codigo = "TRM-ARCHIVO-SIN-NIT-TRAZA"
+    modulo1.TRAMITES[codigo] = {"codigo": codigo, "tipo_persona_esperado": "natural"}
+    monkeypatch.setattr(
+        modulo1, "extraer_rut",
+        lambda ruta: {"estado": "DOCUMENTO_NO_VALIDO", "mensaje_usuario": "no es un RUT", "campos": {}},
+    )
+    _preparar_repo_falso(monkeypatch, tmp_path)
+    ruta_temporal = str(tmp_path / "original.pdf")
+
+    modulo1.cargar_rut(codigo, _ArchivoFalso(ruta_temporal))
+
+    assert modulo1.TRAMITES[codigo]["rut_archivo_ruta"] == ruta_temporal
 
 
 def test_cargar_rut_sin_nit_no_archiva(tmp_path, monkeypatch):
@@ -150,6 +193,7 @@ def test_cargar_camara_comercio_usa_el_nit_del_rut_ya_cargado(tmp_path, monkeypa
     assert len(llamadas) == 1
     assert llamadas[0]["nit"] == "000000000"
     assert llamadas[0]["tipo"] == "camara_comercio"
+    assert modulo1.TRAMITES[codigo]["cc_archivo_ruta"] == "000000000_camara_comercio_v1.pdf"
 
 
 def test_cargar_certificacion_bancaria_archiva_el_documento(tmp_path, monkeypatch):
@@ -170,6 +214,7 @@ def test_cargar_certificacion_bancaria_archiva_el_documento(tmp_path, monkeypatc
 
     assert len(llamadas) == 1
     assert llamadas[0]["tipo"] == "certificacion_bancaria"
+    assert modulo1.TRAMITES[codigo]["cb_archivo_ruta"] == "000000000_certificacion_bancaria_v1.pdf"
 
 
 # ---------------------------------------------------------------------

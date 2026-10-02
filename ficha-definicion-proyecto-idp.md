@@ -473,12 +473,31 @@ afecta a una sección específica, se referencia desde ahí también.
   2. **Nomenclatura del repositorio documental (Módulo 6) en minúsculas, por preferencia explícita
      del usuario** (`{NIT}_rut_v{n}.pdf`, `{NIT}_cc_v{n}.pdf`, `{NIT}_cb_v{n}.pdf`, antes en
      mayúsculas) — más legible para administrar la carpeta del repositorio junto a otros archivos.
-     No depende de cómo se llame el archivo que el proveedor sube (eso nunca se tocó): la
-     nomenclatura del repositorio siempre la define `guardar_documento`, sin importar si el
-     proveedor subió `escaneo_1234.pdf` o `RUT_empresa.pdf`.
   - 2 pruebas Pytest nuevas sobre la distinción de `completitud_documental` (123/123 en total,
     incluyendo las de `test_certificacion_bancaria.py` del hallazgo anterior). Regresión completa
     del notebook sin errores.
+- **Hueco real de trazabilidad encontrado por el usuario: el archivo quedaba bien nombrado en el
+  repositorio, pero la referencia que el trámite guardaba seguía siendo el nombre temporal y
+  arbitrario de Gradio, no la copia del repositorio.** `cargar_rut`/`cargar_camara_comercio`/
+  `cargar_certificacion_bancaria` guardaban `tramite["rut_archivo_ruta"]` (y las equivalentes de
+  CC/CB) con la ruta del archivo tal como lo subió Gradio (un nombre temporal que, además, puede
+  no sobrevivir toda la sesión) **antes** de archivarlo — y el resultado de `guardar_documento`
+  (que sí trae la ruta correcta y versionada del repositorio) se descartaba sin usar. En la
+  práctica esto significaba que la pestaña de revisión manual (que usa esa ruta para mostrar el
+  documento) y cualquier futura trazabilidad del ERP habrían terminado apuntando al archivo
+  temporal, no al archivo permanente y bien nombrado del repositorio.
+  - **Corregido en el momento de la carga, no después** (instrucción explícita del usuario): en
+    cuanto `guardar_documento` archiva el documento con éxito, su ruta de retorno reemplaza la
+    ruta temporal en el trámite. Si no se pudo archivar (ej. no se identificó el NIT), se
+    mantiene la ruta temporal como respaldo en vez de perder la referencia al documento.
+  - **Sobre conservar el histórico:** el diseño ya cumplía con esto desde el Módulo 6 —
+    `guardar_documento`/`siguiente_version_documento` nunca sobrescriben una versión anterior,
+    justamente para que un documento viejo siga disponible como evidencia de qué se validó en su
+    momento (regla de negocio confirmada, no un cambio nuevo en esta ronda).
+  - 3 pruebas Pytest nuevas que verifican explícitamente que la ruta final del trámite es la del
+    repositorio y no la temporal (125/125 en total). Validado también contra un documento real de
+    punta a punta (`900.***.**66`): la ruta queda en `repositorio/900.***.**66/.../900.***.**66_rut_v1.pdf`,
+    y el archivo existe ahí.
 
 ---
 
