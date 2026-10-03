@@ -728,8 +728,8 @@ def parsear_hoja2(texto):
     # construcción): el RUT trae su propia versión de "situación de
     # control", independiente de la que ya se extrae de Cámara de
     # Comercio (sección 14) — confirmado contra un documento real (Empresa E),
-    # donde ambas fuentes coinciden en la misma matriz extranjera (Empresa E
-    # Networks Panamá), un cruce valioso para compliance/beneficiario
+    # donde ambas fuentes coinciden en la misma matriz extranjera (Empresa E,
+    # Panamá), un cruce valioso para compliance/beneficiario
     # final. Las casillas 93 (código de vinculación), 94 (nombre del
     # grupo) y 95-96 (NIT/DV de la matriz, solo aplica si es colombiana)
     # quedan sin extraer: en el único documento real con dato poblado se

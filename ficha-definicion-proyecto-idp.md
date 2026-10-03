@@ -654,6 +654,14 @@ afecta a una sección específica, se referencia desde ahí también.
       nacionales — los internacionales quedan fuera; (3) la consulta a listas restrictivas sigue
       simulada; (4) vinculación y gestión interna son dos escenarios complementarios que deben existir
       ambos.
+    - **Anonimización de todo el repositorio (Ley 1581, decisión del usuario):** además de enmascarar
+      la ficha, el notebook, `src/` y las pruebas ya no contienen NIT, cédulas, números de cuenta ni
+      razones sociales de terceros reales: se reemplazaron por datos sintéticos (NIT con el mismo
+      dígito de verificación que los reales, para que las aserciones del algoritmo DIAN no cambien).
+      Las 170 pruebas y la regresión del notebook pasan igual. El historial de git conserva las
+      versiones anteriores; mientras el repositorio sea privado no es un problema, pero debe tenerse en
+      cuenta antes de compartirlo con la asesora o el jurado. Declarado también el ajuste de alcance
+      "solo proveedores nacionales" en el documento de Fase 1.
     - **Decisión que conviene confirmar:** la exención de Cámara de Comercio declarada a mano ya estaba
       marcada como `revision_humana_obligatoria` pero el enrutamiento no la leía, así que podía ir a
       aprobación automática pese a la nota "nunca auto-aprobada". El mecanismo común de revisión
