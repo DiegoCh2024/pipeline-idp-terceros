@@ -5,7 +5,9 @@
 
 import re
 from datetime import datetime, timedelta
-from .rut import detectar_pais_extranjero
+from .rut import (
+    detectar_pais_extranjero, aplicar_politica_vigencia, POLITICA_VIGENCIA_RECHAZAR,
+)
 
 VIGENCIA_MAXIMA_DIAS_CC = 30
 
@@ -449,7 +451,7 @@ def _parsear_revisores_fiscales(texto_completo):
 # ORQUESTADOR
 # =====================================================================
 
-def extraer_camara_comercio(pdf_path):
+def extraer_camara_comercio(pdf_path, politica_vigencia=POLITICA_VIGENCIA_RECHAZAR):
     """
     Igual que extraer_rut: distingue archivo protegido con contraseña
     (bloqueo inmediato) de archivo corrupto (error técnico). El escenario
@@ -548,11 +550,18 @@ def extraer_camara_comercio(pdf_path):
         razones_rechazo.append(renovacion.get("motivo") or "El último año renovado no está al día.")
 
     if razones_rechazo:
-        resultado["estado"] = "RECHAZADO"
-        resultado["motivo_bloqueo"] = "vigencia_o_renovacion_no_cumple"
-        resultado["mensaje_usuario"] = (
-            "El certificado de Cámara de Comercio no cumple las reglas de vigencia y debe "
-            "reemplazarse por uno actualizado. " + " ".join(razones_rechazo)
+        aplicar_politica_vigencia(
+            resultado, "vigencia_o_renovacion_no_cumple",
+            (
+                "El certificado de Cámara de Comercio no cumple las reglas de vigencia y debe "
+                "reemplazarse por uno actualizado. " + " ".join(razones_rechazo)
+            ),
+            (
+                "El certificado de Cámara de Comercio no cumple las reglas de vigencia: el "
+                "trámite continúa, pero queda en revisión humana obligatoria. "
+                + " ".join(razones_rechazo)
+            ),
+            politica_vigencia,
         )
 
     return resultado

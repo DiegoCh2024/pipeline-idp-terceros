@@ -600,6 +600,66 @@ afecta a una sección específica, se referencia desde ahí también.
     de prueba (un marcador de posición sin reemplazar), no un error de extracción: el sistema
     está leyendo exactamente lo que el PDF contiene.
 
+- **Nuevo flujo en alcance: GESTIÓN INTERNA (proveedores exentos) — decisión del usuario a partir del
+  diagnóstico del OE1. Diseño en la sección 1.8; implementado en el notebook (resultado abajo).** El
+  diagnóstico (Diagnostico_OE1_terceros_anonimizado.xlsx) mostró que los exentos son el flujo de mayor
+  volumen (2 230 trámites finalizados en 6 meses, 67 % de la muestra) y concentran cerca del 70 % de la
+  carga estimada de transcripción (86 a 98 h/mes, con 14 a 16 min por formulario según el analista).
+  Diferencias clave frente al flujo de vinculación: la carga la hace el personal interno (no el
+  proveedor por enlace), no hay certificación bancaria (pago con tarjeta débito, crédito o link de
+  pago), y un documento vencido no bloquea el trámite sino que lo envía a revisión humana obligatoria,
+  para no frenar el cierre contable sin aceptar en silencio un dato desactualizado.
+  - **Resultado de la implementación (168 pruebas Pytest — 36 nuevas en `tests/test_flujo_exentos.py`,
+    las 132 anteriores sin modificar —, regresión completa del notebook sin errores).** Sin celdas
+    nuevas en el notebook (no cambió ningún índice del script de generación de `src/`):
+    - **Configuración por flujo, en catálogos** (celda 58): `FLUJOS`, `POLITICA_VIGENCIA_POR_FLUJO`,
+      `DOCUMENTOS_POR_FLUJO`, `MEDIOS_PAGO_POR_FLUJO` (el catálogo de vinculación queda intacto) y
+      `CATALOGO_MEDIO_AUTORIZACION`. Un flujo nuevo es una entrada en cada diccionario, no código nuevo.
+    - **Backoffice y portal:** `generar_invitacion` recibe `flujo` y `solicitante` (opcionales, con el
+      valor de vinculación por defecto); en gestión interna no hay correo, enlace ni vencimiento, y el
+      portal salta el consentimiento del proveedor (`abrir_tramite_ui`). El RUT es obligatorio, la Cámara
+      de Comercio solo para persona jurídica, y la certificación bancaria se rechaza si se intenta cargar.
+    - **Política de vigencia por flujo** (`aplicar_politica_vigencia`, usada por los tres caminos de
+      extracción: RUT nativo, RUT OCR y Cámara de Comercio): `RECHAZAR` conserva el comportamiento
+      original; `REVISION_OBLIGATORIA` deja el estado en `OK`, marca `revision_humana_obligatoria` con la
+      tipificación `DOC_VENCIDO` y **sigue extrayendo** las hojas 3 y 4 del RUT (antes el RUT vencido
+      cortaba la extracción antes de leer representantes y socios — justo los datos que hoy se omiten).
+      Los extractores solo reciben el parámetro cuando la política no es la de por defecto, así el
+      flujo de vinculación los invoca exactamente igual que antes.
+    - **Reglas que no se relajan:** PDF con contraseña, documento extranjero y NIT del RUT distinto al de
+      la Cámara de Comercio siguen rechazando. `cerrar_tramite` ahora verifica también el NIT distinto
+      (antes solo lo ocultaba la interfaz), lo que además endurece el flujo de vinculación como defensa
+      en profundidad.
+    - **Cierre:** `cerrar_tramite` valida los documentos exigibles del flujo y, en gestión interna, la
+      declaración de autorización de datos (Ley 1581): declarada + medio del catálogo + texto si es
+      "otro". Se guarda en `tramite["autorizacion_datos"]`, en el bloque nuevo `metadatos_tramite` del
+      payload (aparte de los datos del tercero) y como fila `autorizacion_datos` en `auditoria` del
+      Módulo 5, solo cuando el trámite la trae.
+    - **Score y enrutamiento (Módulo 4):** `completitud_documental` usa la matriz del flujo (la Cámara de
+      Comercio de una natural y la certificación bancaria no existen en el cálculo de gestión interna);
+      `decidir_enrutamiento` recibe los motivos de revisión obligatoria y nunca aprueba en automático
+      aunque el score supere el 95 %.
+    - **Medición para el OE4:** `t_primer_documento` (primera carga) y `t_decision_final` (aprobación
+      automática o decisión del analista), con `duracion_tramite_segundos` y la duración incluida en los
+      metadatos de trazabilidad.
+    - **Interfaz Gradio:** selector de flujo en el Backoffice (el campo de correo se reemplaza por el
+      solicitante interno), fases del portal ajustadas y declaración de autorización en el cierre.
+      Verificado en el navegador hasta la apertura del trámite interno (llega directo a la carga del RUT,
+      sin consentimiento), sin errores de consola ni de servidor.
+    - **Decisión que conviene confirmar:** la exención de Cámara de Comercio declarada a mano ya estaba
+      marcada como `revision_humana_obligatoria` pero el enrutamiento no la leía, así que podía ir a
+      aprobación automática pese a la nota "nunca auto-aprobada". El mecanismo común de revisión
+      obligatoria la cubre ahora también en vinculación (cambio de comportamiento acotado a ese caso).
+      En gestión interna la exención se acepta como alternativa a cargar la Cámara de Comercio.
+    - **Pendiente:** (1) validar el flujo con documentos reales vencidos — las pruebas usan extractores
+      simulados y la política se probó contra el extractor real de Cámara de Comercio con texto simulado;
+      (2) recorrer en el navegador las fases posteriores a la carga del RUT (medio de pago y declaración
+      de autorización), que dependen de subir un PDF y hoy solo están cubiertas por las pruebas de
+      `abrir_tramite_ui`; (3) el OE4 solo guarda las marcas de tiempo — falta el cálculo agregado frente a
+      la línea base de 14 a 16 minutos; (4) la pestaña de revisión manual no distingue visualmente un
+      trámite de gestión interna (sí sugiere la tipificación `DOC_VENCIDO`); (5) la descarga de la
+      Cámara de Comercio desde el RUES sigue fuera del prototipo, por costo de licenciamiento.
+
 ---
 
 
@@ -626,6 +686,7 @@ Todo lo documentado en esta ficha es la arquitectura completa del proyecto — p
 
 **Núcleo MVP — se construye, se prueba y se mide:**
 - Módulo 1 (simplificado): formulario por fases funcional — consentimiento, carga de RUT, carga condicional de Cámara de Comercio, selección de medio de pago, carga condicional de certificación bancaria, cierre. Sin panel de administración avanzado (reenvío, eliminación, métricas de gestión) ni backoffice con interfaz propia — puede simularse con un script o notebook que genere el "caso" de entrada.
+- Módulo 1, flujo de gestión interna (exentos, sección 1.8): carga interna de RUT (y Cámara de Comercio si es persona jurídica), sin certificación bancaria, con política de vigencia configurable por flujo.
 - Módulo 2: extracción para RUT persona natural y jurídica, Cámara de Comercio y certificación bancaria, con 2-3 escenarios de robustez priorizados (PDF nativo vs. escaneado, y archivo protegido con contraseña) — los demás escenarios (documento borroso, incompleto, vencido, formato inesperado) quedan documentados como trabajo futuro, no obligatorios para el demo.
 - Módulo 3: cruce y consolidación (NIT, razón social, representantes/socios)
 - Módulo 4: score de extracción + bandera de compliance simulada + regla de enrutamiento
@@ -749,9 +810,72 @@ En lugar de una ramificación paralela, la trazabilidad se maneja como **version
 
 **Estado del trámite bajo este esquema:** pendiente → en progreso (guardado temporal) → enviado (v1) → en corrección (devuelto por revisión humana) → enviado (v2) → ... → finalizado (aprobado y actualizado en el ERP simulado).
 
+### 1.8 Flujo de gestión interna — proveedores exentos
+
+**Por qué entra al alcance.** Es el flujo de mayor impacto según el diagnóstico del OE1: 2 230 trámites
+finalizados entre abril y octubre de 2026 (67 % de la muestra), 14 a 16 minutos de transcripción por
+formulario según el analista, y presión concentrada en la última semana del mes (38,3 % de los exentos
+se inicia en los últimos 7 días, frente a 23 % esperado si fuera uniforme). Bajo esa presión hoy se
+omite información, en especial representantes, suplentes y accionistas de personas jurídicas.
+
+**Qué es.** Proveedores gestionados directamente por personal de la empresa, registrados para
+legalizar pagos y permitir el cierre contable del mes. No reciben enlace de invitación: el solicitante
+interno carga los documentos a nombre del proveedor.
+
+**Documentos requeridos y medio de pago:**
+
+| | Persona natural | Persona jurídica |
+|---|---|---|
+| RUT | Obligatorio | Obligatorio |
+| Cámara de Comercio | No aplica | Obligatoria (si está vencida, el solicitante descarga una nueva del RUES; esa descarga tiene costo y queda fuera del prototipo) |
+| Certificación bancaria | No aplica | No aplica |
+| Medio de pago | Tarjeta débito, tarjeta crédito o link de pago | Tarjeta débito, tarjeta crédito o link de pago |
+
+> Diferencia deliberada frente al flujo de vinculación: allí el medio de pago con tarjeta se precisó
+> como "tarjeta de crédito" (ver registro de cambios); en gestión interna el usuario indicó débito,
+> crédito o link de pago. Son flujos distintos y cada uno conserva su propio catálogo de medios de pago.
+
+**Reglas que se mantienen iguales al flujo de vinculación:**
+- Solo PDF; PDF protegido con contraseña se bloquea (no hay forma de leerlo).
+- Solo documentos colombianos (`PAIS_NO_SOPORTADO` sigue aplicando).
+- NIT del RUT distinto al de la Cámara de Comercio → rechazo (son dos empresas distintas).
+- Extracción completa de representantes, suplentes y socios (RUT hojas 3 y 4 + Cámara de Comercio,
+  consolidados en el Módulo 3): es justo la información que hoy se omite por urgencia.
+- Bandera de compliance simulada (Módulo 4.2): un exento sigue siendo una contraparte.
+
+**Regla que cambia: política de vigencia por flujo (configurable, no fija en el código — principio 0.2).**
+
+| Flujo | Documento vencido (RUT > 90 días, Cámara de Comercio > 30 días o último año renovado atrasado) |
+|---|---|
+| Vinculación de proveedor | `RECHAZAR` (comportamiento actual, sin cambios) |
+| Gestión interna (exento) | `REVISION_OBLIGATORIA` (valor por defecto propuesto): se extraen los datos, el trámite avanza, pero nunca va a aprobación automática; queda tipificado como documento vencido para la métrica de mejora continua |
+
+> **Supuesto pendiente de confirmar por el usuario:** el valor por defecto `REVISION_OBLIGATORIA` se
+> eligió para no frenar el cierre contable sin aceptar en silencio un documento desactualizado. Si el
+> negocio prefiere bloquear, basta cambiar el parámetro a `RECHAZAR`.
+
+**Autorización de tratamiento de datos (Ley 1581 de 2012, art. 9).** En este flujo el proveedor no
+pasa por la Fase 1 (consentimiento en el portal). El sistema no puede verificar la autorización, así
+que en el cierre el solicitante interno debe declarar obligatoriamente que la autorización del titular
+existe y por qué medio se obtuvo (contrato, orden de servicio, formato firmado u otro). Sin esa
+declaración el trámite no se puede cerrar. Aplica sobre todo a personas naturales (1 566 de los 2 230
+exentos del diagnóstico) y a los representantes y socios personas naturales de las jurídicas.
+
+**Score y enrutamiento (Módulo 4).** La completitud documental solo exige lo que aplica al flujo
+(persona natural: RUT; persona jurídica: RUT + Cámara de Comercio); la ausencia de certificación
+bancaria no penaliza. La regla de 95 % para aprobación automática se mantiene, salvo que la política
+de vigencia haya marcado revisión obligatoria.
+
+**Medición para el OE4.** Registrar en cada trámite de este flujo el tiempo desde la carga hasta la
+decisión del analista, para compararlo contra la línea base declarada de 14 a 16 minutos por
+formulario.
+
+**Fuera del prototipo (diseño extendido):** descarga o consulta automática del certificado en el
+RUES, por costo de licenciamiento.
+
 ### 1.1 Matriz de documentos requeridos por tipo de persona
 
-Tabla de referencia usada por las Fases 2-5 para decidir qué es obligatorio y qué es opcional en cada caso:
+Tabla de referencia usada por las Fases 2-5 para decidir qué es obligatorio y qué es opcional en cada caso (flujo de vinculación de proveedor; el flujo de gestión interna de exentos tiene su propia matriz en la sección 1.8):
 
 | Documento | Persona natural | Persona jurídica |
 |---|---|---|
@@ -1153,7 +1277,7 @@ Score_extracción = (w1 × Confianza_OCR_promedio_ponderada_por_prioridad)
                   − (Penalización × N_campos_ajustados_manualmente)
 ```
 
-Donde la ponderación por prioridad usa la clasificación A/B/C del punto 2.3 (los campos A pesan más que los B en la confianza promedio), y la completitud documental se calcula sobre las hojas/campos que sí eran exigibles para ese tipo de persona y trámite (no penaliza por hojas que ya eran opcionales, como Revisor Fiscal).
+Donde la ponderación por prioridad usa la clasificación A/B/C del punto 2.3 (los campos A pesan más que los B en la confianza promedio), y la completitud documental se calcula sobre las hojas/campos que sí eran exigibles para ese tipo de persona, flujo (vinculación o gestión interna, ver 1.8) y trámite (no penaliza por hojas que ya eran opcionales, como Revisor Fiscal).
 
 ### 4.2 Escenario 2 — Evaluación de riesgo de compliance (listas restrictivas simuladas)
 

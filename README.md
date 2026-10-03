@@ -13,12 +13,13 @@ describe el *cómo* correr y navegar el código.
 
 ## Estado actual del proyecto
 
-Todos los módulos de la ficha están construidos y probados (108 pruebas
+Todos los módulos de la ficha están construidos y probados (168 pruebas
 Pytest, regresión completa del notebook sin errores):
 
 | Módulo | Estado |
 |---|---|
 | 1 — Portal de carga (prototipo Gradio) | Construido, con pestaña de revisión manual |
+| 1 — Flujo de gestión interna (proveedores exentos, ficha 1.8) | Construido: selector de flujo en el Backoffice, carga por el solicitante interno, medio de pago propio, política de vigencia por flujo y declaración de autorización de datos (Ley 1581) |
 | 2 — Extracción (RUT, Cámara de Comercio, certificación bancaria) | Construido |
 | 3 — Consolidación y cruce entre documentos | Construido |
 | 4 — Score de confiabilidad y enrutamiento | Construido |
@@ -121,5 +122,12 @@ dependencias necesarias (`pdfplumber`, `pytesseract`, `gradio`).
   exención declarada manualmente y siempre con revisión humana).
 - Medio de pago transferencia → certificación bancaria obligatoria.
 - Medio de pago tarjeta de crédito → no requiere certificación bancaria.
+- Flujo de gestión interna (proveedores exentos): lo carga el solicitante
+  interno, sin correo de invitación; exige RUT (natural) o RUT + Cámara de
+  Comercio (jurídica), nunca certificación bancaria; paga con tarjeta débito,
+  crédito o link de pago. Un documento vencido no rechaza el trámite: queda en
+  revisión humana obligatoria y nunca va a aprobación automática (política de
+  vigencia por flujo, configurable). Para cerrar se declara la autorización de
+  datos del titular (Ley 1581) y se registra el tiempo de cada trámite (OE4).
 - El NIT del RUT y el de la Cámara de Comercio deben coincidir, o el
   trámite se rechaza (evidencia de documentos de dos empresas distintas).

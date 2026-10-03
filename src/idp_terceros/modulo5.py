@@ -109,7 +109,7 @@ def _obtener_tercero(conn, nit):
     return registro
 
 
-def registrar_en_erp(conn, payload_erp, codigo_tramite, version=1, origen="sistema"):
+def registrar_en_erp(conn, payload_erp, codigo_tramite, version=1, origen="sistema", metadatos=None):
     """
     Salida esperada del Módulo 5 (ficha): registro actualizado del tercero + log de
     trazabilidad. Si el NIT ya existe en el maestro, calcula el delta contra el registro
@@ -150,6 +150,17 @@ def registrar_en_erp(conn, payload_erp, codigo_tramite, version=1, origen="siste
              json.dumps(cambio["valor_anterior"], ensure_ascii=False) if cambio["valor_anterior"] is not None else None,
              json.dumps(cambio["valor_nuevo"], ensure_ascii=False) if cambio["valor_nuevo"] is not None else None,
              cambio["impacto"], tipo_evento, origen, fecha),
+        )
+
+    # Autorización de tratamiento de datos (Ley 1581, ficha 1.8): se guarda en la trazabilidad, no
+    # en los datos del tercero. Solo si el trámite la trae, así los demás flujos no cambian.
+    if metadatos and metadatos.get("autorizacion_datos"):
+        conn.execute(
+            "INSERT INTO auditoria (codigo_tramite, version, nit, campo, valor_anterior, "
+            "valor_nuevo, impacto, tipo_evento, origen, fecha) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (codigo_tramite, version, nit, "autorizacion_datos", None,
+             json.dumps(metadatos["autorizacion_datos"], ensure_ascii=False, default=str),
+             "menor", "autorizacion_datos", origen, fecha),
         )
     conn.commit()
     return {"tipo_evento": tipo_evento, "nit": nit, "campos_modificados": [c["campo"] for c in delta]}
@@ -196,9 +207,9 @@ def consultar_trazabilidad(conn, codigo_tramite=None, nit=None):
 # MÓDULO 5 — ORQUESTADOR (integración con el Módulo 4)
 # =====================================================================
 
-def procesar_decision_modulo4(conn, payload_erp, codigo_tramite, resultado_modulo4, version=1):
+def procesar_decision_modulo4(conn, payload_erp, codigo_tramite, resultado_modulo4, version=1, metadatos=None):
     decision = resultado_modulo4["enrutamiento"]["decision"]
     if decision != "aprobacion_automatica":
         return {"registrado_en_erp": False, "motivo": resultado_modulo4["enrutamiento"]["motivo"]}
-    resultado_registro = registrar_en_erp(conn, payload_erp, codigo_tramite, version=version)
+    resultado_registro = registrar_en_erp(conn, payload_erp, codigo_tramite, version=version, metadatos=metadatos)
     return {"registrado_en_erp": True, **resultado_registro}

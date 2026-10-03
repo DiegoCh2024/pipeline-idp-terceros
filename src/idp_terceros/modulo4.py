@@ -4,6 +4,7 @@
 # Regenerar con: python scripts/build_src_from_notebook.py
 
 from .modulo3 import normalizar_texto_comparacion
+from .modulo1 import FLUJO_VINCULACION, DOCUMENTOS_POR_FLUJO
 
 # =====================================================================
 # MÓDULO 4 — SCORE DE CONFIABILIDAD DE LA EXTRACCIÓN
@@ -38,7 +39,20 @@ def confianza_ocr_promedio_ponderada(*resultados):
     return (suma_pesada / suma_pesos) if suma_pesos else None
 
 
-def completitud_documental(resultado_rut, resultado_cc=None, resultado_cb=None, medio_pago=None):
+def _completitud_hojas_rut(resultado_rut):
+    """Completitud (0-1) del RUT según las hojas que el documento realmente debería traer."""
+    if resultado_rut.get("tipo_persona") != "juridica":
+        return 1.0  # persona natural: solo hoja 1, siempre completa si estado==OK
+    # (nombre, página donde debería estar si existe, clave esperada en resultado_rut)
+    hojas_juridica = [("hoja2", 2, "estado_actual"), ("hoja3", 3, "representantes"), ("hoja4", 4, "socios")]
+    num_hojas = resultado_rut.get("num_hojas", 1)
+    hojas_aplicables = [clave for _, pagina, clave in hojas_juridica if num_hojas >= pagina]
+    presentes = sum(1 for clave in hojas_aplicables if clave in resultado_rut)
+    return (1 + presentes) / (1 + len(hojas_aplicables))
+
+
+def completitud_documental(resultado_rut, resultado_cc=None, resultado_cb=None, medio_pago=None,
+                           flujo=FLUJO_VINCULACION):
     """
     Promedio ponderado (0-1) de las fuentes documentales esperadas que realmente están
     presentes. Para persona jurídica cuenta las hojas 2/3/4 del RUT que el documento
@@ -61,20 +75,26 @@ def completitud_documental(resultado_rut, resultado_cc=None, resultado_cb=None, 
     parsear cuenta como una falla de completitud real.
     """
     componentes = []  # lista de (peso, valor 0-1)
+    cc_presente = bool(resultado_cc and resultado_cc.get("estado") == "OK")
 
-    if resultado_rut.get("tipo_persona") == "juridica":
-        # (nombre, página donde debería estar si existe, clave esperada en resultado_rut)
-        hojas_juridica = [("hoja2", 2, "estado_actual"), ("hoja3", 3, "representantes"), ("hoja4", 4, "socios")]
-        num_hojas = resultado_rut.get("num_hojas", 1)
-        hojas_aplicables = [clave for _, pagina, clave in hojas_juridica if num_hojas >= pagina]
-        presentes = sum(1 for clave in hojas_aplicables if clave in resultado_rut)
-        componentes.append((2, (1 + presentes) / (1 + len(hojas_aplicables))))
-        peso_camara_comercio = 2  # obligatoria para persona jurídica
-    else:
-        componentes.append((2, 1.0))  # persona natural: solo hoja 1, siempre completa si estado==OK
-        peso_camara_comercio = 0.5  # opcional para persona natural: pesa, pero no como un faltante grave
+    documentos_flujo = DOCUMENTOS_POR_FLUJO.get(flujo)
+    if documentos_flujo is not None:
+        # Flujo con matriz propia (gestión interna, ficha 1.8): solo cuentan los documentos
+        # exigibles del flujo. La Cámara de Comercio de una persona natural y la certificación
+        # bancaria (que este flujo nunca pide) no existen en el cálculo, así que su ausencia
+        # no penaliza -- a diferencia de vinculación, donde la de la natural pesa un poco.
+        exigibles = documentos_flujo["juridica" if resultado_rut.get("tipo_persona") == "juridica" else "natural"]
+        componentes.append((2, _completitud_hojas_rut(resultado_rut)))
+        if "camara_comercio" in exigibles:
+            componentes.append((2, 1.0 if cc_presente else 0.0))
+        peso_total = sum(peso for peso, _ in componentes)
+        return sum(peso * valor for peso, valor in componentes) / peso_total
 
-    componentes.append((peso_camara_comercio, 1.0 if (resultado_cc and resultado_cc.get("estado") == "OK") else 0.0))
+    componentes.append((2, _completitud_hojas_rut(resultado_rut)))
+    # Cámara de Comercio: obligatoria para persona jurídica; opcional para natural (pesa, pero
+    # no como un faltante grave).
+    peso_camara_comercio = 2 if resultado_rut.get("tipo_persona") == "juridica" else 0.5
+    componentes.append((peso_camara_comercio, 1.0 if cc_presente else 0.0))
 
     if medio_pago == "transferencia":
         componentes.append((2, 1.0 if (resultado_cb and resultado_cb.get("estado") == "OK") else 0.0))
@@ -95,7 +115,7 @@ def resultado_cruce_score(reporte_cruce):
 
 def calcular_score_extraccion(resultado_rut, resultado_cc=None, resultado_cb=None,
                                reporte_cruce=None, medio_pago=None,
-                               campos_ajustados_manualmente=0):
+                               campos_ajustados_manualmente=0, flujo=FLUJO_VINCULACION):
     """
     Score_extracción = w1×Confianza_OCR + w2×Completitud + w3×Cruce_Módulo_3 −
     Penalización×N_campos_ajustados_manualmente (ficha 4.1). Si algún componente no se puede
@@ -103,7 +123,7 @@ def calcular_score_extraccion(resultado_rut, resultado_cc=None, resultado_cb=Non
     en vez de forzarle un valor inventado.
     """
     confianza = confianza_ocr_promedio_ponderada(resultado_rut, resultado_cc, resultado_cb)
-    completitud = completitud_documental(resultado_rut, resultado_cc, resultado_cb, medio_pago)
+    completitud = completitud_documental(resultado_rut, resultado_cc, resultado_cb, medio_pago, flujo=flujo)
     cruce = resultado_cruce_score(reporte_cruce)
 
     componentes = [
@@ -158,12 +178,21 @@ def evaluar_compliance_simulado(nit, nombres_a_verificar):
 UMBRAL_APROBACION_AUTOMATICA = 95
 
 
-def decidir_enrutamiento(score_extraccion, compliance):
+def decidir_enrutamiento(score_extraccion, compliance, motivos_revision_obligatoria=None):
     if compliance and compliance.get("coincidencia"):
         return {
             "decision": "revision_humana",
             "motivo": "Coincidencia en listas restrictivas (simulado) — va a revisión sin importar el score.",
             "score_extraccion": score_extraccion,
+        }
+    if motivos_revision_obligatoria:
+        # Un documento vencido que la política del flujo dejó pasar (ficha 1.8) o una exención
+        # declarada a mano: nunca aprobación automática, aunque el score supere el umbral.
+        return {
+            "decision": "revision_humana",
+            "motivo": "Revisión humana obligatoria — " + "; ".join(motivos_revision_obligatoria) + ".",
+            "score_extraccion": score_extraccion,
+            "revision_humana_obligatoria": True,
         }
     if score_extraccion is not None and score_extraccion >= UMBRAL_APROBACION_AUTOMATICA:
         return {
@@ -182,10 +211,11 @@ def decidir_enrutamiento(score_extraccion, compliance):
 
 
 def evaluar_modulo4(resultado_rut, resultado_cc=None, resultado_cb=None, reporte_cruce=None,
-                     medio_pago=None, campos_ajustados_manualmente=0):
+                     medio_pago=None, campos_ajustados_manualmente=0, flujo=FLUJO_VINCULACION,
+                     motivos_revision_obligatoria=None):
     detalle_score = calcular_score_extraccion(
         resultado_rut, resultado_cc, resultado_cb, reporte_cruce, medio_pago,
-        campos_ajustados_manualmente,
+        campos_ajustados_manualmente, flujo=flujo,
     )
     campos_rut = resultado_rut.get("campos", {})
     nit = (campos_rut.get("nit") or {}).get("valor")
@@ -194,6 +224,6 @@ def evaluar_modulo4(resultado_rut, resultado_cc=None, resultado_cb=None, reporte
         rep.get("nombre") for rep in (reporte_cruce or {}).get("representantes_consolidados", [])
     ]
     compliance = evaluar_compliance_simulado(nit, nombres_a_verificar)
-    enrutamiento = decidir_enrutamiento(detalle_score.get("score"), compliance)
+    enrutamiento = decidir_enrutamiento(detalle_score.get("score"), compliance, motivos_revision_obligatoria)
 
     return {"score_extraccion": detalle_score, "compliance": compliance, "enrutamiento": enrutamiento}

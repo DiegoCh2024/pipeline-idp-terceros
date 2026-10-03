@@ -58,7 +58,9 @@ MODULOS = {
         "imports_extra": (
             "import re\n"
             "from datetime import datetime, timedelta\n"
-            "from .rut import detectar_pais_extranjero\n\n"
+            "from .rut import (\n"
+            "    detectar_pais_extranjero, aplicar_politica_vigencia, POLITICA_VIGENCIA_RECHAZAR,\n"
+            ")\n\n"
         ),
     },
     "certificacion_bancaria.py": {
@@ -85,7 +87,7 @@ MODULOS = {
             "import re\n"
             "import gradio as gr\n"
             "from datetime import datetime, timedelta\n"
-            "from .rut import extraer_rut\n"
+            "from .rut import extraer_rut, POLITICA_VIGENCIA_RECHAZAR, POLITICA_VIGENCIA_REVISION_OBLIGATORIA\n"
             "from .camara_comercio import extraer_camara_comercio, cruzar_rut_camara_comercio\n"
             "from .certificacion_bancaria import extraer_certificacion_bancaria\n"
             "from .modulo6 import guardar_documento, RUTA_BASE_REPOSITORIO\n\n"
@@ -105,7 +107,10 @@ MODULOS = {
             (79, "# MÓDULO 4 — COMPLIANCE SIMULADO"),
             (81, "# MÓDULO 4 — ENRUTAMIENTO Y ORQUESTADOR"),
         ],
-        "imports_extra": "from .modulo3 import normalizar_texto_comparacion\n\n",
+        "imports_extra": (
+            "from .modulo3 import normalizar_texto_comparacion\n"
+            "from .modulo1 import FLUJO_VINCULACION, DOCUMENTOS_POR_FLUJO\n\n"
+        ),
     },
     "modulo5.py": {
         "celdas": [
@@ -134,7 +139,9 @@ MODULOS = {
             (121, "# MÓDULO 1 (EXT.) — MÉTRICAS DE MEJORA CONTINUA"),
         ],
         "imports_extra": (
-            "from .modulo1 import TRAMITES, construir_payload_tercero, cerrar_tramite\n"
+            "from .modulo1 import (\n"
+            "    TRAMITES, construir_payload_tercero, cerrar_tramite, FLUJO_VINCULACION, motivos_revision_obligatoria,\n"
+            ")\n"
             "from .modulo3 import cruzar_documentos\n"
             "from .modulo4 import evaluar_modulo4\n"
             "from .modulo5 import conectar_erp, registrar_en_erp, procesar_decision_modulo4\n"

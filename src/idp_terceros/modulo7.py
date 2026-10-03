@@ -3,7 +3,9 @@
 # Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 113, 115, 117, 119, 121)
 # Regenerar con: python scripts/build_src_from_notebook.py
 
-from .modulo1 import TRAMITES, construir_payload_tercero, cerrar_tramite
+from .modulo1 import (
+    TRAMITES, construir_payload_tercero, cerrar_tramite, FLUJO_VINCULACION, motivos_revision_obligatoria,
+)
 from .modulo3 import cruzar_documentos
 from .modulo4 import evaluar_modulo4
 from .modulo5 import conectar_erp, registrar_en_erp, procesar_decision_modulo4
@@ -70,6 +72,20 @@ def sugerir_tipificaciones(tramite):
     if (resultado_modulo4.get("compliance") or {}).get("coincidencia"):
         sugerencias.append({"tipificacion": "COMPLIANCE_COINCIDENCIA", "detalle": resultado_modulo4["compliance"]})
 
+    # Documento vencido que la política del flujo dejó pasar (gestión interna, ficha 1.8):
+    # queda tipificado para la métrica de mejora continua.
+    for etiqueta, clave in (("RUT", "rut_resultado"), ("Cámara de Comercio", "cc_resultado")):
+        resultado_doc = tramite.get(clave) or {}
+        if "DOC_VENCIDO" in resultado_doc.get("tipificaciones_sugeridas", []):
+            sugerencias.append({
+                "tipificacion": "DOC_VENCIDO",
+                "detalle": {
+                    "documento": etiqueta,
+                    "vigencia": resultado_doc.get("vigencia"),
+                    "ultimo_ano_renovado": resultado_doc.get("ultimo_ano_renovado_vigente"),
+                },
+            })
+
     campos_rut = (tramite.get("rut_resultado") or {}).get("campos", {})
     for nombre_campo in ("telefono_1", "telefono_2"):
         numero = (campos_rut.get(nombre_campo) or {}).get("valor")
@@ -97,8 +113,12 @@ def _conexion_erp_hilo():
     return conectar_erp()
 
 
-def procesar_cierre_completo(codigo, nombre_diligencia, cargo_diligencia, veracidad):
-    resultado_cierre = cerrar_tramite(codigo, nombre_diligencia, cargo_diligencia, veracidad)
+def procesar_cierre_completo(codigo, nombre_diligencia, cargo_diligencia, veracidad,
+                             autorizacion_declarada=False, medio_autorizacion=None, medio_autorizacion_otro=None):
+    resultado_cierre = cerrar_tramite(
+        codigo, nombre_diligencia, cargo_diligencia, veracidad,
+        autorizacion_declarada, medio_autorizacion, medio_autorizacion_otro,
+    )
     if "error" in resultado_cierre:
         return resultado_cierre
 
@@ -109,14 +129,21 @@ def procesar_cierre_completo(codigo, nombre_diligencia, cargo_diligencia, veraci
     resultado_modulo4 = evaluar_modulo4(
         tramite.get("rut_resultado") or {}, tramite.get("cc_resultado"), tramite.get("cert_bancaria_resultado"),
         reporte_cruce, medio_pago=tramite.get("medio_pago"),
+        flujo=tramite.get("flujo", FLUJO_VINCULACION),
+        motivos_revision_obligatoria=motivos_revision_obligatoria(tramite),
     )
     tramite["reporte_cruce"] = reporte_cruce
     tramite["resultado_modulo4"] = resultado_modulo4
 
     decision = resultado_modulo4["enrutamiento"]["decision"]
     if decision == "aprobacion_automatica":
+        # Marca de tiempo de la decisión final (medición del OE4); los metadatos del payload se
+        # reconstruyen después de fijarla para que la trazabilidad la incluya.
+        tramite["t_decision_final"] = datetime.now()
+        resultado_cierre["metadatos_tramite"] = construir_payload_tercero(tramite)["metadatos_tramite"]
         tramite["resultado_erp"] = procesar_decision_modulo4(
             _conexion_erp_hilo(), resultado_cierre["erp"], codigo, resultado_modulo4,
+            metadatos=resultado_cierre["metadatos_tramite"],
         )
         tramite["estado"] = "aprobado_automatico"
     else:
@@ -204,12 +231,16 @@ def decidir_revision_manual(conn, codigo_tramite, decision, tipificaciones, obse
     if decision == "devuelto" and not tipificaciones:
         return {"error": "Debe seleccionar al menos un motivo de tipificación para devolver el trámite."}
 
+    # Marca de tiempo de la decisión final del analista (medición del OE4), antes de armar el
+    # payload para que los metadatos de trazabilidad la incluyan.
+    tramite["t_decision_final"] = datetime.now()
     payload = construir_payload_tercero(tramite)
     nit = payload["erp"].get("nit")
     registrar_revision_manual(conn, codigo_tramite, nit, decision, tipificaciones, observacion, revisor)
 
     if decision == "aprobado":
-        resultado_erp = registrar_en_erp(conn, payload["erp"], codigo_tramite, origen=revisor or "revisor_humano")
+        resultado_erp = registrar_en_erp(conn, payload["erp"], codigo_tramite, origen=revisor or "revisor_humano",
+                                         metadatos=payload["metadatos_tramite"])
         tramite["estado"] = "aprobado_manual"
         tramite["resultado_erp"] = resultado_erp
         return {"registrado_en_erp": True, **resultado_erp}

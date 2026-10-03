@@ -1051,7 +1051,37 @@ def extraer_fecha_generacion_ocr(texto):
     return m.group(1) if m else None
 
 
-def extraer_rut_ocr(pdf_path, dpi=300):
+# Política de vigencia por flujo (ficha 1.8). El flujo de vinculación RECHAZA un documento
+# vencido (comportamiento original); el de gestión interna lo deja avanzar pero lo marca
+# para revisión humana obligatoria. Quién usa cada política vive en POLITICA_VIGENCIA_POR_FLUJO
+# (Módulo 1) -- aquí solo se define qué hace cada una sobre el resultado de un extractor.
+POLITICA_VIGENCIA_RECHAZAR = "RECHAZAR"
+POLITICA_VIGENCIA_REVISION_OBLIGATORIA = "REVISION_OBLIGATORIA"
+
+
+def aplicar_politica_vigencia(resultado, motivo_bloqueo, mensaje_rechazo, advertencia_revision,
+                              politica=POLITICA_VIGENCIA_RECHAZAR):
+    """
+    Aplica la política de vigencia a un resultado de extracción ya marcado como vencido.
+    Devuelve True si el documento queda bloqueado (RECHAZAR) y False si el trámite puede
+    seguir (REVISION_OBLIGATORIA: los datos se conservan, el resultado queda marcado con
+    revision_humana_obligatoria y la tipificación DOC_VENCIDO para la métrica de mejora
+    continua, y nunca podrá ir a aprobación automática).
+    """
+    if politica == POLITICA_VIGENCIA_REVISION_OBLIGATORIA:
+        resultado["revision_humana_obligatoria"] = True
+        tipificaciones = resultado.setdefault("tipificaciones_sugeridas", [])
+        if "DOC_VENCIDO" not in tipificaciones:
+            tipificaciones.append("DOC_VENCIDO")
+        resultado.setdefault("advertencias", []).append(advertencia_revision)
+        return False
+    resultado["estado"] = "RECHAZADO"
+    resultado["motivo_bloqueo"] = motivo_bloqueo
+    resultado["mensaje_usuario"] = mensaje_rechazo
+    return True
+
+
+def extraer_rut_ocr(pdf_path, dpi=300, politica_vigencia=POLITICA_VIGENCIA_RECHAZAR):
     import pytesseract
     from pdf2image import convert_from_path
 
@@ -1167,12 +1197,19 @@ def extraer_rut_ocr(pdf_path, dpi=300):
     # para el camino nativo -- solo miraba el estado, así que este caso se le
     # escapaba por completo y el trámite se podía cerrar igual.
     if resultado["vigencia"].get("vigente") is False:
-        resultado["estado"] = "RECHAZADO"
-        resultado["motivo_bloqueo"] = "documento_vencido"
-        resultado["mensaje_usuario"] = (
-            f"El RUT tiene {resultado['vigencia']['dias_transcurridos']} días desde su generación "
-            f"(máximo permitido: {resultado['vigencia']['limite_dias']} días) — documento vencido, "
-            "debe reemplazarse por uno actualizado antes de continuar."
+        aplicar_politica_vigencia(
+            resultado, "documento_vencido",
+            (
+                f"El RUT tiene {resultado['vigencia']['dias_transcurridos']} días desde su generación "
+                f"(máximo permitido: {resultado['vigencia']['limite_dias']} días) — documento vencido, "
+                "debe reemplazarse por uno actualizado antes de continuar."
+            ),
+            (
+                f"El RUT tiene {resultado['vigencia']['dias_transcurridos']} días desde su generación "
+                f"(máximo permitido: {resultado['vigencia']['limite_dias']} días) — documento vencido: "
+                "el trámite continúa, pero queda en revisión humana obligatoria."
+            ),
+            politica_vigencia,
         )
 
     return resultado
@@ -1182,7 +1219,7 @@ def extraer_rut_ocr(pdf_path, dpi=300):
 # ORQUESTADOR
 # =====================================================================
 
-def extraer_rut(pdf_path):
+def extraer_rut(pdf_path, politica_vigencia=POLITICA_VIGENCIA_RECHAZAR):
     import pdfplumber
     from pdfplumber.utils.exceptions import PdfminerException
 
@@ -1218,7 +1255,7 @@ def extraer_rut(pdf_path):
     if not paginas or len(paginas[0].strip()) < 200:
         # Escenario "PDF escaneado" (ficha 2.2): enrutar a OCR en vez de
         # limitarse a señalarlo como fuera de alcance.
-        return extraer_rut_ocr(pdf_path)
+        return extraer_rut_ocr(pdf_path, politica_vigencia=politica_vigencia)
 
     texto_pagina1 = paginas[0]
     pais_extranjero = detectar_pais_extranjero(texto_pagina1)
@@ -1273,14 +1310,24 @@ def extraer_rut(pdf_path):
     # ni siquiera continuar el trámite, no basta con reportar la fecha.
     vigencia_rut = resultado.get("vigencia") or {}
     if vigencia_rut.get("vigente") is False:
-        resultado["estado"] = "RECHAZADO"
-        resultado["motivo_bloqueo"] = "documento_vencido"
-        resultado["mensaje_usuario"] = (
-            f"El RUT tiene {vigencia_rut['dias_transcurridos']} días desde su generación "
-            f"(máximo permitido: {vigencia_rut['limite_dias']} días) — documento vencido, "
-            "debe reemplazarse por uno actualizado antes de continuar."
+        bloquea = aplicar_politica_vigencia(
+            resultado, "documento_vencido",
+            (
+                f"El RUT tiene {vigencia_rut['dias_transcurridos']} días desde su generación "
+                f"(máximo permitido: {vigencia_rut['limite_dias']} días) — documento vencido, "
+                "debe reemplazarse por uno actualizado antes de continuar."
+            ),
+            (
+                f"El RUT tiene {vigencia_rut['dias_transcurridos']} días desde su generación "
+                f"(máximo permitido: {vigencia_rut['limite_dias']} días) — documento vencido: "
+                "el trámite continúa, pero queda en revisión humana obligatoria."
+            ),
+            politica_vigencia,
         )
-        return resultado
+        # Con REVISION_OBLIGATORIA no se corta aquí: las hojas 2-4 (representantes y socios)
+        # se siguen extrayendo -- son justo los datos que hoy se omiten por urgencia (ficha 1.8).
+        if bloquea:
+            return resultado
 
     if hoja1.get("tipo_persona") == "juridica":
         for i, texto_pagina in enumerate(paginas[1:], start=2):

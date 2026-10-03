@@ -6,7 +6,7 @@
 import re
 import gradio as gr
 from datetime import datetime, timedelta
-from .rut import extraer_rut
+from .rut import extraer_rut, POLITICA_VIGENCIA_RECHAZAR, POLITICA_VIGENCIA_REVISION_OBLIGATORIA
 from .camara_comercio import extraer_camara_comercio, cruzar_rut_camara_comercio
 from .certificacion_bancaria import extraer_certificacion_bancaria
 from .modulo6 import guardar_documento, RUTA_BASE_REPOSITORIO
@@ -54,6 +54,68 @@ TRAMITES = {}
 VIGENCIA_ENLACE_DIAS = 15
 _contador_tramites = [0]
 
+# =====================================================================
+# FLUJOS DE TRÁMITE (ficha 1.8) -- todo valor de negocio por flujo vive aquí, en catálogos, no
+# repetido dentro de la lógica (ficha, principio 0.2). Agregar un flujo nuevo es agregar una
+# entrada en cada diccionario, no tocar las funciones.
+# =====================================================================
+FLUJO_VINCULACION = "VINCULACION_PROVEEDOR"
+FLUJO_GESTION_INTERNA = "GESTION_INTERNA"
+FLUJOS = {
+    FLUJO_VINCULACION: "Vinculación de proveedor (el proveedor carga por enlace de invitación)",
+    FLUJO_GESTION_INTERNA: "Gestión interna — proveedor exento (carga el solicitante interno)",
+}
+
+# Qué hace cada flujo con un documento vencido: RECHAZAR (el trámite se detiene) o
+# REVISION_OBLIGATORIA (se extraen los datos, el trámite avanza, pero nunca va a aprobación
+# automática). Supuesto pendiente de confirmar con el negocio (ficha 1.8): para bloquear en
+# gestión interna basta cambiar este valor a POLITICA_VIGENCIA_RECHAZAR.
+POLITICA_VIGENCIA_POR_FLUJO = {
+    FLUJO_VINCULACION: POLITICA_VIGENCIA_RECHAZAR,
+    FLUJO_GESTION_INTERNA: POLITICA_VIGENCIA_REVISION_OBLIGATORIA,
+}
+
+# Documentos exigibles por flujo y tipo de persona. None = el flujo usa la matriz original de
+# la sección 1.1 (depende del medio de pago y de la exención), que sigue en el código existente.
+DOCUMENTOS_POR_FLUJO = {
+    FLUJO_VINCULACION: None,
+    FLUJO_GESTION_INTERNA: {
+        "natural": ("rut",),
+        "juridica": ("rut", "camara_comercio"),
+    },
+}
+
+# Medios de pago por flujo (cada flujo conserva su propio catálogo). En vinculación la tarjeta
+# se precisó como "tarjeta de crédito"; en gestión interna son débito, crédito o link de pago.
+MEDIOS_PAGO_POR_FLUJO = {
+    FLUJO_VINCULACION: [("Transferencia bancaria", "transferencia"), ("Tarjeta de crédito", "tarjeta")],
+    FLUJO_GESTION_INTERNA: [
+        ("Tarjeta débito", "tarjeta_debito"),
+        ("Tarjeta crédito", "tarjeta_credito"),
+        ("Link de pago", "link_pago"),
+    ],
+}
+
+# Medio por el que se obtuvo la autorización del titular (Ley 1581 de 2012, art. 9) -- la declara
+# el solicitante interno al cerrar un trámite de gestión interna.
+CATALOGO_MEDIO_AUTORIZACION = {
+    "contrato": "Contrato",
+    "orden_servicio": "Orden de servicio",
+    "formato_firmado": "Formato de autorización firmado",
+    "otro": "Otro (especificar)",
+}
+
+
+def politica_vigencia_del_tramite(tramite):
+    # Un flujo desconocido cae en la política más estricta: ante la duda, se rechaza.
+    return POLITICA_VIGENCIA_POR_FLUJO.get(tramite.get("flujo", FLUJO_VINCULACION), POLITICA_VIGENCIA_RECHAZAR)
+
+
+def _kwargs_politica_vigencia(tramite):
+    # En vinculación (política por defecto) los extractores se llaman exactamente como antes.
+    politica = politica_vigencia_del_tramite(tramite)
+    return {} if politica == POLITICA_VIGENCIA_RECHAZAR else {"politica_vigencia": politica}
+
 
 def _nuevo_codigo_tramite():
     _contador_tramites[0] += 1
@@ -64,9 +126,17 @@ def _nuevo_codigo_tramite():
 # BACKOFFICE — 1.0 registro inicial + 1.0.1 correo de invitación (simulado)
 # =====================================================================
 
-def generar_invitacion(nit, tipo_persona, razon_social_ref, tipo_relacion, correo_destino):
+def generar_invitacion(nit, tipo_persona, razon_social_ref, tipo_relacion, correo_destino,
+                       flujo=FLUJO_VINCULACION, solicitante=None):
     nit = (nit or "").strip()
-    if not nit or not tipo_persona or not correo_destino:
+    if flujo not in FLUJOS:
+        return f"⚠️ Flujo de trámite no reconocido: {flujo!r}.", ""
+    es_interno = flujo == FLUJO_GESTION_INTERNA
+    solicitante = (solicitante or "").strip() or None
+    if es_interno:
+        if not nit or not tipo_persona or not solicitante:
+            return "⚠️ Faltan datos obligatorios: NIT, tipo de persona y nombre del solicitante interno.", ""
+    elif not nit or not tipo_persona or not correo_destino:
         return "⚠️ Faltan datos obligatorios: NIT, tipo de persona y correo de destino.", ""
 
     ya_existe = nit in MAESTRO_TERCEROS_DEMO
@@ -80,10 +150,13 @@ def generar_invitacion(nit, tipo_persona, razon_social_ref, tipo_relacion, corre
         "tipo_persona_esperado": tipo_persona,
         "razon_social_referencia": razon_social_ref,
         "tipo_relacion": tipo_relacion,
-        "correo_destino": correo_destino,
+        "flujo": flujo,
+        "solicitante_interno": solicitante,
+        # En gestión interna no hay enlace ni correo de invitación: el solicitante carga directo.
+        "correo_destino": None if es_interno else correo_destino,
         "tipo_tramite": tipo_tramite,
         "fecha_creacion": ahora,
-        "fecha_expiracion": ahora + timedelta(days=VIGENCIA_ENLACE_DIAS),
+        "fecha_expiracion": None if es_interno else ahora + timedelta(days=VIGENCIA_ENLACE_DIAS),
         "estado": "pendiente",
         "consentimiento": None,
         "rut_resultado": None,
@@ -101,6 +174,16 @@ def generar_invitacion(nit, tipo_persona, razon_social_ref, tipo_relacion, corre
         if ya_existe else
         "✅ NIT nuevo — se genera como **creación**."
     )
+
+    if es_interno:
+        resumen = (
+            f"### {aviso_duplicidad}\n\n"
+            f"**Flujo:** gestión interna (proveedor exento) — solicitante: **{solicitante}**\n\n"
+            f"**Código de trámite generado:** `{codigo}`\n\n"
+            "No se genera correo de invitación: el solicitante interno carga los documentos en la "
+            "pestaña **Portal del proveedor** usando este código."
+        )
+        return resumen, ""
 
     asunto = (
         f"{'Actualización' if ya_existe else 'Vinculación'} de datos — [Nombre Empresa]"
@@ -151,16 +234,40 @@ def abrir_tramite(codigo):
     if not tramite:
         return (codigo, f"❌ No existe ningún trámite con el código `{codigo}`.",
                 gr.update(visible=False))
-    if datetime.now() > tramite["fecha_expiracion"]:
+    if tramite.get("fecha_expiracion") and datetime.now() > tramite["fecha_expiracion"]:
         return (codigo, f"❌ El enlace del trámite `{codigo}` **expiró** el "
                 f"{tramite['fecha_expiracion'].strftime('%d-%m-%Y')}. Debe reenviarse desde el Backoffice.",
                 gr.update(visible=False))
+    vencimiento = (
+        f"vence el {tramite['fecha_expiracion'].strftime('%d-%m-%Y')}."
+        if tramite.get("fecha_expiracion") else "gestión interna (sin enlace de invitación)."
+    )
     info = (
         f"✅ Trámite `{codigo}` abierto — tipo: **{tramite['tipo_tramite']}**, "
-        f"persona esperada: **{tramite['tipo_persona_esperado']}**, "
-        f"vence el {tramite['fecha_expiracion'].strftime('%d-%m-%Y')}."
+        f"persona esperada: **{tramite['tipo_persona_esperado']}**, {vencimiento}"
     )
     return codigo, info, gr.update(visible=True)
+
+
+def abrir_tramite_ui(codigo):
+    """
+    Envoltorio de abrir_tramite para la interfaz (ficha 1.8): en gestión interna no hay
+    consentimiento del proveedor (Fase 1), así que se salta directo a la carga del RUT, cambia
+    el catálogo de medios de pago y se muestra la declaración de autorización en el cierre.
+    abrir_tramite conserva su retorno original para el flujo de vinculación.
+    """
+    codigo, info, _ = abrir_tramite(codigo)
+    tramite = TRAMITES.get(codigo)
+    abierto = info.startswith("✅")
+    es_interno = bool(abierto and tramite.get("flujo") == FLUJO_GESTION_INTERNA)
+    flujo = tramite.get("flujo", FLUJO_VINCULACION) if tramite else FLUJO_VINCULACION
+    return (
+        codigo, info,
+        gr.update(visible=abierto and not es_interno),  # Fase 1: consentimiento (solo vinculación)
+        gr.update(visible=es_interno),                  # Fase 2: RUT, directo en gestión interna
+        gr.update(choices=MEDIOS_PAGO_POR_FLUJO[flujo], value=None),
+        gr.update(visible=es_interno),                  # declaración de autorización (cierre)
+    )
 
 
 def aceptar_consentimiento(codigo, acepta):
@@ -182,7 +289,9 @@ def cargar_rut(codigo, archivo):
         return "⚠️ Debe cargar un archivo PDF de RUT.", gr.update(visible=False)
 
     ruta_archivo = archivo.name if hasattr(archivo, "name") else archivo
-    resultado = extraer_rut(ruta_archivo)
+    # Para la medición del OE4: marca de tiempo de la carga del primer documento del trámite.
+    tramite.setdefault("t_primer_documento", datetime.now())
+    resultado = extraer_rut(ruta_archivo, **_kwargs_politica_vigencia(tramite))
     tramite["rut_resultado"] = resultado
     # Nombre provisional: el archivo temporal de Gradio, con un nombre arbitrario que no
     # sobrevive más allá de esta sesión. Se reemplaza abajo por la copia en el repositorio
@@ -225,7 +334,13 @@ def cargar_rut(codigo, archivo):
 
     vigencia = resultado.get("vigencia") or {}
     aviso_vigencia = ""
-    if vigencia.get("vigente") is False:
+    if vigencia.get("vigente") is False and politica_vigencia_del_tramite(tramite) == POLITICA_VIGENCIA_REVISION_OBLIGATORIA:
+        aviso_vigencia = (
+            f"\n\n⚠️ **RUT vencido:** {vigencia.get('dias_transcurridos')} días desde su generación "
+            f"(máximo {vigencia.get('limite_dias')}) — el trámite continúa, pero queda en "
+            "**revisión humana obligatoria**."
+        )
+    elif vigencia.get("vigente") is False:
         aviso_vigencia = (
             f"\n\n❌ **RUT vencido:** {vigencia.get('dias_transcurridos')} días desde su generación "
             f"(máximo {vigencia.get('limite_dias')}) — debe reponerse, no se puede continuar con este documento."
@@ -250,8 +365,15 @@ def cargar_camara_comercio(codigo, archivo):
     if archivo is None:
         return "⚠️ Debe cargar un archivo PDF de Cámara de Comercio.", gr.update(visible=False)
 
+    matriz_flujo = DOCUMENTOS_POR_FLUJO.get(tramite.get("flujo", FLUJO_VINCULACION))
+    if matriz_flujo is not None and "camara_comercio" not in documentos_exigibles(tramite):
+        # No se procesa ni se archiva un documento que el flujo no exige (ficha 1.8).
+        return ("➡️ La Cámara de Comercio no aplica para persona natural en gestión interna: "
+                "se ignora el archivo cargado.", gr.update(visible=True))
+
     ruta_archivo = archivo.name if hasattr(archivo, "name") else archivo
-    resultado = extraer_camara_comercio(ruta_archivo)
+    tramite.setdefault("t_primer_documento", datetime.now())
+    resultado = extraer_camara_comercio(ruta_archivo, **_kwargs_politica_vigencia(tramite))
     tramite["cc_resultado"] = resultado
     tramite["cc_archivo_ruta"] = ruta_archivo  # provisional -- ver nota en cargar_rut
 
@@ -275,6 +397,11 @@ def cargar_camara_comercio(codigo, archivo):
         f"**Representantes:** {resultado.get('representantes')}\n\n"
         f"**Revisores fiscales:** {resultado.get('revisores_fiscales')}"
     )
+    if resultado.get("revision_humana_obligatoria"):
+        resumen += (
+            "\n\n⚠️ **Documento vencido o con renovación atrasada:** el trámite continúa, pero "
+            "queda en **revisión humana obligatoria**."
+        )
     return resumen, gr.update(visible=True)
 
 
@@ -329,6 +456,14 @@ def seleccionar_medio_pago(codigo, medio):
     tramite = TRAMITES.get(codigo)
     if not tramite:
         return "❌ Trámite no encontrado.", gr.update(visible=False), gr.update(visible=False)
+    if tramite.get("flujo") == FLUJO_GESTION_INTERNA:
+        valores_validos = [valor for _, valor in MEDIOS_PAGO_POR_FLUJO[FLUJO_GESTION_INTERNA]]
+        if medio not in valores_validos:
+            return ("⚠️ Seleccione un medio de pago válido para gestión interna.",
+                    gr.update(visible=False), gr.update(visible=False))
+        tramite["medio_pago"] = medio
+        return ("➡️ Medio de pago registrado. Gestión interna no solicita certificación bancaria.",
+                gr.update(visible=False), gr.update(visible=True))
     tramite["medio_pago"] = medio
     if medio == "transferencia":
         return ("➡️ Debe cargar la certificación bancaria (obligatoria para transferencia).",
@@ -346,6 +481,9 @@ def cargar_certificacion_bancaria(codigo, archivo):
         return "❌ Trámite no encontrado.", gr.update(visible=False)
     if archivo is None:
         return "⚠️ Debe cargar un archivo PDF de certificación bancaria.", gr.update(visible=False)
+    if tramite.get("flujo") == FLUJO_GESTION_INTERNA:
+        return ("❌ La certificación bancaria no aplica en gestión interna: el pago se hace con "
+                "tarjeta o link de pago.", gr.update(visible=False))
 
     ruta = archivo.name if hasattr(archivo, "name") else archivo
     resultado = extraer_certificacion_bancaria(ruta)
@@ -405,6 +543,40 @@ def omitir_certificacion_bancaria(codigo):
         tramite["cert_bancaria_resultado"] = None
     return "➡️ Certificación bancaria omitida (pago con tarjeta).", gr.update(visible=True)
 
+def tipo_persona_del_tramite(tramite):
+    # El tipo que dice el RUT manda; si aún no hay RUT, el que registró el Backoffice.
+    return (tramite.get("rut_resultado") or {}).get("tipo_persona") or tramite.get("tipo_persona_esperado")
+
+
+def documentos_exigibles(tramite):
+    """Documentos que el flujo del trámite exige, o None si usa la matriz original (vinculación)."""
+    matriz = DOCUMENTOS_POR_FLUJO.get(tramite.get("flujo", FLUJO_VINCULACION))
+    if matriz is None:
+        return None
+    return matriz["juridica" if tipo_persona_del_tramite(tramite) == "juridica" else "natural"]
+
+
+def motivos_revision_obligatoria(tramite):
+    """
+    Motivos por los que el trámite NUNCA puede ir a aprobación automática, sin importar el score:
+    un documento que la política de vigencia del flujo dejó pasar a revisión (ficha 1.8) o una
+    exención de Cámara de Comercio declarada a mano (no se puede validar automáticamente).
+    """
+    motivos = []
+    for etiqueta, clave in (("RUT", "rut_resultado"), ("Cámara de Comercio", "cc_resultado")):
+        if (tramite.get(clave) or {}).get("revision_humana_obligatoria"):
+            motivos.append(f"{etiqueta}: documento vencido (la política del flujo exige revisión humana)")
+    if (tramite.get("cc_exencion") or {}).get("revision_humana_obligatoria"):
+        motivos.append("Cámara de Comercio: exención declarada manualmente, no validable automáticamente")
+    return motivos
+
+
+def duracion_tramite_segundos(tramite):
+    """Segundos entre la carga del primer documento y la decisión final (medición del OE4)."""
+    inicio, fin = tramite.get("t_primer_documento"), tramite.get("t_decision_final")
+    return round((fin - inicio).total_seconds(), 1) if inicio and fin else None
+
+
 def construir_payload_tercero(tramite):
     rut = tramite.get("rut_resultado") or {}
     cc = tramite.get("cc_resultado") or {}
@@ -455,7 +627,21 @@ def construir_payload_tercero(tramite):
         "responsabilidades_dian": rut.get("responsabilidades", []),
         "nota_compliance": "Consulta a listas restrictivas (SAGRILAFT/OFAC/PEP) simulada — ficha, módulo 0.",
     }
-    return {"erp": payload_erp, "compliance": payload_compliance}
+    # Metadatos del trámite: aparte de los datos del tercero (no entran al maestro de terceros),
+    # pero sí a la trazabilidad del Módulo 5 -- incluye la autorización de datos (Ley 1581).
+    motivos = motivos_revision_obligatoria(tramite)
+    payload_metadatos = {
+        "codigo_tramite": tramite["codigo"],
+        "flujo": tramite.get("flujo", FLUJO_VINCULACION),
+        "solicitante_interno": tramite.get("solicitante_interno"),
+        "autorizacion_datos": tramite.get("autorizacion_datos"),
+        "revision_humana_obligatoria": bool(motivos),
+        "motivos_revision_obligatoria": motivos,
+        "t_primer_documento": tramite.get("t_primer_documento"),
+        "t_decision_final": tramite.get("t_decision_final"),
+        "duracion_segundos": duracion_tramite_segundos(tramite),
+    }
+    return {"erp": payload_erp, "compliance": payload_compliance, "metadatos_tramite": payload_metadatos}
 
 
 def _documentos_no_aptos_para_envio(tramite):
@@ -476,6 +662,7 @@ def _documentos_no_aptos_para_envio(tramite):
     extractor nuevo recuerde fijar el estado correctamente).
     """
     problemas = []
+    politica = politica_vigencia_del_tramite(tramite)
     for etiqueta, resultado in (
         ("RUT", tramite.get("rut_resultado")),
         ("Cámara de Comercio", tramite.get("cc_resultado")),
@@ -485,12 +672,36 @@ def _documentos_no_aptos_para_envio(tramite):
             continue
         if resultado.get("estado") == "RECHAZADO":
             problemas.append(f"{etiqueta}: {resultado.get('mensaje_usuario', 'documento rechazado')}")
-        elif (resultado.get("vigencia") or {}).get("vigente") is False:
+        elif (resultado.get("vigencia") or {}).get("vigente") is False and politica == POLITICA_VIGENCIA_RECHAZAR:
+            # Con REVISION_OBLIGATORIA (gestión interna) un documento vencido no bloquea el
+            # cierre: queda marcado y se resuelve en revisión humana (ficha 1.8).
             problemas.append(f"{etiqueta}: documento vencido (vigencia calculada como no vigente).")
+
+    # Regla que NO se relaja en ningún flujo: RUT y Cámara de Comercio de empresas distintas.
+    # La interfaz ya oculta el paso siguiente al detectarlo, pero cerrar_tramite es invocable
+    # directamente, así que se verifica también aquí (defensa en profundidad).
+    if (tramite.get("cruce_rut_cc") or {}).get("coincide") is False:
+        problemas.append("Cámara de Comercio: el NIT no coincide con el del RUT (son empresas distintas).")
     return problemas
 
 
-def cerrar_tramite(codigo, nombre_diligencia, cargo_diligencia, veracidad):
+def _documentos_faltantes_para_cierre(tramite):
+    """Documentos que el flujo exige y aún no están cargados (solo aplica a flujos con matriz propia)."""
+    exigibles = documentos_exigibles(tramite)
+    if exigibles is None:
+        return []
+    faltantes = []
+    if "rut" in exigibles and not tramite.get("rut_resultado"):
+        faltantes.append("RUT")
+    # La exención declarada de Cámara de Comercio (entidades con régimen legal propio) sigue
+    # siendo una vía válida también en gestión interna: fuerza revisión humana obligatoria.
+    if "camara_comercio" in exigibles and not tramite.get("cc_resultado") and not tramite.get("cc_exencion"):
+        faltantes.append("Cámara de Comercio")
+    return faltantes
+
+
+def cerrar_tramite(codigo, nombre_diligencia, cargo_diligencia, veracidad,
+                   autorizacion_declarada=False, medio_autorizacion=None, medio_autorizacion_otro=None):
     tramite = TRAMITES.get(codigo)
     if not tramite:
         return {"error": "Trámite no encontrado."}
@@ -507,6 +718,38 @@ def cerrar_tramite(codigo, nombre_diligencia, cargo_diligencia, veracidad):
             ),
             "detalle": problemas,
         }
+
+    faltantes = _documentos_faltantes_para_cierre(tramite)
+    if faltantes:
+        return {
+            "error": "No se puede cerrar el trámite: faltan documentos obligatorios para este flujo.",
+            "detalle": faltantes,
+        }
+
+    if tramite.get("flujo") == FLUJO_GESTION_INTERNA:
+        # Ley 1581 de 2012, art. 9: en este flujo el proveedor no pasa por el consentimiento del
+        # portal, así que el solicitante interno debe declarar que la autorización del titular
+        # existe y por qué medio se obtuvo. El sistema no puede verificarla -- queda registrada.
+        if not autorizacion_declarada:
+            return {"error": "Debe declarar que existe la autorización del titular para el tratamiento "
+                             "de sus datos (Ley 1581 de 2012) antes de cerrar el trámite."}
+        if medio_autorizacion not in CATALOGO_MEDIO_AUTORIZACION:
+            return {"error": "Debe indicar el medio por el que se obtuvo la autorización del titular: "
+                             + ", ".join(CATALOGO_MEDIO_AUTORIZACION.values()) + "."}
+        if medio_autorizacion == "otro" and not (medio_autorizacion_otro or "").strip():
+            return {"error": "Si el medio de autorización es \"otro\", debe especificarlo."}
+        tramite["autorizacion_datos"] = {
+            "declarada": True,
+            "medio": medio_autorizacion,
+            "medio_descripcion": CATALOGO_MEDIO_AUTORIZACION[medio_autorizacion],
+            "medio_otro": (medio_autorizacion_otro or "").strip() or None,
+            "declarado_por": nombre_diligencia,
+            "timestamp": datetime.now(),
+        }
+
+    motivos = motivos_revision_obligatoria(tramite)
+    tramite["revision_humana_obligatoria"] = bool(motivos)
+    tramite["motivos_revision_obligatoria"] = motivos
 
     tramite["cierre"] = {
         "nombre_diligencia": nombre_diligencia,
