@@ -87,8 +87,6 @@ tests/                           Pruebas Pytest sobre src/idp_terceros/ (catálo
 
 ficha-definicion-proyecto-idp.md  Ficha del proyecto: alcance, reglas de negocio,
                                    decisiones técnicas y su justificación.
-
-Fase1_Diego_Chacon_actualizado.docx  Documento de la Fase 1 del trabajo de grado.
 ```
 
 ### Por qué el notebook sigue siendo la fuente de verdad
