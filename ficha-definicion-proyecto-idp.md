@@ -214,7 +214,8 @@ afecta a una sección específica, se referencia desde ahí también.
      de texto lineal, un cambio de técnica que no está justificado por el valor que aporta este dato
      (ver punto 2).
   2) La forma societaria que reportaría la casilla 63 (S.A.S., S.A., Ltda., etc.) **ya es legible
-     directamente en la razón social** que el parser extrae de la casilla 35 (ej. "EMPRESA C SAS", "EMPRESA D S.A. COMPAÑÍA DE FINANCIAMIENTO") — verificado contra los 9
+     directamente en la razón social** que el parser extrae de la casilla 35 (ej. "EMPRESA C
+     SAS", "EMPRESA D S.A. COMPAÑÍA DE FINANCIAMIENTO") — verificado contra los 9
      RUT reales, sin una sola discrepancia entre el sufijo de la razón social y lo que decodifiqué
      manualmente de la casilla 63 para validar el catálogo. No hay información nueva que justifique
      el riesgo del punto 1.
@@ -607,8 +608,8 @@ afecta a una sección específica, se referencia desde ahí también.
   carga estimada de transcripción (86 a 98 h/mes, con 14 a 16 min por formulario según el analista).
   Diferencias clave frente al flujo de vinculación: la carga la hace el personal interno (no el
   proveedor por enlace), no hay certificación bancaria (pago con tarjeta débito, crédito o link de
-  pago), y un documento vencido no bloquea el trámite sino que lo envía a revisión humana obligatoria,
-  para no frenar el cierre contable sin aceptar en silencio un dato desactualizado.
+  pago). Ambos escenarios conviven: el que diligencia el proveedor (vinculación) y el que diligencia
+  el personal interno (gestión interna) son complementarios. En ninguno se acepta un documento vencido.
   - **Resultado de la implementación (168 pruebas Pytest — 36 nuevas en `tests/test_flujo_exentos.py`,
     las 132 anteriores sin modificar —, regresión completa del notebook sin errores).** Sin celdas
     nuevas en el notebook (no cambió ningún índice del script de generación de `src/`):
@@ -646,6 +647,13 @@ afecta a una sección específica, se referencia desde ahí también.
       solicitante interno), fases del portal ajustadas y declaración de autorización en el cierre.
       Verificado en el navegador hasta la apertura del trámite interno (llega directo a la carga del RUT,
       sin consentimiento), sin errores de consola ni de servidor.
+    - **Decisiones del usuario posteriores (3 de octubre de 2026):** (1) ningún documento vencido se
+      acepta en ningún flujo, así que `POLITICA_VIGENCIA_POR_FLUJO` queda en `RECHAZAR` para gestión
+      interna (la política `REVISION_OBLIGATORIA` sigue disponible por configuración y sus pruebas la
+      activan a propósito: 170 pruebas en total); (2) el alcance sigue siendo solo proveedores
+      nacionales — los internacionales quedan fuera; (3) la consulta a listas restrictivas sigue
+      simulada; (4) vinculación y gestión interna son dos escenarios complementarios que deben existir
+      ambos.
     - **Decisión que conviene confirmar:** la exención de Cámara de Comercio declarada a mano ya estaba
       marcada como `revision_humana_obligatoria` pero el enrutamiento no la leía, así que podía ir a
       aprobación automática pese a la nota "nunca auto-aprobada". El mecanismo común de revisión
@@ -848,11 +856,13 @@ interno carga los documentos a nombre del proveedor.
 | Flujo | Documento vencido (RUT > 90 días, Cámara de Comercio > 30 días o último año renovado atrasado) |
 |---|---|
 | Vinculación de proveedor | `RECHAZAR` (comportamiento actual, sin cambios) |
-| Gestión interna (exento) | `REVISION_OBLIGATORIA` (valor por defecto propuesto): se extraen los datos, el trámite avanza, pero nunca va a aprobación automática; queda tipificado como documento vencido para la métrica de mejora continua |
+| Gestión interna (exento) | `RECHAZAR` (decisión del usuario, 3 de octubre de 2026): igual que vinculación |
 
-> **Supuesto pendiente de confirmar por el usuario:** el valor por defecto `REVISION_OBLIGATORIA` se
-> eligió para no frenar el cierre contable sin aceptar en silencio un documento desactualizado. Si el
-> negocio prefiere bloquear, basta cambiar el parámetro a `RECHAZAR`.
+> **Decisión del usuario:** en ningún flujo se acepta un documento vencido, ya sea RUT, Cámara de
+> Comercio o certificación bancaria. Si la Cámara de Comercio está vencida, el solicitante interno
+> descarga una nueva del RUES (con costo, fuera del prototipo) y la vuelve a cargar. La política
+> `REVISION_OBLIGATORIA` (se extraen los datos, el trámite avanza y nunca va a aprobación automática)
+> sigue implementada como opción de configuración, pero ningún flujo la usa.
 
 **Autorización de tratamiento de datos (Ley 1581 de 2012, art. 9).** En este flujo el proveedor no
 pasa por la Fase 1 (consentimiento en el portal). El sistema no puede verificar la autorización, así
@@ -863,8 +873,8 @@ exentos del diagnóstico) y a los representantes y socios personas naturales de 
 
 **Score y enrutamiento (Módulo 4).** La completitud documental solo exige lo que aplica al flujo
 (persona natural: RUT; persona jurídica: RUT + Cámara de Comercio); la ausencia de certificación
-bancaria no penaliza. La regla de 95 % para aprobación automática se mantiene, salvo que la política
-de vigencia haya marcado revisión obligatoria.
+bancaria no penaliza. La regla de 95 % para aprobación automática se mantiene (con la política
+actual no puede haber documentos vencidos en un trámite que llegue a este punto).
 
 **Medición para el OE4.** Registrar en cada trámite de este flujo el tiempo desde la carga hasta la
 decisión del analista, para compararlo contra la línea base declarada de 14 a 16 minutos por
@@ -1110,8 +1120,8 @@ El RUT de persona natural es **una sola página** (no tiene hojas 2-6), lo cual 
 certificación bancaria debe corresponder al mismo tercero del RUT — si no coincide, es rechazo
 automático, no observación. Implementado con un matiz importante encontrado en los documentos
 reales: **el número de identificación del titular puede venir con o sin el dígito de verificación
-según el banco** — Bancolombia lo reporta sin DV ("830.***.**77"), Itaú lo concatena con el DV sin
-separador ("830.***.**77" = NIT 830.***.**77 + DV 7). El cruce acepta ambas variantes contra el NIT del
+según el banco** — Bancolombia lo reporta sin DV (ej. "900123456"), Itaú lo concatena con el DV sin
+separador (ej. "9001234567" = NIT 900123456 + DV 7; valores ilustrativos). El cruce acepta ambas variantes contra el NIT del
 RUT; compararlo solo contra el NIT sin DV habría rechazado por error un caso real y válido.
 
 **Actualización (Módulo 2, construcción):** validado contra 3 certificaciones reales — Bancolombia
@@ -1323,9 +1333,9 @@ Cada documento se guarda en el repositorio con una nomenclatura fija, basada en 
 
 | Documento | Convención | Ejemplo |
 |---|---|---|
-| RUT | `{NIT}_RUT.pdf` | `800.***.**26_RUT.pdf` |
-| Cámara de Comercio | `{NIT}_CC.pdf` | `800.***.**26_CC.pdf` |
-| Certificación bancaria | `{NIT}_CB.pdf` | `800.***.**26_CB.pdf` |
+| RUT | `{NIT}_RUT.pdf` | `9001234567_RUT.pdf` |
+| Cámara de Comercio | `{NIT}_CC.pdf` | `9001234567_CC.pdf` |
+| Certificación bancaria | `{NIT}_CB.pdf` | `9001234567_CB.pdf` |
 
 **Consideración importante para no perder historial:** como el Módulo 1.7 ya define que un trámite puede tener varias versiones (v1, v2... por ciclos de corrección), guardar solo `{NIT}_RUT.pdf` haría que cada corrección **sobrescriba** el archivo anterior — y eso rompe la trazabilidad frente a auditoría, que es justo el objetivo de este módulo. Se recomienda extender la convención con el número de versión, por ejemplo `{NIT}_RUT_v1.pdf`, `{NIT}_RUT_v2.pdf`, conservando todas las versiones en el repositorio (la más reciente es la vigente, las anteriores quedan como respaldo histórico consultable).
 

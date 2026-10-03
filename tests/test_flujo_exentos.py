@@ -35,6 +35,14 @@ def conn():
     return modulo5.conectar_erp(":memory:")
 
 
+@pytest.fixture
+def politica_revision_obligatoria(monkeypatch):
+    # Decisión del usuario: hoy ningún flujo acepta un documento vencido (ambos rechazan). La
+    # política REVISION_OBLIGATORIA sigue disponible por configuración; estas pruebas la activan a
+    # propósito para verificar que el mecanismo funciona si el negocio decidiera usarlo.
+    monkeypatch.setitem(modulo1.POLITICA_VIGENCIA_POR_FLUJO, FLUJO_GESTION_INTERNA, "REVISION_OBLIGATORIA")
+
+
 # ---------------------------------------------------------------------
 # Documentos sintéticos y extractores falsos
 # ---------------------------------------------------------------------
@@ -124,9 +132,9 @@ def test_catalogo_de_vinculacion_no_cambia():
     ]
 
 
-def test_politica_de_vigencia_por_flujo():
+def test_ningun_flujo_acepta_documentos_vencidos_por_defecto():
     assert modulo1.POLITICA_VIGENCIA_POR_FLUJO[FLUJO_VINCULACION] == "RECHAZAR"
-    assert modulo1.POLITICA_VIGENCIA_POR_FLUJO[FLUJO_GESTION_INTERNA] == "REVISION_OBLIGATORIA"
+    assert modulo1.POLITICA_VIGENCIA_POR_FLUJO[FLUJO_GESTION_INTERNA] == "RECHAZAR"
 
 
 def test_gestion_interna_nunca_pide_certificacion_bancaria():
@@ -249,7 +257,35 @@ def test_camara_de_comercio_de_persona_natural_en_gestion_interna_se_ignora(monk
 # Política de vigencia por flujo
 # ---------------------------------------------------------------------
 
-def test_rut_vencido_en_gestion_interna_no_se_rechaza_y_queda_con_revision_humana_obligatoria(monkeypatch):
+def test_rut_vencido_en_gestion_interna_se_rechaza_igual_que_en_vinculacion(monkeypatch):
+    codigo = _nuevo_tramite("natural")
+    mensaje, siguiente = _cargar_rut(monkeypatch, codigo, tipo="natural", vencido=True)
+
+    assert siguiente["visible"] is False and "RUT vencido" in mensaje
+    assert TRAMITES[codigo]["rut_resultado"]["estado"] == "RECHAZADO"
+    assert "error" in _cerrar_interno(codigo)
+
+
+def test_camara_de_comercio_vencida_en_gestion_interna_se_rechaza(monkeypatch):
+    codigo = _nuevo_tramite("juridica")
+    _cargar_rut(monkeypatch, codigo, tipo="juridica")
+
+    def _cc_vencida(ruta, politica_vigencia=rut.POLITICA_VIGENCIA_RECHAZAR):
+        resultado = _extractor_cc()(ruta)
+        resultado["vigencia"] = {"vigente": False, "dias_transcurridos": 45, "limite_dias": 30}
+        rut.aplicar_politica_vigencia(resultado, "vigencia_o_renovacion_no_cumple", "CC vencida: rechazada.",
+                                      "CC vencida: a revisión.", politica_vigencia)
+        return resultado
+
+    monkeypatch.setattr(modulo1, "extraer_camara_comercio", _cc_vencida)
+    mensaje, siguiente = modulo1.cargar_camara_comercio(codigo, _ArchivoFalso())
+
+    assert siguiente["visible"] is False and mensaje.startswith("❌")
+    resultado = _cerrar_interno(codigo)
+    assert "error" in resultado and any("Cámara de Comercio" in d for d in resultado["detalle"])
+
+
+def test_con_politica_de_revision_obligatoria_el_rut_vencido_no_se_rechaza_y_queda_en_revision(monkeypatch, politica_revision_obligatoria):
     codigo = _nuevo_tramite("natural")
     _, siguiente = _cargar_rut(monkeypatch, codigo, tipo="natural", vencido=True)
     resultado_rut = TRAMITES[codigo]["rut_resultado"]
@@ -278,7 +314,7 @@ def test_rut_vencido_en_vinculacion_se_sigue_rechazando(monkeypatch):
     assert "error" in resultado
 
 
-def test_politica_se_pasa_al_extractor_solo_cuando_no_es_la_de_por_defecto(monkeypatch):
+def test_politica_se_pasa_al_extractor_solo_cuando_no_es_la_de_por_defecto(monkeypatch, politica_revision_obligatoria):
     recibidos = []
 
     def _extractor(ruta, **kwargs):
@@ -451,7 +487,7 @@ def test_decidir_enrutamiento_con_revision_obligatoria_nunca_aprueba_automatico(
     assert "RUT: documento vencido" in con_motivos["motivo"]
 
 
-def test_tramite_interno_con_documento_vencido_nunca_obtiene_aprobacion_automatica_aunque_el_score_supere_95(monkeypatch, conn):
+def test_con_revision_obligatoria_un_documento_vencido_nunca_obtiene_aprobacion_automatica_aunque_el_score_supere_95(monkeypatch, conn, politica_revision_obligatoria):
     monkeypatch.setattr(modulo7, "_conexion_erp_hilo", lambda: conn)
 
     # Control: el mismo trámite con el RUT vigente SÍ supera el 95 % y se aprueba solo.
@@ -480,7 +516,7 @@ def test_exencion_de_camara_de_comercio_declarada_tambien_fuerza_revision_obliga
     assert modulo1.motivos_revision_obligatoria({}) == []
 
 
-def test_documento_vencido_queda_tipificado_para_la_revision(monkeypatch):
+def test_con_revision_obligatoria_el_documento_vencido_queda_tipificado(monkeypatch, politica_revision_obligatoria):
     codigo = _nuevo_tramite("natural")
     _cargar_rut(monkeypatch, codigo, tipo="natural", vencido=True)
     sugerencias = modulo7.sugerir_tipificaciones(TRAMITES[codigo])
@@ -505,7 +541,7 @@ def test_se_registra_la_marca_de_tiempo_del_primer_documento_y_de_la_decision_fi
     assert resultado["metadatos_tramite"]["duracion_segundos"] is not None
 
 
-def test_la_decision_manual_tambien_marca_el_tiempo_y_guarda_la_autorizacion(monkeypatch, conn):
+def test_la_decision_manual_tambien_marca_el_tiempo_y_guarda_la_autorizacion(monkeypatch, conn, politica_revision_obligatoria):
     codigo = _nuevo_tramite("natural")
     _cargar_rut(monkeypatch, codigo, tipo="natural", vencido=True)
     modulo1.seleccionar_medio_pago(codigo, "link_pago")

@@ -68,11 +68,12 @@ FLUJOS = {
 
 # Qué hace cada flujo con un documento vencido: RECHAZAR (el trámite se detiene) o
 # REVISION_OBLIGATORIA (se extraen los datos, el trámite avanza, pero nunca va a aprobación
-# automática). Supuesto pendiente de confirmar con el negocio (ficha 1.8): para bloquear en
-# gestión interna basta cambiar este valor a POLITICA_VIGENCIA_RECHAZAR.
+# automática). Decisión del usuario (3 de octubre de 2026): en NINGÚN flujo se acepta un
+# documento vencido (RUT, Cámara de Comercio o certificación bancaria), así que ambos flujos
+# rechazan. REVISION_OBLIGATORIA queda disponible como opción de configuración, sin uso hoy.
 POLITICA_VIGENCIA_POR_FLUJO = {
     FLUJO_VINCULACION: POLITICA_VIGENCIA_RECHAZAR,
-    FLUJO_GESTION_INTERNA: POLITICA_VIGENCIA_REVISION_OBLIGATORIA,
+    FLUJO_GESTION_INTERNA: POLITICA_VIGENCIA_RECHAZAR,
 }
 
 # Documentos exigibles por flujo y tipo de persona. None = el flujo usa la matriz original de
