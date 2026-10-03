@@ -4,3 +4,4 @@ pytesseract
 gradio
 rapidfuzz
 pytest
+openpyxl

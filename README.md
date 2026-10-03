@@ -13,7 +13,7 @@ describe el *cómo* correr y navegar el código.
 
 ## Estado actual del proyecto
 
-Todos los módulos de la ficha están construidos y probados (170 pruebas
+Todos los módulos de la ficha están construidos y probados (178 pruebas
 Pytest, regresión completa del notebook sin errores):
 
 | Módulo | Estado |
@@ -105,6 +105,21 @@ pip install -r requirements.txt
 python scripts/build_src_from_notebook.py   # regenerar src/ desde el notebook
 python -m pytest
 ```
+
+## Evaluación del OE4 (calidad de la extracción y comparación con lo manual)
+
+`scripts/evaluar_oe4.py` calcula Precision, Recall, F1, CER y WER por campo crítico, la captura de
+representantes y socios, los tiempos por trámite (con diferencia pareada manual vs. asistido) y la
+puntuación de la escala SUS, comparando el prototipo y lo digitado a mano contra los valores
+verificados contra el documento:
+
+```bash
+python scripts/evaluar_oe4.py plantilla verificacion.xlsx                     # crea la plantilla de Excel
+python scripts/evaluar_oe4.py extraer verificacion.xlsx carpeta_pdfs carpeta_json   # corre los extractores
+python scripts/evaluar_oe4.py evaluar verificacion.xlsx carpeta_json          # imprime las métricas
+```
+
+Se trabaja con códigos (D001, D002...) y documentos anonimizados; los PDF reales nunca se versionan.
 
 ## Cómo correr el notebook
 

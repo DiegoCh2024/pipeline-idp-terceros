@@ -662,6 +662,15 @@ afecta a una sección específica, se referencia desde ahí también.
       versiones anteriores; mientras el repositorio sea privado no es un problema, pero debe tenerse en
       cuenta antes de compartirlo con la asesora o el jurado. Declarado también el ajuste de alcance
       "solo proveedores nacionales" en el documento de Fase 1.
+    - **Herramienta de evaluación del OE4 (`scripts/evaluar_oe4.py`, 8 pruebas nuevas, 178 en total):**
+      plantilla de Excel para los campos verificados a mano y un script que calcula Precision, Recall,
+      F1, CER y WER por campo, la captura de representantes y socios, los tiempos por trámite (con
+      diferencia pareada) y la escala SUS, comparando prototipo y digitación manual contra el valor
+      verificado. Plan de evaluación: la calidad del dato, el cumplimiento y la experiencia del analista
+      y del proveedor son los criterios de valor (el proceso es obligatorio, no genera valor por sí
+      mismo); los criterios de éxito se fijan antes de medir (F1 ≥ 90 %, SUS ≥ 68, detección total de
+      vencidos y PDF con clave sembrados, registro idéntico en ambos flujos). Pendiente: reunir y
+      verificar la muestra de 20 a 30 documentos y cronometrar 10 a 15 trámites.
     - **Decisión que conviene confirmar:** la exención de Cámara de Comercio declarada a mano ya estaba
       marcada como `revision_humana_obligatoria` pero el enrutamiento no la leía, así que podía ir a
       aprobación automática pese a la nota "nunca auto-aprobada". El mecanismo común de revisión
