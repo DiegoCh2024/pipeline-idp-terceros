@@ -125,6 +125,16 @@ python scripts/evaluar_oe4.py evaluar verificacion.xlsx carpeta_json          # 
 
 Se trabaja con códigos (D001, D002...) y documentos anonimizados; los PDF reales nunca se versionan.
 
+### Muestreo del formato de los documentos
+
+`scripts/muestreo_formato.py` cuenta cuántos archivos de una carpeta son PDF con texto, PDF escaneado,
+PDF mixto, imagen, protegido o ilegible, y da la proporción de PDF con texto con su intervalo de
+confianza. Solo imprime conteos: no muestra nombres, rutas ni contenido, y no envía nada fuera del equipo.
+
+```bash
+python scripts/muestreo_formato.py carpeta --n 50 --semilla 1
+```
+
 ## Cómo correr el notebook
 
 Abrir `Modulo2_Extraccion_RUT.ipynb` en Google Colab (o Jupyter local) y
