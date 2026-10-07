@@ -87,6 +87,10 @@ tests/                           Pruebas Pytest sobre src/idp_terceros/ (catálo
 
 ficha-definicion-proyecto-idp.md  Ficha del proyecto: alcance, reglas de negocio,
                                    decisiones técnicas y su justificación.
+
+docs/diagnostico-proceso-vinculacion.md
+                                 Diagnóstico del proceso actual (As-Is) de vinculación de
+                                 proveedores nacionales, propuesta To-Be y límite del proyecto.
 ```
 
 ### Por qué el notebook sigue siendo la fuente de verdad
