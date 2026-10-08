@@ -87,15 +87,34 @@ DOCUMENTOS_POR_FLUJO = {
 }
 
 # Medios de pago por flujo (cada flujo conserva su propio catálogo). En vinculación la tarjeta
-# se precisó como "tarjeta de crédito"; en gestión interna son débito, crédito o link de pago.
+# se precisó como "tarjeta de crédito"; en gestión interna son débito, crédito, link de pago o,
+# si así se negoció con el proveedor, transferencia bancaria (que exige certificación bancaria).
 MEDIOS_PAGO_POR_FLUJO = {
     FLUJO_VINCULACION: [("Transferencia bancaria", "transferencia"), ("Tarjeta de crédito", "tarjeta")],
     FLUJO_GESTION_INTERNA: [
         ("Tarjeta débito", "tarjeta_debito"),
         ("Tarjeta crédito", "tarjeta_credito"),
         ("Link de pago", "link_pago"),
+        ("Transferencia bancaria", "transferencia"),
     ],
 }
+
+# Regla de pago por monto (configurable, sin valor por defecto). El medio de pago depende de lo
+# negociado con el proveedor y del monto, y esa regla no está definida todavía: queda como
+# parámetro por flujo y no como número dentro del código. `monto_minimo_transferencia` es el valor
+# (en pesos) desde el cual el pago debe hacerse por transferencia, lo que exige certificación
+# bancaria. None = sin regla por monto: vale el medio de pago que se haya pactado.
+REGLA_PAGO_POR_MONTO = {
+    FLUJO_VINCULACION: {"monto_minimo_transferencia": None},
+    FLUJO_GESTION_INTERNA: {"monto_minimo_transferencia": None},
+}
+
+
+def transferencia_obligatoria_por_monto(tramite):
+    """True solo si hay un umbral configurado, el trámite tiene monto estimado y lo alcanza."""
+    regla = REGLA_PAGO_POR_MONTO.get(tramite.get("flujo", FLUJO_VINCULACION)) or {}
+    umbral, monto = regla.get("monto_minimo_transferencia"), tramite.get("monto_estimado")
+    return umbral is not None and monto is not None and monto >= umbral
 
 # Medio por el que se obtuvo la autorización del titular (Ley 1581 de 2012, art. 9) -- la declara
 # el solicitante interno al cerrar un trámite de gestión interna.
@@ -128,10 +147,13 @@ def _nuevo_codigo_tramite():
 # =====================================================================
 
 def generar_invitacion(nit, tipo_persona, razon_social_ref, tipo_relacion, correo_destino,
-                       flujo=FLUJO_VINCULACION, solicitante=None):
+                       flujo=FLUJO_VINCULACION, solicitante=None, monto_estimado=None):
     nit = (nit or "").strip()
     if flujo not in FLUJOS:
         return f"⚠️ Flujo de trámite no reconocido: {flujo!r}.", ""
+    if monto_estimado is not None and (
+            isinstance(monto_estimado, bool) or not isinstance(monto_estimado, (int, float)) or monto_estimado < 0):
+        return "⚠️ El valor estimado de contratación debe ser un número mayor o igual a cero.", ""
     es_interno = flujo == FLUJO_GESTION_INTERNA
     solicitante = (solicitante or "").strip() or None
     if es_interno:
@@ -152,6 +174,7 @@ def generar_invitacion(nit, tipo_persona, razon_social_ref, tipo_relacion, corre
         "razon_social_referencia": razon_social_ref,
         "tipo_relacion": tipo_relacion,
         "flujo": flujo,
+        "monto_estimado": monto_estimado,
         "solicitante_interno": solicitante,
         # En gestión interna no hay enlace ni correo de invitación: el solicitante carga directo.
         "correo_destino": None if es_interno else correo_destino,
@@ -457,18 +480,22 @@ def seleccionar_medio_pago(codigo, medio):
     tramite = TRAMITES.get(codigo)
     if not tramite:
         return "❌ Trámite no encontrado.", gr.update(visible=False), gr.update(visible=False)
-    if tramite.get("flujo") == FLUJO_GESTION_INTERNA:
+    es_interno = tramite.get("flujo") == FLUJO_GESTION_INTERNA
+    if es_interno:
         valores_validos = [valor for _, valor in MEDIOS_PAGO_POR_FLUJO[FLUJO_GESTION_INTERNA]]
         if medio not in valores_validos:
             return ("⚠️ Seleccione un medio de pago válido para gestión interna.",
                     gr.update(visible=False), gr.update(visible=False))
-        tramite["medio_pago"] = medio
-        return ("➡️ Medio de pago registrado. Gestión interna no solicita certificación bancaria.",
-                gr.update(visible=False), gr.update(visible=True))
+    if transferencia_obligatoria_por_monto(tramite) and medio != "transferencia":
+        return ("⚠️ Por el monto del trámite, la regla configurada exige pagar por transferencia bancaria.",
+                gr.update(visible=False), gr.update(visible=False))
     tramite["medio_pago"] = medio
     if medio == "transferencia":
         return ("➡️ Debe cargar la certificación bancaria (obligatoria para transferencia).",
                 gr.update(visible=True), gr.update(visible=False))
+    if es_interno:
+        return ("➡️ Medio de pago registrado. Con este medio no se solicita certificación bancaria.",
+                gr.update(visible=False), gr.update(visible=True))
     return (
         "➡️ Pago con tarjeta de crédito: válido solo para pagos por link/portal autorizado. "
         "Si ese medio falla, deberá registrarse certificación bancaria como respaldo.",
@@ -482,9 +509,9 @@ def cargar_certificacion_bancaria(codigo, archivo):
         return "❌ Trámite no encontrado.", gr.update(visible=False)
     if archivo is None:
         return "⚠️ Debe cargar un archivo PDF de certificación bancaria.", gr.update(visible=False)
-    if tramite.get("flujo") == FLUJO_GESTION_INTERNA:
-        return ("❌ La certificación bancaria no aplica en gestión interna: el pago se hace con "
-                "tarjeta o link de pago.", gr.update(visible=False))
+    if tramite.get("flujo") == FLUJO_GESTION_INTERNA and tramite.get("medio_pago") != "transferencia":
+        return ("❌ La certificación bancaria no aplica en gestión interna salvo que el pago se pacte "
+                "por transferencia: con tarjeta o link de pago no se solicita.", gr.update(visible=False))
 
     ruta = archivo.name if hasattr(archivo, "name") else archivo
     resultado = extraer_certificacion_bancaria(ruta)
@@ -554,7 +581,11 @@ def documentos_exigibles(tramite):
     matriz = DOCUMENTOS_POR_FLUJO.get(tramite.get("flujo", FLUJO_VINCULACION))
     if matriz is None:
         return None
-    return matriz["juridica" if tipo_persona_del_tramite(tramite) == "juridica" else "natural"]
+    exigibles = matriz["juridica" if tipo_persona_del_tramite(tramite) == "juridica" else "natural"]
+    # La certificación bancaria no depende del flujo sino del medio de pago pactado.
+    if tramite.get("medio_pago") == "transferencia":
+        exigibles = tuple(exigibles) + ("certificacion_bancaria",)
+    return exigibles
 
 
 def motivos_revision_obligatoria(tramite):
@@ -698,6 +729,8 @@ def _documentos_faltantes_para_cierre(tramite):
     # siendo una vía válida también en gestión interna: fuerza revisión humana obligatoria.
     if "camara_comercio" in exigibles and not tramite.get("cc_resultado") and not tramite.get("cc_exencion"):
         faltantes.append("Cámara de Comercio")
+    if "certificacion_bancaria" in exigibles and not tramite.get("cert_bancaria_resultado"):
+        faltantes.append("Certificación bancaria")
     return faltantes
 
 

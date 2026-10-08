@@ -80,13 +80,15 @@ def completitud_documental(resultado_rut, resultado_cc=None, resultado_cb=None, 
     documentos_flujo = DOCUMENTOS_POR_FLUJO.get(flujo)
     if documentos_flujo is not None:
         # Flujo con matriz propia (gestión interna, ficha 1.8): solo cuentan los documentos
-        # exigibles del flujo. La Cámara de Comercio de una persona natural y la certificación
-        # bancaria (que este flujo nunca pide) no existen en el cálculo, así que su ausencia
-        # no penaliza -- a diferencia de vinculación, donde la de la natural pesa un poco.
+        # exigibles del flujo. La Cámara de Comercio de una persona natural no existe en el
+        # cálculo, así que su ausencia no penaliza -- a diferencia de vinculación, donde la de
+        # la natural pesa un poco. La certificación bancaria solo cuenta si se pactó transferencia.
         exigibles = documentos_flujo["juridica" if resultado_rut.get("tipo_persona") == "juridica" else "natural"]
         componentes.append((2, _completitud_hojas_rut(resultado_rut)))
         if "camara_comercio" in exigibles:
             componentes.append((2, 1.0 if cc_presente else 0.0))
+        if medio_pago == "transferencia":
+            componentes.append((2, 1.0 if (resultado_cb and resultado_cb.get("estado") == "OK") else 0.0))
         peso_total = sum(peso for peso, _ in componentes)
         return sum(peso * valor for peso, valor in componentes) / peso_total
 

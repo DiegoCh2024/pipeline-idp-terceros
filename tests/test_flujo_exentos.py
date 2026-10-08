@@ -123,7 +123,7 @@ def _cerrar_interno(codigo, **kwargs):
 
 def test_gestion_interna_tiene_su_propio_catalogo_de_medios_de_pago():
     interno = [valor for _, valor in modulo1.MEDIOS_PAGO_POR_FLUJO[FLUJO_GESTION_INTERNA]]
-    assert interno == ["tarjeta_debito", "tarjeta_credito", "link_pago"]
+    assert interno == ["tarjeta_debito", "tarjeta_credito", "link_pago", "transferencia"]
 
 
 def test_catalogo_de_vinculacion_no_cambia():
@@ -137,9 +137,19 @@ def test_ningun_flujo_acepta_documentos_vencidos_por_defecto():
     assert modulo1.POLITICA_VIGENCIA_POR_FLUJO[FLUJO_GESTION_INTERNA] == "RECHAZAR"
 
 
-def test_gestion_interna_nunca_pide_certificacion_bancaria():
+def test_gestion_interna_solo_pide_certificacion_bancaria_si_se_pacta_transferencia():
+    # La matriz del flujo no la incluye: la certificación bancaria depende del medio de pago.
     for documentos in modulo1.DOCUMENTOS_POR_FLUJO[FLUJO_GESTION_INTERNA].values():
         assert "certificacion_bancaria" not in documentos
+    base = {"flujo": FLUJO_GESTION_INTERNA, "tipo_persona_esperado": "natural"}
+    assert "certificacion_bancaria" not in modulo1.documentos_exigibles({**base, "medio_pago": "link_pago"})
+    assert "certificacion_bancaria" in modulo1.documentos_exigibles({**base, "medio_pago": "transferencia"})
+
+
+def test_la_regla_de_pago_por_monto_no_tiene_valor_por_defecto():
+    for flujo in (FLUJO_VINCULACION, FLUJO_GESTION_INTERNA):
+        assert modulo1.REGLA_PAGO_POR_MONTO[flujo]["monto_minimo_transferencia"] is None
+        assert modulo1.transferencia_obligatoria_por_monto({"flujo": flujo, "monto_estimado": 10**12}) is False
 
 
 # ---------------------------------------------------------------------
@@ -183,7 +193,7 @@ def test_abrir_tramite_interno_salta_el_consentimiento_del_proveedor():
     _, info, fase1, fase2, medios, autorizacion = modulo1.abrir_tramite_ui(codigo)
     assert info.startswith("✅")
     assert fase1["visible"] is False and fase2["visible"] is True and autorizacion["visible"] is True
-    assert [v for _, v in medios["choices"]] == ["tarjeta_debito", "tarjeta_credito", "link_pago"]
+    assert [v for _, v in medios["choices"]] == ["tarjeta_debito", "tarjeta_credito", "link_pago", "transferencia"]
 
 
 def test_abrir_tramite_de_vinculacion_pide_consentimiento():
@@ -227,9 +237,9 @@ def test_cierre_sin_rut_tampoco_es_posible():
     assert "error" in resultado and "RUT" in resultado["detalle"]
 
 
-def test_gestion_interna_rechaza_transferencia_y_acepta_link_de_pago(monkeypatch):
+def test_gestion_interna_rechaza_un_medio_desconocido_y_acepta_link_de_pago(monkeypatch):
     codigo = _nuevo_tramite("natural")
-    mensaje, fase5, fase6 = modulo1.seleccionar_medio_pago(codigo, "transferencia")
+    mensaje, fase5, fase6 = modulo1.seleccionar_medio_pago(codigo, "efectivo")
     assert fase5["visible"] is False and fase6["visible"] is False and "válido" in mensaje
     assert TRAMITES[codigo].get("medio_pago") is None
 
@@ -238,11 +248,97 @@ def test_gestion_interna_rechaza_transferencia_y_acepta_link_de_pago(monkeypatch
     assert TRAMITES[codigo]["medio_pago"] == "link_pago"
 
 
-def test_gestion_interna_no_acepta_certificacion_bancaria():
+def test_gestion_interna_no_acepta_certificacion_bancaria_si_el_pago_no_es_transferencia():
     codigo = _nuevo_tramite("natural")
+    modulo1.seleccionar_medio_pago(codigo, "link_pago")
     mensaje, siguiente = modulo1.cargar_certificacion_bancaria(codigo, _ArchivoFalso())
     assert "no aplica" in mensaje and siguiente["visible"] is False
     assert TRAMITES[codigo].get("cert_bancaria_resultado") is None
+
+
+def _extractor_cb(nit=NIT_PRUEBA):
+    def _extraer(ruta, **kwargs):
+        return {
+            "estado": "OK", "fuente": "texto", "advertencias": [],
+            "campos": {"banco": _campo("BANCO SINTETICO"), "nombre_titular": _campo("PERSONA DE PRUEBA"),
+                       "numero_identificacion_titular": _campo(nit), "numero_cuenta": _campo("12345678901")},
+            "vigencia": {"vigente": True, "dias_transcurridos": 3, "limite_dias": 30},
+        }
+    return _extraer
+
+
+def _cargar_cb(monkeypatch, codigo, nit=NIT_PRUEBA):
+    monkeypatch.setattr(modulo1, "extraer_certificacion_bancaria", _extractor_cb(nit))
+    return modulo1.cargar_certificacion_bancaria(codigo, _ArchivoFalso())
+
+
+def test_gestion_interna_con_transferencia_pide_certificacion_bancaria_y_no_cierra_sin_ella(monkeypatch):
+    codigo = _nuevo_tramite("natural")
+    _cargar_rut(monkeypatch, codigo, tipo="natural")
+    mensaje, fase5, fase6 = modulo1.seleccionar_medio_pago(codigo, "transferencia")
+    assert fase5["visible"] is True and fase6["visible"] is False and "certificación bancaria" in mensaje
+    assert TRAMITES[codigo]["medio_pago"] == "transferencia"
+
+    resultado = _cerrar_interno(codigo)
+    assert "error" in resultado and "Certificación bancaria" in resultado["detalle"]
+
+    _cargar_cb(monkeypatch, codigo)
+    resultado = _cerrar_interno(codigo)
+    assert "error" not in resultado
+    assert resultado["erp"]["certificacion_bancaria"] is not None
+
+
+def test_certificacion_bancaria_de_otro_tercero_se_rechaza_tambien_en_gestion_interna(monkeypatch):
+    codigo = _nuevo_tramite("natural")
+    _cargar_rut(monkeypatch, codigo, tipo="natural")
+    modulo1.seleccionar_medio_pago(codigo, "transferencia")
+    mensaje, siguiente = _cargar_cb(monkeypatch, codigo, nit="000000000")
+    assert "no coincide" in mensaje and siguiente["visible"] is False
+
+
+def test_regla_de_pago_por_monto_configurable(monkeypatch):
+    monkeypatch.setitem(modulo1.REGLA_PAGO_POR_MONTO, FLUJO_GESTION_INTERNA, {"monto_minimo_transferencia": 5_000_000})
+
+    modulo1.generar_invitacion(NIT_PRUEBA, "natural", "Tercero de prueba", "proveedor", None,
+                               flujo=FLUJO_GESTION_INTERNA, solicitante="Ana Analista", monto_estimado=2_000_000)
+    bajo = list(TRAMITES)[-1]
+    modulo1.generar_invitacion(NIT_PRUEBA, "natural", "Tercero de prueba", "proveedor", None,
+                               flujo=FLUJO_GESTION_INTERNA, solicitante="Ana Analista", monto_estimado=5_000_000)
+    alto = list(TRAMITES)[-1]
+    modulo1.generar_invitacion(NIT_PRUEBA, "natural", "Tercero de prueba", "proveedor", None,
+                               flujo=FLUJO_GESTION_INTERNA, solicitante="Ana Analista")
+    sin_monto = list(TRAMITES)[-1]
+
+    assert modulo1.transferencia_obligatoria_por_monto(TRAMITES[bajo]) is False
+    assert modulo1.transferencia_obligatoria_por_monto(TRAMITES[alto]) is True
+    assert modulo1.transferencia_obligatoria_por_monto(TRAMITES[sin_monto]) is False
+
+    # bajo el umbral vale cualquier medio; en el umbral solo transferencia
+    assert TRAMITES[bajo].get("medio_pago") is None
+    modulo1.seleccionar_medio_pago(bajo, "link_pago")
+    assert TRAMITES[bajo]["medio_pago"] == "link_pago"
+    mensaje, fase5, fase6 = modulo1.seleccionar_medio_pago(alto, "link_pago")
+    assert "monto" in mensaje and fase5["visible"] is False and fase6["visible"] is False
+    assert TRAMITES[alto].get("medio_pago") is None
+    mensaje, fase5, fase6 = modulo1.seleccionar_medio_pago(alto, "transferencia")
+    assert fase5["visible"] is True and TRAMITES[alto]["medio_pago"] == "transferencia"
+
+
+def test_sin_regla_configurada_el_monto_no_cambia_nada():
+    modulo1.generar_invitacion(NIT_PRUEBA, "natural", "Tercero de prueba", "proveedor", None,
+                               flujo=FLUJO_GESTION_INTERNA, solicitante="Ana Analista", monto_estimado=10**10)
+    codigo = list(TRAMITES)[-1]
+    modulo1.seleccionar_medio_pago(codigo, "tarjeta_debito")
+    assert TRAMITES[codigo]["medio_pago"] == "tarjeta_debito"
+
+
+@pytest.mark.parametrize("monto", [-1, "mucho", True])
+def test_monto_estimado_invalido_se_rechaza(monto):
+    resumen, correo = modulo1.generar_invitacion(
+        NIT_PRUEBA, "natural", "Tercero de prueba", "proveedor", None,
+        flujo=FLUJO_GESTION_INTERNA, solicitante="Ana Analista", monto_estimado=monto,
+    )
+    assert "valor estimado" in resumen and correo == ""
 
 
 def test_camara_de_comercio_de_persona_natural_en_gestion_interna_se_ignora(monkeypatch):
@@ -475,6 +571,10 @@ def test_completitud_de_gestion_interna_no_penaliza_lo_que_el_flujo_no_pide():
     assert modulo4.completitud_documental(natural, None, None, "link_pago", flujo=FLUJO_GESTION_INTERNA) == 1.0
     assert modulo4.completitud_documental(juridica, cc, None, "link_pago", flujo=FLUJO_GESTION_INTERNA) == 1.0
     assert modulo4.completitud_documental(juridica, None, None, "link_pago", flujo=FLUJO_GESTION_INTERNA) < 1.0
+    # con transferencia, la certificación bancaria sí cuenta en gestión interna
+    cb = {"estado": "OK"}
+    assert modulo4.completitud_documental(natural, None, cb, "transferencia", flujo=FLUJO_GESTION_INTERNA) == 1.0
+    assert modulo4.completitud_documental(natural, None, None, "transferencia", flujo=FLUJO_GESTION_INTERNA) < 1.0
     # en vinculación, la natural sin Cámara de Comercio sigue pesando un poco (comportamiento original)
     assert modulo4.completitud_documental(natural, None, None, "tarjeta") < 1.0
 

@@ -853,12 +853,19 @@ interno carga los documentos a nombre del proveedor.
 |---|---|---|
 | RUT | Obligatorio | Obligatorio |
 | Cámara de Comercio | No aplica | Obligatoria (si está vencida, el solicitante descarga una nueva del RUES; esa descarga tiene costo y queda fuera del prototipo) |
-| Certificación bancaria | No aplica | No aplica |
-| Medio de pago | Tarjeta débito, tarjeta crédito o link de pago | Tarjeta débito, tarjeta crédito o link de pago |
+| Certificación bancaria | Obligatoria solo si se pacta transferencia | Obligatoria solo si se pacta transferencia |
+| Medio de pago | Tarjeta débito, tarjeta crédito, link de pago o transferencia bancaria | Tarjeta débito, tarjeta crédito, link de pago o transferencia bancaria |
 
 > Diferencia deliberada frente al flujo de vinculación: allí el medio de pago con tarjeta se precisó
 > como "tarjeta de crédito" (ver registro de cambios); en gestión interna el usuario indicó débito,
 > crédito o link de pago. Son flujos distintos y cada uno conserva su propio catálogo de medios de pago.
+
+> **Actualización (7 de octubre de 2026):** el medio de pago se define en la negociación con el proveedor
+> y depende también del monto. Si se acepta transferencia, se exige certificación bancaria; con los
+> demás medios no. La regla por monto **no está definida**, así que queda como parámetro configurable
+> (`REGLA_PAGO_POR_MONTO`, valor `monto_minimo_transferencia`, `None` por defecto = sin regla por monto) y
+> el trámite lleva un valor estimado de contratación opcional (`monto_estimado`). Cuando se defina la
+> regla, se fija ese valor por flujo sin tocar la lógica.
 
 **Reglas que se mantienen iguales al flujo de vinculación:**
 - Solo PDF; PDF protegido con contraseña se bloquea (no hay forma de leerlo).
