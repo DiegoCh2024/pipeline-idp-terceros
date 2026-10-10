@@ -101,6 +101,9 @@ docs/ica-bogota.md                Consulta de la tarifa del ICA de Bogotá por l
 
 docs/paquetes-de-salida.md        Paquetes para listas restrictivas y ERP: estados, cobertura, personas
                                  relacionadas, alertas y esquemas (docs/esquemas/).
+
+docs/pruebas-con-documentos-sinteticos.md
+                                 Generador de documentos sintéticos y verificación de la anonimización.
 ```
 
 ### Por qué el notebook sigue siendo la fuente de verdad
@@ -143,6 +146,18 @@ confianza. Solo imprime conteos: no muestra nombres, rutas ni contenido, y no en
 
 ```bash
 python scripts/muestreo_formato.py carpeta --n 50 --semilla 1
+```
+
+### Documentos sintéticos y verificación de la anonimización
+
+`scripts/generar_documentos_sinteticos.py` crea RUT, certificados de cámara de comercio y certificaciones bancarias
+ficticios (con la verdad conocida) para probar el prototipo, por ejemplo en Colab, sin usar un documento real.
+`scripts/verificar_anonimizacion.py` comprueba que un archivo anonimizado ya no contiene los identificadores originales,
+sin imprimirlos. Detalle y límites en `docs/pruebas-con-documentos-sinteticos.md`.
+
+```bash
+python scripts/generar_documentos_sinteticos.py --semilla 7 --cantidad 10 --salida sinteticos --verificar
+python scripts/verificar_anonimizacion.py --identificadores ../privado/originales.txt carpeta_anonimizada/
 ```
 
 ## Cómo correr el notebook

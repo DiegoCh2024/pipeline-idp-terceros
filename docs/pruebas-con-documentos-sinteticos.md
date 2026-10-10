@@ -1,0 +1,112 @@
+# Pruebas con documentos sintéticos y verificación de la anonimización
+
+Dos herramientas para probar el prototipo (por ejemplo, en Colab) sin usar un documento real sin anonimizar.
+
+- `scripts/generar_documentos_sinteticos.py`: genera RUT, certificados de cámara de comercio y certificaciones
+  bancarias **ficticios**, con la verdad conocida.
+- `scripts/verificar_anonimizacion.py`: comprueba que un archivo anonimizado **ya no contiene** los datos reales que se
+  sustituyeron.
+
+## 1. Por qué no se sube un documento real a Colab
+
+Colab ejecuta el código en una máquina de Google. Subir un documento real es tratar los datos de un tercero fuera del
+equipo propio, y borrarlo después no lo deshace. La regla del proyecto es anonimizar **en origen**, antes de subir
+cualquier cosa, y confirmar con la empresa el alcance del acuerdo de confidencialidad antes de usar documentos reales.
+
+## 2. Generador de documentos sintéticos
+
+```bash
+python scripts/generar_documentos_sinteticos.py --semilla 7 --cantidad 10 --salida sinteticos
+python scripts/generar_documentos_sinteticos.py --semilla 7 --cantidad 10 --salida sinteticos --verificar
+python scripts/generar_documentos_sinteticos.py --semilla 7 --cantidad 5 --salida sinteticos --degradar escaneo
+```
+
+Por cada tercero crea `SYN-0001_RUT.pdf`, `SYN-0001_CAMARA.pdf` (solo personas jurídicas) y `SYN-0001_BANCO.pdf`, y un
+`verdad.json` con los valores que el prototipo debería extraer. Los nombres salen de listas genéricas, los números son
+aleatorios, los correos son del dominio reservado `ejemplo.test` y los NIT tienen un dígito de verificación válido solo
+para que el caso sea consistente. Cada página lleva al pie «Documento sintético de prueba, sin valor legal».
+
+| Opción | Efecto |
+|---|---|
+| `--semilla` | Hace reproducible el conjunto: la misma semilla da los mismos documentos |
+| `--tipo juridica\|natural` | Por defecto, 80 % jurídicas |
+| `--degradar escaneo\|foto` | Además crea versiones sin texto (imagen con giro, desenfoque, ruido y compresión), para probar la ruta de OCR |
+| `--verificar` | Extrae los PDF con texto con los extractores del proyecto y los compara con `verdad.json` |
+
+Variantes que incluye: tres plantillas de certificación bancaria (estilo Bancolombia, Davivienda y Banco de Bogotá,
+con distinto conector, orden y formato de fecha), dos formatos de fecha de expedición de la cámara de comercio,
+cédulas con y sin puntos, NIT con y sin dígito de verificación en el banco, representantes principales y suplentes,
+socios personas naturales y jurídicas.
+
+### Qué demuestra y qué no
+
+- **Sí:** que el flujo corre de punta a punta y que, con texto limpio, los extractores recuperan lo que se escribió.
+  Con 60 terceros mixtos y 15 personas naturales, la ida y vuelta no tuvo ningún fallo.
+- **No:** que el prototipo funcione con los documentos reales. Los documentos imitan el **texto** que leen los
+  extractores, no el aspecto de los formularios oficiales, y se construyeron leyendo los propios extractores: un
+  extractor y un generador escritos por la misma persona tienden a coincidir. La medida válida de exactitud es la del
+  conjunto de prueba con documentos reales anonimizados.
+- Las versiones degradadas no se probaron con OCR en este equipo (no hay Tesseract instalado); sí se comprobó que no
+  tienen capa de texto y que el prototipo las enruta a la ruta de OCR.
+
+### Observaciones sobre los extractores (halladas al construir el generador)
+
+1. El extractor de la certificación bancaria recorta el punto final del nombre del titular (`S.A.S.` queda `S.A.S`).
+   Es inocuo para la comparación por similitud, pero el valor extraído no es idéntico al del documento.
+2. Si en la hoja 4 del RUT la línea del porcentaje de participación trae a continuación la fecha de ingreso, el
+   porcentaje se lee mal (`60.00` + `20240101` queda `60.0020240101`) y la fecha se pierde. **No se sabe si los RUT
+   reales traen esa fecha en esa línea**: hay que comprobarlo con el conjunto de desarrollo. El generador no la escribe.
+3. La casilla 89 (estado actual) no se genera: el catálogo local no tiene un código de «activo». El extractor emite
+   la advertencia «No se pudo extraer Estado actual», que en estos documentos es esperada.
+
+## 3. Cómo probar en Colab con documentos sintéticos
+
+1. Comprimir el proyecto **sin PDF ni datos reales** (el `.gitignore` ya excluye los PDF) y subir el `.zip` a Colab, o
+   abrir el cuaderno `Modulo2_Extraccion_RUT.ipynb` y subir los PDF sintéticos con la celda de carga.
+2. En una celda: `!unzip -q proyecto.zip && pip install -q -r requirements.txt`.
+3. Para el OCR (solo si se usan las versiones degradadas): `!apt-get -qq install tesseract-ocr tesseract-ocr-spa`.
+4. Generar y verificar: `!python scripts/generar_documentos_sinteticos.py --semilla 7 --cantidad 5 --salida sinteticos --verificar`.
+5. Cargar los PDF de `sinteticos/` en el cuaderno y ejecutarlo.
+6. No montar Drive, no guardar el cuaderno con las salidas (*Editar → Borrar todas las salidas*) y al terminar
+   *Entorno de ejecución → Desconectar y eliminar entorno*.
+
+## 4. Verificación de la anonimización
+
+Cuando se use un documento real anonimizado a mano, antes de subirlo:
+
+1. Crear una **lista de los identificadores originales** (NIT, cédulas, nombres, correo, teléfono, número de cuenta),
+   un valor por línea, **fuera del repositorio**. El script se niega a leer una lista que esté dentro del repositorio y
+   no esté ignorada por git.
+2. Ejecutar:
+
+```bash
+python scripts/verificar_anonimizacion.py --identificadores ../privado/originales.txt carpeta_anonimizada/
+python scripts/verificar_anonimizacion.py --identificadores ../privado/originales.txt rut_anonimizado.pdf --ocr
+```
+
+Busca cada identificador en el nombre del archivo y de sus carpetas, en el texto de cada página, en los metadatos, las
+anotaciones y los campos de formulario, en los bytes sin comprimir del archivo y, con `--ocr`, en el texto que se lee de
+las imágenes. Los números se encuentran con cualquier separador (`000.000.000-8`, `000 000 000`, `0000000000`) y el NIT
+también sin dígito de verificación; los nombres, en cualquier orden de las palabras (el RUT los escribe «apellidos
+nombres» y la cámara «nombres apellidos»).
+
+**No imprime los identificadores.** Dice el número de orden, el tipo y dónde apareció. Si el nombre del archivo es el
+hallazgo, tampoco imprime el nombre.
+
+| Salida | Significa |
+|---|---|
+| 0 | Sin hallazgos y todo verificado |
+| 1 | Hay hallazgos: el archivo aún contiene datos reales; no usarlo |
+| 2 | Sin hallazgos, pero hay partes que no se pudieron verificar (imágenes sin `--ocr`, formatos desconocidos) |
+| 3 | Error de uso (lista dentro del repositorio, rutas que no existen) |
+
+### Límites
+
+- Solo busca lo que está en la lista: un dato real que se olvidó de incluir no se encuentra. Incluya todos los
+  identificadores del documento, también los de los representantes y los socios.
+- Una persona que escribió el dato **de forma distinta** (con un error de digitación, por ejemplo) puede no coincidir.
+- Un PDF o una foto que es solo imagen no se puede verificar sin OCR, y el OCR no es perfecto: un resultado «limpio» en
+  una imagen es una señal, no una prueba.
+- Los códigos QR y de barras de los documentos reales pueden contener el NIT o el número de formulario; si el
+  documento los tiene, hay que revisarlos a mano.
+- Borre la lista de identificadores originales cuando termine: es la lista de los datos que se quería proteger.

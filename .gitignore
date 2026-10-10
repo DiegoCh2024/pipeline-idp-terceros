@@ -17,6 +17,12 @@ repositorio/
 *.pdf
 !docs/**/*.pdf
 
+# Documentos sintéticos generados para pruebas (se regeneran con scripts/generar_documentos_sinteticos.py) y listas
+# de identificadores originales para verificar la anonimización: nunca deben subirse.
+sinteticos*/
+identificadores_originales*
+originales*.txt
+
 # Entornos locales (tesseract/poppler vía micromamba, etc.)
 mm/
 
