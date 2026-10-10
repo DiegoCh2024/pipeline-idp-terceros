@@ -1,0 +1,538 @@
+{
+  "resumen": {
+    "casos_limpios": 200,
+    "casos_con_defecto": 875,
+    "falsas_alarmas": 0,
+    "tasa_falsas_alarmas": 0.0,
+    "rendimiento_primer_intento_en_limpios": 1.0,
+    "omisiones_silenciosas_detectables": 0,
+    "casos_detectables": 750,
+    "defectos_detectables_que_pasaron_como_listo": 0,
+    "casos_parcialmente_detectables": 50,
+    "parciales_detectados": 49,
+    "casos_indetectables_por_diseno": 75,
+    "indetectables_que_pasaron_como_listo": 75,
+    "recall_personas_en_limpios": 1.0
+  },
+  "por_defecto": {
+    "T01": {
+      "descripcion": "NIT ausente",
+      "clase": "tercero",
+      "paquete": "listas",
+      "detectable": true,
+      "parcial": false,
+      "esperado": [
+        "TERCERO_SIN_NIT"
+      ],
+      "casos": 25,
+      "detectados": 25,
+      "tasa_deteccion": 1.0,
+      "pasaron_como_listo": 0,
+      "recall_personas_medio": 1.0
+    },
+    "T02": {
+      "descripcion": "Dígito de verificación incorrecto",
+      "clase": "tercero",
+      "paquete": "listas",
+      "detectable": true,
+      "parcial": false,
+      "esperado": [
+        "NIT_DV_NO_COINCIDE"
+      ],
+      "casos": 25,
+      "detectados": 25,
+      "tasa_deteccion": 1.0,
+      "pasaron_como_listo": 0,
+      "recall_personas_medio": 1.0
+    },
+    "T03": {
+      "descripcion": "NIT con un dígito cambiado",
+      "clase": "tercero",
+      "paquete": "listas",
+      "detectable": true,
+      "parcial": true,
+      "esperado": [
+        "NIT_DV_NO_COINCIDE"
+      ],
+      "casos": 25,
+      "detectados": 24,
+      "tasa_deteccion": 0.96,
+      "pasaron_como_listo": 1,
+      "recall_personas_medio": 1.0
+    },
+    "T04": {
+      "descripcion": "NIT con dos dígitos contiguos transpuestos",
+      "clase": "tercero",
+      "paquete": "listas",
+      "detectable": true,
+      "parcial": true,
+      "esperado": [
+        "NIT_DV_NO_COINCIDE"
+      ],
+      "casos": 25,
+      "detectados": 25,
+      "tasa_deteccion": 1.0,
+      "pasaron_como_listo": 0,
+      "recall_personas_medio": 1.0
+    },
+    "T05": {
+      "descripcion": "Razón social o nombre ausente",
+      "clase": "tercero",
+      "paquete": "listas",
+      "detectable": true,
+      "parcial": false,
+      "esperado": [
+        "TERCERO_SIN_NOMBRE"
+      ],
+      "casos": 25,
+      "detectados": 25,
+      "tasa_deteccion": 1.0,
+      "pasaron_como_listo": 0,
+      "recall_personas_medio": 1.0
+    },
+    "T06": {
+      "descripcion": "NIT leído con baja confianza",
+      "clase": "tercero",
+      "paquete": "erp",
+      "detectable": true,
+      "parcial": false,
+      "esperado": [
+        "CAMPO_CRITICO_CONFIANZA_BAJA"
+      ],
+      "casos": 25,
+      "detectados": 25,
+      "tasa_deteccion": 1.0,
+      "pasaron_como_listo": 0,
+      "recall_personas_medio": 1.0
+    },
+    "P01": {
+      "descripcion": "Representante sin número de identificación",
+      "clase": "persona",
+      "paquete": "listas",
+      "detectable": true,
+      "parcial": false,
+      "esperado": [
+        "PERSONA_SIN_IDENTIFICACION"
+      ],
+      "casos": 25,
+      "detectados": 25,
+      "tasa_deteccion": 1.0,
+      "pasaron_como_listo": 0,
+      "recall_personas_medio": 0.7436
+    },
+    "P02": {
+      "descripcion": "Representante sin nombre",
+      "clase": "persona",
+      "paquete": "listas",
+      "detectable": true,
+      "parcial": false,
+      "esperado": [
+        "PERSONA_SIN_NOMBRE"
+      ],
+      "casos": 25,
+      "detectados": 25,
+      "tasa_deteccion": 1.0,
+      "pasaron_como_listo": 0,
+      "recall_personas_medio": 1.0
+    },
+    "P03": {
+      "descripcion": "Cédula de un representante con un dígito distinto entre el RUT y la cámara",
+      "clase": "persona",
+      "paquete": "listas",
+      "detectable": true,
+      "parcial": false,
+      "esperado": [
+        "CONFLICTO_IDENTIFICACION"
+      ],
+      "casos": 25,
+      "detectados": 25,
+      "tasa_deteccion": 1.0,
+      "pasaron_como_listo": 0,
+      "recall_personas_medio": 1.0
+    },
+    "P04": {
+      "descripcion": "Cédula de un representante con dos dígitos transpuestos entre el RUT y la cámara",
+      "clase": "persona",
+      "paquete": "listas",
+      "detectable": true,
+      "parcial": false,
+      "esperado": [
+        "CONFLICTO_IDENTIFICACION"
+      ],
+      "casos": 25,
+      "detectados": 25,
+      "tasa_deteccion": 1.0,
+      "pasaron_como_listo": 0,
+      "recall_personas_medio": 1.0
+    },
+    "P05": {
+      "descripcion": "Mismo número de cédula pero nombre distinto entre el RUT y la cámara",
+      "clase": "persona",
+      "paquete": "listas",
+      "detectable": true,
+      "parcial": false,
+      "esperado": [
+        "NOMBRE_DISTINTO_ENTRE_FUENTES"
+      ],
+      "casos": 25,
+      "detectados": 25,
+      "tasa_deteccion": 1.0,
+      "pasaron_como_listo": 0,
+      "recall_personas_medio": 1.0
+    },
+    "P06": {
+      "descripcion": "Representante omitido por el RUT, presente en la cámara (hay otros)",
+      "clase": "persona",
+      "paquete": "listas",
+      "detectable": true,
+      "parcial": false,
+      "esperado": [
+        "PERSONA_EN_UNA_SOLA_FUENTE"
+      ],
+      "casos": 25,
+      "detectados": 25,
+      "tasa_deteccion": 1.0,
+      "pasaron_como_listo": 0,
+      "recall_personas_medio": 1.0
+    },
+    "P07": {
+      "descripcion": "Representante omitido por la cámara, presente en el RUT (hay otros)",
+      "clase": "persona",
+      "paquete": "listas",
+      "detectable": true,
+      "parcial": false,
+      "esperado": [
+        "PERSONA_EN_UNA_SOLA_FUENTE"
+      ],
+      "casos": 25,
+      "detectados": 25,
+      "tasa_deteccion": 1.0,
+      "pasaron_como_listo": 0,
+      "recall_personas_medio": 1.0
+    },
+    "P08": {
+      "descripcion": "Único representante omitido por el RUT (la hoja 3 sale vacía)",
+      "clase": "persona",
+      "paquete": "listas",
+      "detectable": true,
+      "parcial": false,
+      "esperado": [
+        "PERSONA_EN_UNA_SOLA_FUENTE"
+      ],
+      "casos": 25,
+      "detectados": 25,
+      "tasa_deteccion": 1.0,
+      "pasaron_como_listo": 0,
+      "recall_personas_medio": 1.0
+    },
+    "P09": {
+      "descripcion": "Único representante omitido por la cámara (la tabla sale vacía)",
+      "clase": "persona",
+      "paquete": "listas",
+      "detectable": true,
+      "parcial": false,
+      "esperado": [
+        "PERSONA_EN_UNA_SOLA_FUENTE"
+      ],
+      "casos": 25,
+      "detectados": 25,
+      "tasa_deteccion": 1.0,
+      "pasaron_como_listo": 0,
+      "recall_personas_medio": 1.0
+    },
+    "P10": {
+      "descripcion": "Representante omitido en las dos fuentes",
+      "clase": "persona",
+      "paquete": "listas",
+      "detectable": false,
+      "parcial": false,
+      "esperado": [],
+      "casos": 25,
+      "detectados": 0,
+      "tasa_deteccion": 0.0,
+      "pasaron_como_listo": 25,
+      "recall_personas_medio": 0.7815
+    },
+    "P11": {
+      "descripcion": "Socio omitido por el RUT (las participaciones no suman 100 %)",
+      "clase": "persona",
+      "paquete": "listas",
+      "detectable": true,
+      "parcial": false,
+      "esperado": [
+        "PARTICIPACION_INCOMPLETA"
+      ],
+      "casos": 25,
+      "detectados": 25,
+      "tasa_deteccion": 1.0,
+      "pasaron_como_listo": 0,
+      "recall_personas_medio": 0.7932
+    },
+    "P12": {
+      "descripcion": "Socio con NIT cuyo dígito de verificación está mal",
+      "clase": "persona",
+      "paquete": "listas",
+      "detectable": true,
+      "parcial": false,
+      "esperado": [
+        "IDENTIFICACION_NO_VERIFICABLE"
+      ],
+      "casos": 25,
+      "detectados": 25,
+      "tasa_deteccion": 1.0,
+      "pasaron_como_listo": 0,
+      "recall_personas_medio": 0.7965
+    },
+    "P13": {
+      "descripcion": "Cédula de un socio con un dígito cambiado (una sola fuente, sin dígito de verificación)",
+      "clase": "persona",
+      "paquete": "listas",
+      "detectable": false,
+      "parcial": false,
+      "esperado": [],
+      "casos": 25,
+      "detectados": 0,
+      "tasa_deteccion": 0.0,
+      "pasaron_como_listo": 25,
+      "recall_personas_medio": 0.7731
+    },
+    "P14": {
+      "descripcion": "Tipo de documento no válido para un representante (tarjeta de identidad)",
+      "clase": "persona",
+      "paquete": "listas",
+      "detectable": true,
+      "parcial": false,
+      "esperado": [
+        "TIPO_DOCUMENTO_NO_VALIDO"
+      ],
+      "casos": 25,
+      "detectados": 25,
+      "tasa_deteccion": 1.0,
+      "pasaron_como_listo": 0,
+      "recall_personas_medio": 1.0
+    },
+    "P15": {
+      "descripcion": "Representante leído con baja confianza",
+      "clase": "persona",
+      "paquete": "listas",
+      "detectable": true,
+      "parcial": false,
+      "esperado": [
+        "CONFIANZA_BAJA"
+      ],
+      "casos": 25,
+      "detectados": 25,
+      "tasa_deteccion": 1.0,
+      "pasaron_como_listo": 0,
+      "recall_personas_medio": 1.0
+    },
+    "P16": {
+      "descripcion": "Tabla de representantes de la cámara ilegible",
+      "clase": "persona",
+      "paquete": "listas",
+      "detectable": true,
+      "parcial": false,
+      "esperado": [
+        "TABLA_REPRESENTANTES_NO_LEIDA"
+      ],
+      "casos": 25,
+      "detectados": 25,
+      "tasa_deteccion": 1.0,
+      "pasaron_como_listo": 0,
+      "recall_personas_medio": 1.0
+    },
+    "P17": {
+      "descripcion": "RUT con solo la primera página",
+      "clase": "persona",
+      "paquete": "listas",
+      "detectable": true,
+      "parcial": false,
+      "esperado": [
+        "RUT_SIN_HOJA_REPRESENTANTES"
+      ],
+      "casos": 25,
+      "detectados": 25,
+      "tasa_deteccion": 1.0,
+      "pasaron_como_listo": 0,
+      "recall_personas_medio": 1.0
+    },
+    "P18": {
+      "descripcion": "Participaciones que suman más de 100 %",
+      "clase": "persona",
+      "paquete": "listas",
+      "detectable": true,
+      "parcial": false,
+      "esperado": [
+        "PARTICIPACION_SUPERA_100"
+      ],
+      "casos": 25,
+      "detectados": 25,
+      "tasa_deteccion": 1.0,
+      "pasaron_como_listo": 0,
+      "recall_personas_medio": 1.0
+    },
+    "P19": {
+      "descripcion": "Lista larga (10 representantes) con uno omitido por el RUT",
+      "clase": "persona",
+      "paquete": "listas",
+      "detectable": true,
+      "parcial": false,
+      "esperado": [
+        "PERSONA_EN_UNA_SOLA_FUENTE"
+      ],
+      "casos": 25,
+      "detectados": 25,
+      "tasa_deteccion": 1.0,
+      "pasaron_como_listo": 0,
+      "recall_personas_medio": 1.0
+    },
+    "E01": {
+      "descripcion": "Pago por transferencia sin certificación bancaria",
+      "clase": "erp",
+      "paquete": "erp",
+      "detectable": true,
+      "parcial": false,
+      "esperado": [
+        "TRANSFERENCIA_SIN_CUENTA"
+      ],
+      "casos": 25,
+      "detectados": 25,
+      "tasa_deteccion": 1.0,
+      "pasaron_como_listo": 0,
+      "recall_personas_medio": 1.0
+    },
+    "E02": {
+      "descripcion": "Correo electrónico ausente",
+      "clase": "erp",
+      "paquete": "erp",
+      "detectable": true,
+      "parcial": false,
+      "esperado": [
+        "CAMPO_AUSENTE"
+      ],
+      "casos": 25,
+      "detectados": 25,
+      "tasa_deteccion": 1.0,
+      "pasaron_como_listo": 0,
+      "recall_personas_medio": 1.0
+    },
+    "E03": {
+      "descripcion": "Número de cuenta leído con baja confianza",
+      "clase": "erp",
+      "paquete": "erp",
+      "detectable": true,
+      "parcial": false,
+      "esperado": [
+        "CAMPO_CRITICO_CONFIANZA_BAJA"
+      ],
+      "casos": 25,
+      "detectados": 25,
+      "tasa_deteccion": 1.0,
+      "pasaron_como_listo": 0,
+      "recall_personas_medio": 1.0
+    },
+    "E04": {
+      "descripcion": "Régimen ordinario y régimen simple a la vez (05 y 47)",
+      "clase": "erp",
+      "paquete": "erp",
+      "detectable": true,
+      "parcial": false,
+      "esperado": [
+        "REGLA_TRIBUTARIA_BLOQUEO"
+      ],
+      "casos": 25,
+      "detectados": 25,
+      "tasa_deteccion": 1.0,
+      "pasaron_como_listo": 0,
+      "recall_personas_medio": 1.0
+    },
+    "E05": {
+      "descripcion": "Persona jurídica con el código 49 (no responsable de IVA)",
+      "clase": "erp",
+      "paquete": "erp",
+      "detectable": true,
+      "parcial": false,
+      "esperado": [
+        "REGLA_TRIBUTARIA_BLOQUEO"
+      ],
+      "casos": 25,
+      "detectados": 25,
+      "tasa_deteccion": 1.0,
+      "pasaron_como_listo": 0,
+      "recall_personas_medio": 1.0
+    },
+    "E06": {
+      "descripcion": "Persona jurídica sin el código 42 (obligado a llevar contabilidad)",
+      "clase": "erp",
+      "paquete": "erp",
+      "detectable": true,
+      "parcial": false,
+      "esperado": [
+        "REGLA_TRIBUTARIA_ALERTA"
+      ],
+      "casos": 25,
+      "detectados": 25,
+      "tasa_deteccion": 1.0,
+      "pasaron_como_listo": 0,
+      "recall_personas_medio": 1.0
+    },
+    "E07": {
+      "descripcion": "Titular de la cuenta distinto del tercero",
+      "clase": "erp",
+      "paquete": "erp",
+      "detectable": true,
+      "parcial": false,
+      "esperado": [
+        "TITULAR_CUENTA_NOMBRE_DISTINTO"
+      ],
+      "casos": 25,
+      "detectados": 25,
+      "tasa_deteccion": 1.0,
+      "pasaron_como_listo": 0,
+      "recall_personas_medio": 1.0
+    },
+    "E08": {
+      "descripcion": "Identificación del titular de la cuenta distinta del NIT del tercero",
+      "clase": "erp",
+      "paquete": "erp",
+      "detectable": true,
+      "parcial": false,
+      "esperado": [
+        "TITULAR_CUENTA_IDENTIFICACION_DISTINTA"
+      ],
+      "casos": 25,
+      "detectados": 25,
+      "tasa_deteccion": 1.0,
+      "pasaron_como_listo": 0,
+      "recall_personas_medio": 1.0
+    },
+    "E09": {
+      "descripcion": "Número de cuenta con un dígito cambiado (una sola fuente)",
+      "clase": "erp",
+      "paquete": "erp",
+      "detectable": false,
+      "parcial": false,
+      "esperado": [],
+      "casos": 25,
+      "detectados": 0,
+      "tasa_deteccion": 0.0,
+      "pasaron_como_listo": 25,
+      "recall_personas_medio": 1.0
+    },
+    "E10": {
+      "descripcion": "Medio de pago sin registrar",
+      "clase": "erp",
+      "paquete": "erp",
+      "detectable": true,
+      "parcial": false,
+      "esperado": [
+        "CAMPO_AUSENTE"
+      ],
+      "casos": 25,
+      "detectados": 25,
+      "tasa_deteccion": 1.0,
+      "pasaron_como_listo": 0,
+      "recall_personas_medio": 1.0
+    }
+  }
+}

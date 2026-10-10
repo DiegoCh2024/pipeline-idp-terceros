@@ -139,7 +139,9 @@ MODULOS = {
             "    tipo_persona_del_tramite, hallazgos_tributarios, interpretar_ica_bogota,\n"
             "    ACCION_TRIBUTARIA_POR_SEVERIDAD, ACCION_REVISION, ACCION_RECHAZAR,\n"
             ")\n"
-            "from .modulo3 import consolidar_representantes, consolidar_socios, normalizar_texto_comparacion\n"
+            "from .modulo3 import (\n"
+            "    consolidar_representantes, consolidar_socios, normalizar_texto_comparacion, comparar_titular_cuenta_bancaria,\n"
+            ")\n"
             "from .rut import calcular_dv_nit, validar_tipo_documento\n\n"
         ),
     },

@@ -36,7 +36,7 @@ def _rep_cc(numero="10000001", nombre="Representante Sintetico Uno", cargo="Repr
             "confianza": confianza}
 
 
-def _socio(raw=NIT_SOCIO + "7", nombre="EMPRESA SINTETICA BETA S.A.S.", porcentaje="60.00", codigo="31"):
+def _socio(raw=NIT_SOCIO + "7", nombre="EMPRESA SINTETICA BETA S.A.S.", porcentaje="100.00", codigo="31"):
     return {"tipo_documento_codigo": codigo, "identificacion_raw": raw, "razon_social_o_nombre": nombre,
             "porcentaje_participacion": porcentaje, "nacionalidad": "COLOMBIA", "confianza": 0.8, "hoja": 4}
 
@@ -101,7 +101,7 @@ def test_persona_juridica_completa_sale_lista_y_valida_su_esquema():
     assert rep["estado_revision"] == "VERIFICADA_ENTRE_FUENTES"
     assert sorted(rep["fuentes"]) == ["camara_comercio", "rut"]
     assert rep["tipo_documento_codigo"] == "13" and rep["relaciones"] == ["representante_legal"]
-    assert socio["numero_identificacion"] == NIT_SOCIO and socio["dv"] == "7" and socio["participacion_porcentaje"] == 60.0
+    assert socio["numero_identificacion"] == NIT_SOCIO and socio["dv"] == "7" and socio["participacion_porcentaje"] == 100.0
     assert socio["relaciones"] == ["socio_o_miembro_de_junta_directiva"]
 
 
@@ -394,3 +394,87 @@ def test_los_esquemas_exportados_en_docs_coinciden_con_los_del_codigo():
         ruta = os.path.join(raiz, "docs", "esquemas", exportar.nombre_archivo(tipo))
         with open(ruta, encoding="utf-8", newline="") as f:
             assert f.read().replace("\r\n", "\n") == exportar.contenido(tipo), f"regenerar con scripts/exportar_esquemas_paquetes.py ({tipo})"
+
+
+# ---------------------------------------------------------------------
+# Brechas halladas con los casos sembrados (scripts/casos_sembrados.py) y cerradas después
+# ---------------------------------------------------------------------
+def test_unico_representante_omitido_por_el_rut_no_es_silencioso():
+    t = _tramite(_rut(representantes=[], socios=[]), _cc([_rep_cc()]))
+    p = construir_paquete_listas(t)
+    assert "PERSONA_EN_UNA_SOLA_FUENTE" in _codigos(p) and p["estado"] != ESTADO_LISTO
+
+
+def test_unico_representante_omitido_por_la_camara_no_es_silencioso():
+    t = _tramite(_rut(representantes=[_rep_rut()], socios=[]), _cc([]))
+    p = construir_paquete_listas(t)
+    assert "PERSONA_EN_UNA_SOLA_FUENTE" in _codigos(p) and p["estado"] != ESTADO_LISTO
+
+
+def test_camara_ilegible_no_duplica_la_alerta_por_persona():
+    t = _tramite(_rut(representantes=[_rep_rut()], socios=[]),
+                 _cc([{"_advertencia": "No se pudo parsear", "bloque_crudo": "...", "confianza": 0.0}]))
+    c = _codigos(construir_paquete_listas(t))
+    assert "TABLA_REPRESENTANTES_NO_LEIDA" in c and "PERSONA_EN_UNA_SOLA_FUENTE" not in c
+
+
+def test_mismo_numero_con_nombre_distinto_entre_fuentes_se_alerta():
+    t = _tramite(_rut(representantes=[_rep_rut(nombre="REPRESENTANTE SINTETICO UNO")], socios=[]),
+                 _cc([_rep_cc(nombre="Persona Totalmente Distinta")]))
+    p = construir_paquete_listas(t)
+    assert "NOMBRE_DISTINTO_ENTRE_FUENTES" in _codigos(p)
+    assert p["personas_relacionadas"][0]["estado_revision"] == "REQUIERE_REVISION"
+
+
+def test_mismo_nombre_con_otro_orden_de_palabras_no_genera_falsa_alarma():
+    t = _tramite(_rut(representantes=[_rep_rut(nombre="SINTETICO REPRESENTANTE UNO")], socios=[]),
+                 _cc([_rep_cc(nombre="Representante Sintetico Uno")]))
+    assert "NOMBRE_DISTINTO_ENTRE_FUENTES" not in _codigos(construir_paquete_listas(t))
+
+
+def test_participaciones_que_no_suman_100_avisan_que_puede_faltar_un_socio():
+    t = _tramite(_rut(representantes=[_rep_rut()], socios=[_socio(porcentaje="60.00")]), _cc([_rep_cc()]))
+    p = construir_paquete_listas(t)
+    assert "PARTICIPACION_INCOMPLETA" in _codigos(p) and p["estado"] == ESTADO_LISTO_CON_ALERTAS
+
+
+def _cb_con_titular(nombre="EMPRESA SINTETICA ALFA S.A.S.", identificacion=None):
+    cb = _cb()
+    cb["campos"]["nombre_titular"] = _campo(nombre)
+    if identificacion is not None:
+        cb["campos"]["numero_identificacion_titular"] = _campo(identificacion)
+    return cb
+
+
+def test_titular_de_la_cuenta_con_otra_identificacion_bloquea_el_paquete_erp():
+    t = _tramite(_rut(representantes=[_rep_rut()], socios=[]), _cc([_rep_cc()]), _cb_con_titular(identificacion="900100999"),
+                 "transferencia")
+    p = construir_paquete_erp(t)
+    assert "TITULAR_CUENTA_IDENTIFICACION_DISTINTA" in _codigos(p) and p["estado"] == ESTADO_NO_LISTO
+
+
+def test_titular_con_el_nit_del_tercero_con_o_sin_digito_de_verificacion_es_valido():
+    for identificacion in (NIT, NIT + "8"):
+        t = _tramite(_rut(representantes=[_rep_rut()], socios=[]), _cc([_rep_cc()]), _cb_con_titular(identificacion=identificacion),
+                     "transferencia")
+        assert not {c for c in _codigos(construir_paquete_erp(t)) if c.startswith("TITULAR")}
+
+
+def test_titular_que_es_un_representante_legal_es_valido():
+    t = _tramite(_rut(representantes=[_rep_rut()], socios=[]), _cc([_rep_cc()]),
+                 _cb_con_titular(nombre="REPRESENTANTE SINTETICO UNO", identificacion="10000001"), "transferencia")
+    assert not {c for c in _codigos(construir_paquete_erp(t)) if c.startswith("TITULAR")}
+
+
+def test_titular_con_otro_nombre_alerta_pero_no_bloquea():
+    t = _tramite(_rut(representantes=[_rep_rut()], socios=[]), _cc([_rep_cc()]),
+                 _cb_con_titular(nombre="OTRA EMPRESA DISTINTA LTDA"), "transferencia")
+    p = construir_paquete_erp(t)
+    assert "TITULAR_CUENTA_NOMBRE_DISTINTO" in _codigos(p) and p["estado"] == ESTADO_LISTO_CON_ALERTAS
+
+
+def test_titular_ilegible_no_pasa_en_silencio():
+    cb = _cb()
+    cb["campos"]["nombre_titular"] = _campo(None, 0.0)
+    t = _tramite(_rut(representantes=[_rep_rut()], socios=[]), _cc([_rep_cc()]), cb, "transferencia")
+    assert "TITULAR_CUENTA_NO_VERIFICABLE" in _codigos(construir_paquete_erp(t))

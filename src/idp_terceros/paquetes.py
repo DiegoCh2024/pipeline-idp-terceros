@@ -7,7 +7,9 @@ from .modulo1 import (
     tipo_persona_del_tramite, hallazgos_tributarios, interpretar_ica_bogota,
     ACCION_TRIBUTARIA_POR_SEVERIDAD, ACCION_REVISION, ACCION_RECHAZAR,
 )
-from .modulo3 import consolidar_representantes, consolidar_socios, normalizar_texto_comparacion
+from .modulo3 import (
+    consolidar_representantes, consolidar_socios, normalizar_texto_comparacion, comparar_titular_cuenta_bancaria,
+)
 from .rut import calcular_dv_nit, validar_tipo_documento
 
 # =====================================================================
@@ -53,12 +55,17 @@ SEVERIDAD_ALERTAS_PAQUETE = {
     "RUT_SIN_HOJA_REPRESENTANTES": SEV_PAQ_ALERTA,
     "RUT_SIN_HOJA_SOCIOS": SEV_PAQ_ALERTA,
     "PARTICIPACION_SUPERA_100": SEV_PAQ_ALERTA,
+    "PARTICIPACION_INCOMPLETA": SEV_PAQ_ALERTA,
+    "NOMBRE_DISTINTO_ENTRE_FUENTES": SEV_PAQ_ALERTA,
     # Paquete para el ERP
     "CAMPO_AUSENTE": SEV_PAQ_ALERTA,
     "CAMPO_CRITICO_CONFIANZA_BAJA": SEV_PAQ_ALERTA,
     "TRANSFERENCIA_SIN_CUENTA": SEV_PAQ_BLOQUEO,
     "REGLA_TRIBUTARIA_BLOQUEO": SEV_PAQ_BLOQUEO,
     "REGLA_TRIBUTARIA_ALERTA": SEV_PAQ_ALERTA,
+    "TITULAR_CUENTA_IDENTIFICACION_DISTINTA": SEV_PAQ_BLOQUEO,
+    "TITULAR_CUENTA_NOMBRE_DISTINTO": SEV_PAQ_ALERTA,
+    "TITULAR_CUENTA_NO_VERIFICABLE": SEV_PAQ_ALERTA,
 }
 
 # Lo que el prototipo NO extrae: se declara en cada paquete para que nadie lo dé por cubierto.
@@ -394,6 +401,7 @@ def _persona_desde_representante(rep):
         "fuentes": list(rep.get("fuente", [])), "confianza": rep.get("confianza"),
         "_conflicto": bool(rep.get("_conflicto_identificacion")),
         "_id_camara": rep.get("numero_identificacion_camara_comercio"),
+        "_nombre_camara": rep.get("_nombre_distinto_en_camara_comercio"),
     }
 
 
@@ -418,7 +426,7 @@ def _persona_desde_socio(socio):
         "identificacion_cruda": crudo if no_verificable else None,
         "participacion_porcentaje": participacion, "nacionalidad": _texto_o_none(socio.get("nacionalidad")),
         "fuentes": ["rut"], "confianza": socio.get("confianza"),
-        "_conflicto": False, "_id_camara": None, "_no_verificable": no_verificable,
+        "_conflicto": False, "_id_camara": None, "_nombre_camara": None, "_no_verificable": no_verificable,
     }
 
 
@@ -436,6 +444,7 @@ def _fusionar_personas(personas):
             for clave in ("participacion_porcentaje", "nacionalidad", "dv"):
                 base[clave] = base[clave] if base[clave] is not None else p[clave]
             base["_conflicto"] = base["_conflicto"] or p["_conflicto"]
+            base["_nombre_camara"] = base.get("_nombre_camara") or p.get("_nombre_camara")
         else:
             if numero:
                 por_numero[numero] = p
@@ -481,9 +490,13 @@ def _evaluar_persona(persona, id_persona, cc_leida, rut_reps_leidas):
         elif persona["fuentes"] == ["camara_comercio"] and rut_reps_leidas:
             alertas.append(_alerta("PERSONA_EN_UNA_SOLA_FUENTE",
                                    f"{etiqueta}: figura en la cámara de comercio pero no en el RUT.", id_persona))
+    if persona.get("_nombre_camara"):
+        alertas.append(_alerta("NOMBRE_DISTINTO_ENTRE_FUENTES",
+                               f"{etiqueta}: el RUT y la cámara de comercio dan el mismo número, pero la cámara escribe "
+                               f"'{persona['_nombre_camara']}'; confirmar a quién corresponde.", id_persona))
     codigos = {a["codigo"] for a in alertas}
     bloquea = any(a["severidad"] == SEV_PAQ_BLOQUEO for a in alertas)
-    if bloquea or "CONFIANZA_BAJA" in codigos or "PERSONA_EN_UNA_SOLA_FUENTE" in codigos:
+    if bloquea or codigos & {"CONFIANZA_BAJA", "PERSONA_EN_UNA_SOLA_FUENTE", "NOMBRE_DISTINTO_ENTRE_FUENTES"}:
         estado = "REQUIERE_REVISION"
     elif len(persona["fuentes"]) >= 2:
         estado = "VERIFICADA_ENTRE_FUENTES"
@@ -522,6 +535,10 @@ def construir_paquete_listas(tramite, ahora=None, version=1):
                                    "No se pudo leer la tabla de representantes de la cámara de comercio."))
         reps_cc = [r for r in reps_cc if r.get("nombre") or r.get("numero_identificacion")]
         reps_rut = rut.get("representantes", [])
+        # Una fuente sirve para el cruce si el documento está y se pudo leer, aunque no haya traído a nadie: una
+        # cámara sin representantes, o un RUT de 3 hojas sin la tabla de representantes, es una omisión, no una ausencia.
+        cc_para_el_cruce = bool(cc) and not tabla_cc_ilegible
+        rut_para_el_cruce = bool(rut) and num_hojas >= 3
         for r in consolidar_representantes(reps_rut, reps_cc):
             personas.append(_persona_desde_representante(r))
         for s in consolidar_socios(rut.get("socios", [])):
@@ -534,7 +551,7 @@ def construir_paquete_listas(tramite, ahora=None, version=1):
         evaluadas = []
         for i, p in enumerate(personas, 1):
             id_persona = f"P{i:02d}"
-            alertas_persona, estado = _evaluar_persona(p, id_persona, bool(reps_cc), bool(reps_rut))
+            alertas_persona, estado = _evaluar_persona(p, id_persona, cc_para_el_cruce, rut_para_el_cruce)
             alertas.extend(alertas_persona)
             evaluadas.append({
                 "id_persona": id_persona, "relaciones": p["relaciones"], "nombre": p["nombre"],
@@ -548,6 +565,10 @@ def construir_paquete_listas(tramite, ahora=None, version=1):
         suma = sum(p["participacion_porcentaje"] or 0 for p in personas if "socio_o_miembro_de_junta_directiva" in p["relaciones"])
         if suma > 100.0001:
             alertas.append(_alerta("PARTICIPACION_SUPERA_100", f"Las participaciones suman {suma:.2f} %, más de 100 %."))
+        socios = [p for p in personas if "socio_o_miembro_de_junta_directiva" in p["relaciones"]]
+        if socios and all(p["participacion_porcentaje"] is not None for p in socios) and suma < 99.5:
+            alertas.append(_alerta("PARTICIPACION_INCOMPLETA",
+                                   f"Las participaciones suman {suma:.2f} %, menos de 100 %: puede faltar algún socio."))
         for p in personas:
             for fuente in p["fuentes"]:
                 por_fuente[fuente] = por_fuente.get(fuente, 0) + 1
@@ -581,6 +602,34 @@ def _origen_campo(campos, nombre_campo, documento):
     if campo.get("valor") in (None, ""):
         return {"origen": "ausente", "documento": documento, "confianza": None}
     return {"origen": "extraido", "documento": documento, "confianza": campo.get("confianza")}
+
+
+def _alertas_titular_cuenta(tercero, rut, campos_cb):
+    """La cuenta debe ser del tercero (o, de forma legítima, de uno de sus representantes): un pago a otro titular
+    es un error caro de deshacer."""
+    nombre_titular = _texto_o_none((campos_cb.get("nombre_titular") or {}).get("valor"))
+    id_titular = _solo_digitos_paquete((campos_cb.get("numero_identificacion_titular") or {}).get("valor"))
+    if not nombre_titular and not id_titular:
+        return [_alerta("TITULAR_CUENTA_NO_VERIFICABLE",
+                        "No se pudo leer el titular de la cuenta (ni nombre ni identificación): no se puede verificar que "
+                        "la cuenta sea del tercero.")]
+    alertas = []
+    nit = tercero.get("nit") or ""
+    permitidos = {nit, nit + (tercero.get("dv") or "")}
+    reps = rut.get("representantes", [])
+    permitidos |= {_solo_digitos_paquete(r.get("numero_identificacion")) for r in reps}
+    permitidos.discard("")
+    if id_titular and permitidos and id_titular not in permitidos:
+        alertas.append(_alerta("TITULAR_CUENTA_IDENTIFICACION_DISTINTA",
+                               f"La identificación del titular de la cuenta ({id_titular}) no es la del tercero "
+                               f"({nit}) ni la de sus representantes."))
+    if nombre_titular:
+        comparacion = comparar_titular_cuenta_bancaria(nombre_titular, tercero.get("razon_social_o_nombre"), reps)
+        if comparacion.get("coincide") is False:
+            alertas.append(_alerta("TITULAR_CUENTA_NOMBRE_DISTINTO",
+                                   f"El titular de la cuenta ('{nombre_titular}') no coincide con el tercero "
+                                   f"(similitud {comparacion.get('score')})."))
+    return alertas
 
 
 def construir_paquete_erp(tramite, ahora=None, version=1):
@@ -627,6 +676,9 @@ def construir_paquete_erp(tramite, ahora=None, version=1):
         if confianza is not None and confianza < UMBRAL_CONFIANZA_PERSONA:
             alertas.append(_alerta("CAMPO_CRITICO_CONFIANZA_BAJA",
                                    f"El número de cuenta se leyó con confianza {confianza:.2f}; confirmar contra el documento."))
+
+    if cuenta and cuenta["numero_cuenta"]:
+        alertas.extend(_alertas_titular_cuenta(tercero, rut, campos_cb))
 
     hallazgos = hallazgos_tributarios(tramite)
     for h in hallazgos:

@@ -169,6 +169,14 @@ def consolidar_representantes(representantes_rut, representantes_camara_comercio
                 "confianza": _confianza_minima(rep_rut, rep_cc),
                 "fuente": ["rut", "camara_comercio"],
             }
+            nombre_cc = rep_cc.get("nombre")
+            if id_rut and id_cc and id_rut == id_cc and nombre_rut and nombre_cc:
+                # Mismo número, pero el nombre es otro: se compara sin importar el orden de las palabras
+                # ("apellidos nombres" en un documento, "nombres apellidos" en el otro).
+                similitud = fuzz.token_sort_ratio(normalizar_texto_comparacion(nombre_rut),
+                                                  normalizar_texto_comparacion(nombre_cc))
+                if similitud < UMBRAL_COINCIDENCIA_MEDIA:
+                    entrada["_nombre_distinto_en_camara_comercio"] = nombre_cc
             if id_rut and id_cc and id_rut != id_cc:
                 # Se encontró por nombre, pero los números no coinciden: no se puede dar por la misma persona sin revisar.
                 entrada["_conflicto_identificacion"] = True
