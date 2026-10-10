@@ -132,7 +132,7 @@ MODULOS = {
     },
     "paquetes.py": {
         "celdas": [
-            (127, "# PAQUETES DE SALIDA"),
+            (128, "# PAQUETES DE SALIDA"),
         ],
         "imports_extra": (
             "from .modulo1 import (\n"

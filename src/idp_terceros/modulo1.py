@@ -767,6 +767,11 @@ def _cargar_tarifas_ica_bogota():
     if not _TARIFAS_ICA_BOGOTA:
         import json as _json
         from pathlib import Path as _Path
+        # En el cuaderno de Colab (sin repositorio) la tabla viene embebida en una celda; en el repositorio, del JSON.
+        embebidas = globals().get("TARIFAS_ICA_BOGOTA_EMBEBIDAS")
+        if embebidas:
+            _TARIFAS_ICA_BOGOTA.update(embebidas)
+            return _TARIFAS_ICA_BOGOTA
         try:
             base = _Path(__file__).resolve().parent / "datos"
         except NameError:  # celda del cuaderno ejecutada desde la raíz del repositorio
@@ -884,7 +889,16 @@ def interpretar_ica_bogota(tramite, anio=None):
     if not _es_bogota(ciudad):
         return {"aplica": False, "estado": "FUERA_DE_BOGOTA", "ciudad_rut": ciudad, "origen": "manual",
                 "motivo": "La dirección del RUT no es de Bogotá: el ICA se diligencia a mano."}
-    resultado = consultar_ica_bogota((campos.get("actividad_principal_codigo") or {}).get("valor"), anio)
+    try:
+        resultado = consultar_ica_bogota((campos.get("actividad_principal_codigo") or {}).get("valor"), anio)
+    except (OSError, KeyError, ValueError) as error:
+        # Sin la tabla no se puede interpretar el ICA, pero eso no debe impedir cerrar el trámite: el campo se
+        # diligencia a mano, como cuando el CIIU es ambiguo.
+        return {"aplica": True, "actividad": "principal", "ciudad_ica": "Bogotá D.C.", "alcance": ALCANCE_ICA_BOGOTA,
+                "aviso": AVISO_ICA_BOGOTA, "estado": "TABLA_NO_DISPONIBLE", "origen": "manual",
+                "campos_formulario": None,
+                "advertencias": [f"No se pudo cargar la tabla de tarifas del ICA ({type(error).__name__}): "
+                                 "el campo se diligencia a mano."]}
     estado = resultado["estado"]
     resuelta = (estado == "GRAVADA" and resultado.get("tarifa_por_mil") is not None) or estado == "NO_GRAVADA"
     interpretacion = {"aplica": True, "actividad": "principal", "ciudad_ica": "Bogotá D.C.",
