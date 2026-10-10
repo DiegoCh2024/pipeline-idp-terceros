@@ -149,6 +149,7 @@ def test_gestion_interna_solo_pide_certificacion_bancaria_si_se_pacta_transferen
 def test_la_regla_de_pago_por_monto_no_tiene_valor_por_defecto():
     for flujo in (FLUJO_VINCULACION, FLUJO_GESTION_INTERNA):
         assert modulo1.REGLA_PAGO_POR_MONTO[flujo]["monto_minimo_transferencia"] is None
+        assert modulo1.REGLA_PAGO_POR_MONTO[flujo]["monto_minimo_transferencia_uvt"] is None
         assert modulo1.transferencia_obligatoria_por_monto({"flujo": flujo, "monto_estimado": 10**12}) is False
 
 
@@ -322,6 +323,40 @@ def test_regla_de_pago_por_monto_configurable(monkeypatch):
     assert TRAMITES[alto].get("medio_pago") is None
     mensaje, fase5, fase6 = modulo1.seleccionar_medio_pago(alto, "transferencia")
     assert fase5["visible"] is True and TRAMITES[alto]["medio_pago"] == "transferencia"
+
+
+def test_la_uvt_de_2026_es_la_fijada_por_la_dian():
+    # DIAN, Resolución 000238 del 15 de diciembre de 2025: cincuenta y dos mil trescientos setenta y cuatro pesos.
+    assert modulo1.valor_uvt(2026) == 52374
+    assert "000238" in modulo1.UVT_POR_ANIO[2026]["fuente"]
+    assert modulo1.uvt_a_pesos(3500, 2026) == 183_309_000  # umbral de 3.500 UVT del parágrafo 3 del art. 437 ET
+    assert modulo1.pesos_a_uvt(52374 * 10, 2026) == pytest.approx(10)
+
+
+def test_un_anio_sin_uvt_verificada_falla_en_voz_alta():
+    with pytest.raises(ValueError, match="2031"):
+        modulo1.valor_uvt(2031)
+
+
+def test_la_regla_de_pago_puede_darse_en_uvt(monkeypatch):
+    monkeypatch.setitem(modulo1.REGLA_PAGO_POR_MONTO, FLUJO_GESTION_INTERNA,
+                        {"monto_minimo_transferencia": None, "monto_minimo_transferencia_uvt": 100})
+    umbral = 100 * 52374  # 5.237.400 pesos con la UVT de 2026
+    base = {"flujo": FLUJO_GESTION_INTERNA, "fecha_creacion": modulo1.datetime(2026, 5, 4)}
+    assert modulo1.transferencia_obligatoria_por_monto({**base, "monto_estimado": umbral}) is True
+    assert modulo1.transferencia_obligatoria_por_monto({**base, "monto_estimado": umbral - 1}) is False
+    assert modulo1.transferencia_obligatoria_por_monto({**base, "monto_estimado": None}) is False
+    # un trámite de un año sin UVT registrada no se resuelve en silencio
+    sin_uvt = {"flujo": FLUJO_GESTION_INTERNA, "fecha_creacion": modulo1.datetime(2031, 1, 2), "monto_estimado": 1}
+    with pytest.raises(ValueError, match="2031"):
+        modulo1.transferencia_obligatoria_por_monto(sin_uvt)
+
+
+def test_si_hay_umbral_en_pesos_y_en_uvt_manda_el_de_pesos(monkeypatch):
+    monkeypatch.setitem(modulo1.REGLA_PAGO_POR_MONTO, FLUJO_GESTION_INTERNA,
+                        {"monto_minimo_transferencia": 1_000_000, "monto_minimo_transferencia_uvt": 100})
+    tramite = {"flujo": FLUJO_GESTION_INTERNA, "fecha_creacion": modulo1.datetime(2031, 1, 2), "monto_estimado": 1_000_000}
+    assert modulo1.transferencia_obligatoria_por_monto(tramite) is True  # no consulta la UVT de 2031
 
 
 def test_sin_regla_configurada_el_monto_no_cambia_nada():

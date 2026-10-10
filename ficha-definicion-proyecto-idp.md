@@ -866,6 +866,8 @@ interno carga los documentos a nombre del proveedor.
 > (`REGLA_PAGO_POR_MONTO`, valor `monto_minimo_transferencia`, `None` por defecto = sin regla por monto) y
 > el trámite lleva un valor estimado de contratación opcional (`monto_estimado`). Cuando se defina la
 > regla, se fija ese valor por flujo sin tocar la lógica.
+> El umbral también puede expresarse en UVT (`monto_minimo_transferencia_uvt`), que se convierte con la UVT del
+> año del trámite (2026: $52.374, Resolución 000238 de 2025 de la DIAN); un año sin UVT registrada falla en voz alta.
 
 **Reglas que se mantienen iguales al flujo de vinculación:**
 - Solo PDF; PDF protegido con contraseña se bloquea (no hay forma de leerlo).

@@ -104,16 +104,45 @@ MEDIOS_PAGO_POR_FLUJO = {
 # parámetro por flujo y no como número dentro del código. `monto_minimo_transferencia` es el valor
 # (en pesos) desde el cual el pago debe hacerse por transferencia, lo que exige certificación
 # bancaria. None = sin regla por monto: vale el medio de pago que se haya pactado.
+# El umbral puede darse en pesos (`monto_minimo_transferencia`) o en UVT (`monto_minimo_transferencia_uvt`, que
+# se convierte con la UVT del año del trámite); si hay ambos, manda el de pesos.
 REGLA_PAGO_POR_MONTO = {
-    FLUJO_VINCULACION: {"monto_minimo_transferencia": None},
-    FLUJO_GESTION_INTERNA: {"monto_minimo_transferencia": None},
+    FLUJO_VINCULACION: {"monto_minimo_transferencia": None, "monto_minimo_transferencia_uvt": None},
+    FLUJO_GESTION_INTERNA: {"monto_minimo_transferencia": None, "monto_minimo_transferencia_uvt": None},
 }
+
+# UVT (Unidad de Valor Tributario): medida de valor que la DIAN fija cada año en desarrollo del art. 868 del
+# Estatuto Tributario, con base en la variación del IPC de ingresos medios certificada por el DANE. Solo se
+# registran los años verificados contra la resolución oficial; para otro año se agrega el valor, no se estima.
+UVT_POR_ANIO = {
+    2026: {"valor": 52374, "fuente": "DIAN, Resolución 000238 del 15 de diciembre de 2025"},
+}
+
+
+def valor_uvt(anio):
+    """Valor de la UVT en pesos para un año; falla en voz alta si ese año no se ha registrado."""
+    if anio not in UVT_POR_ANIO:
+        raise ValueError(f"No hay un valor de UVT verificado para {anio}: agréguelo a UVT_POR_ANIO desde la "
+                         "resolución de la DIAN.")
+    return UVT_POR_ANIO[anio]["valor"]
+
+
+def pesos_a_uvt(pesos, anio):
+    return pesos / valor_uvt(anio)
+
+
+def uvt_a_pesos(uvt, anio):
+    return uvt * valor_uvt(anio)
 
 
 def transferencia_obligatoria_por_monto(tramite):
     """True solo si hay un umbral configurado, el trámite tiene monto estimado y lo alcanza."""
     regla = REGLA_PAGO_POR_MONTO.get(tramite.get("flujo", FLUJO_VINCULACION)) or {}
-    umbral, monto = regla.get("monto_minimo_transferencia"), tramite.get("monto_estimado")
+    monto = tramite.get("monto_estimado")
+    umbral = regla.get("monto_minimo_transferencia")
+    if umbral is None and regla.get("monto_minimo_transferencia_uvt") is not None and monto is not None:
+        fecha = tramite.get("fecha_creacion") or datetime.now()
+        umbral = uvt_a_pesos(regla["monto_minimo_transferencia_uvt"], fecha.year)
     return umbral is not None and monto is not None and monto >= umbral
 
 

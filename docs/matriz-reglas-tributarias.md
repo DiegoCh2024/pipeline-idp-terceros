@@ -78,13 +78,28 @@ Probados en `tests/test_reglas_tributarias.py`.
 | 4. Persona jurídica sin 42 ni 07 | PJ · 05, 48 | **Alertas** RT-09 y RT-10, a contabilidad (la matriz inicial pedía rechazo) |
 | 5. Choque de renta | PJ · 05, 47, 48, 42, 07 | **Bloqueo** (RT-01) |
 
-## 6. Qué decide cada severidad
+## 6. La UVT en las condiciones de la matriz
+
+Varias condiciones legales de los códigos se expresan en UVT, la medida de valor que la DIAN ajusta cada año en
+desarrollo del artículo 868 del Estatuto Tributario. Para 2026 la UVT es de **$52.374**, fijada por la
+Resolución 000238 del 15 de diciembre de 2025 de la DIAN (verificada en la resolución oficial).
+
+| Condición (instructivo IN-CAC-0237 v3) | En UVT | En pesos de 2026 |
+|---|---|---|
+| Código 49: ingresos brutos de la actividad inferiores a | 3.500 | 183.309.000 |
+| Código 07: persona natural comerciante con patrimonio o ingresos superiores a | 30.000 | 1.571.220.000 |
+
+La matriz **no evalúa** estos umbrales: el RUT no trae los ingresos. Se registran aquí para que contabilidad los
+tenga a mano. En el código, la UVT vive en `UVT_POR_ANIO` (solo años verificados; para otro año hay que agregar
+el valor desde la resolución) y la regla de pago por monto puede expresarse en UVT.
+
+## 7. Qué decide cada severidad
 
 La acción por severidad es configurable (`ACCION_TRIBUTARIA_POR_SEVERIDAD`): por defecto BLOQUEO impide enviar
 el formulario y ALERTA envía el caso a revisión obligatoria de contabilidad, sin importar el score. Si
 contabilidad prefiere que los bloqueos también pasen a revisión, se cambia ese valor sin tocar la lógica.
 
-## 7. Para validar con contabilidad e impuestos
+## 8. Para validar con contabilidad e impuestos
 
 1. ¿Cada regla de BLOQUEO coincide con lo que ya rechazan hoy? ¿Hay excepciones reales?
 2. ¿Se confirma que una persona jurídica sin 42 o sin 07 debe revisarse y no rechazarse?
@@ -93,7 +108,7 @@ contabilidad prefiere que los bloqueos también pasen a revisión, se cambia ese
 5. Las tarifas de ICA por actividad para Bogotá (Acuerdo 65 de 2002) siguen pendientes: no forman parte de
    esta matriz y requieren la tabla vigente de la Secretaría Distrital de Hacienda.
 
-## 8. Limitaciones
+## 9. Limitaciones
 
 - Las reglas se aplican sobre los códigos tal como los extrae el prototipo, sin considerar la confianza de la
   lectura: un código mal leído por OCR podría generar un hallazgo falso. Si no se extrae ningún código, no se
