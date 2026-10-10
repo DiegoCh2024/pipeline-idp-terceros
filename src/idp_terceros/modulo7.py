@@ -236,6 +236,14 @@ def decidir_revision_manual(conn, codigo_tramite, decision, tipificaciones, obse
     if decision == "devuelto" and not tipificaciones:
         return {"error": "Debe seleccionar al menos un motivo de tipificación para devolver el trámite."}
 
+    if decision == "aprobado":
+        # Sin NIT no hay a quién registrar en el ERP. Se valida ANTES de escribir nada (ni la revisión ni la hora
+        # de decisión): si no, quedaría anotada una aprobación que nunca llegó al ERP.
+        nit_del_tramite = ((tramite.get("rut_resultado") or {}).get("campos", {}).get("nit") or {}).get("valor")
+        if not nit_del_tramite:
+            return {"error": "El trámite no tiene RUT cargado (sin NIT no se puede registrar en el ERP): "
+                             "cargue el RUT en el Portal del proveedor antes de aprobarlo."}
+
     # Marca de tiempo de la decisión final del analista (medición del OE4), antes de armar el
     # payload para que los metadatos de trazabilidad la incluyan.
     tramite["t_decision_final"] = datetime.now()

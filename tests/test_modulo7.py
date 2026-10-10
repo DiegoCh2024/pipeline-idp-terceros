@@ -168,6 +168,30 @@ def test_decidir_revision_aprobado_escribe_en_erp(conn):
     assert TRAMITES[codigo]["estado"] == "aprobado_manual"
 
 
+def test_aprobar_un_tramite_sin_rut_devuelve_un_error_y_no_escribe_nada(conn):
+    """Hallado en una prueba en Colab: aprobar un trámite sin NIT terminaba en una excepción, después de anotar la
+    revisión como aprobada y de marcar la hora de decisión."""
+    codigo = _codigo_unico()
+    base = _tramite_base(codigo=codigo)
+    base["rut_resultado"] = None  # el proveedor nunca cargó el RUT
+    TRAMITES[codigo] = base
+    resultado = modulo7.decidir_revision_manual(conn, codigo, "aprobado", [], "obs", "Ana")
+    assert "RUT" in resultado["error"]
+    assert "t_decision_final" not in TRAMITES[codigo]
+    assert TRAMITES[codigo]["estado"] == "pendiente_revision_humana"
+    assert modulo7.contar_tipificaciones(conn) == {}
+    assert conn.execute("SELECT COUNT(*) FROM revision_manual").fetchone()[0] == 0
+
+
+def test_devolver_un_tramite_sin_rut_si_se_permite(conn):
+    codigo = _codigo_unico()
+    base = _tramite_base(codigo=codigo)
+    base["rut_resultado"] = None
+    TRAMITES[codigo] = base
+    resultado = modulo7.decidir_revision_manual(conn, codigo, "devuelto", ["DOCUMENTO_INCOMPLETO"], "falta el RUT", "Ana")
+    assert resultado["registrado_en_erp"] is False
+
+
 def test_decidir_revision_tramite_inexistente(conn):
     resultado = modulo7.decidir_revision_manual(conn, "NO-EXISTE-456", "aprobado", [], "", "Ana")
     assert "error" in resultado
