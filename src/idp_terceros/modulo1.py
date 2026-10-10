@@ -116,6 +116,89 @@ def transferencia_obligatoria_por_monto(tramite):
     umbral, monto = regla.get("monto_minimo_transferencia"), tramite.get("monto_estimado")
     return umbral is not None and monto is not None and monto >= umbral
 
+
+# =====================================================================
+# MATRIZ DE REGLAS DE NEGOCIO TRIBUTARIO (casilla 53 del RUT)
+# =====================================================================
+# Cada regla evalúa los códigos de responsabilidad del RUT según el tipo de persona. Se contrastó con el
+# catálogo oficial de la DIAN ("Instructivo de Calidad del RUT", IN-CAC-0237 versión 3, sección 31) y
+# NO con una lista de memoria. 'respaldo' indica qué tan sólida es la regla:
+#   explicito        -> el instructivo lo dice con esas palabras.
+#   definicional     -> se deduce de la definición oficial de los códigos.
+#   implicito        -> se infiere del instructivo; falta validación de contabilidad.
+#   parcial          -> el instructivo lo respalda solo en parte (hay casos legítimos que la incumplen).
+#   propuesta_usuario-> propuesta de la matriz de trabajo, sin respaldo localizado en el instructivo.
+# Todas las reglas están pendientes de validación por contabilidad e impuestos.
+#
+# BLOQUEO: combinación imposible según la DIAN; el trámite no se puede enviar (o, si la acción
+# configurada es otra, va a revisión). ALERTA: combinación atípica pero posible; va a contabilidad.
+SEVERIDAD_BLOQUEO = "BLOQUEO"
+SEVERIDAD_ALERTA = "ALERTA"
+ACCION_RECHAZAR = "RECHAZAR"
+ACCION_REVISION = "REVISION_OBLIGATORIA"
+# Qué hace el sistema con cada severidad; configurable, no fijo en la lógica (principio 0.2).
+ACCION_TRIBUTARIA_POR_SEVERIDAD = {SEVERIDAD_BLOQUEO: ACCION_RECHAZAR, SEVERIDAD_ALERTA: ACCION_REVISION}
+
+REGLAS_TRIBUTARIAS = (
+    {"id": "RT-01", "tipo": "excluyentes", "codigos": ("05", "47"), "severidad": SEVERIDAD_BLOQUEO,
+     "respaldo": "explicito",
+     "mensaje": "Choque de responsabilidades: un contribuyente no puede ser a la vez del Régimen Ordinario (05) "
+                "y del Régimen Simple (47).",
+     "fuente": "IN-CAC-0237 v3, código 47: \"La responsabilidad 47 es excluyente con la 5\"."},
+    {"id": "RT-02", "tipo": "excluyentes", "codigos": ("48", "49"), "severidad": SEVERIDAD_BLOQUEO,
+     "respaldo": "definicional",
+     "mensaje": "Choque de responsabilidades de IVA: 48 (responsable) y 49 (no responsable) no pueden coexistir.",
+     "fuente": "IN-CAC-0237 v3, códigos 48 y 49: el 49 es el sujeto que la ley no considera responsable del IVA."},
+    {"id": "RT-03", "tipo": "solo_persona", "codigo": "49", "persona": "natural", "severidad": SEVERIDAD_BLOQUEO,
+     "respaldo": "explicito",
+     "mensaje": "El código 49 (No responsable de IVA) corresponde a personas naturales. Una persona jurídica no "
+                "responsable de IVA se registra con el 53 solo dentro del Régimen Simple, o sin código de IVA.",
+     "fuente": "IN-CAC-0237 v3, código 49: \"Son Personas naturales que, a pesar de vender productos o servicios "
+               "gravados con el IVA, la Ley no los considera responsables\"; código 53."},
+    {"id": "RT-04", "tipo": "solo_persona", "codigo": "04", "persona": "juridica", "severidad": SEVERIDAD_BLOQUEO,
+     "respaldo": "implicito",
+     "mensaje": "Una persona natural no puede pertenecer al Régimen Tributario Especial (04), que es de entidades "
+                "(sin ánimo de lucro y del sector solidario).",
+     "fuente": "IN-CAC-0237 v3, código 4: el régimen especial corresponde a un grupo de entidades; las ESAL son "
+               "personas jurídicas."},
+    {"id": "RT-05", "tipo": "solo_persona", "codigo": "53", "persona": "juridica", "severidad": SEVERIDAD_BLOQUEO,
+     "respaldo": "explicito",
+     "mensaje": "El código 53 (Persona jurídica no responsable de IVA) solo aplica a personas jurídicas.",
+     "fuente": "IN-CAC-0237 v3, código 53."},
+    {"id": "RT-06", "tipo": "requiere_con", "codigo": "53", "requiere": "47", "severidad": SEVERIDAD_ALERTA,
+     "respaldo": "implicito",
+     "mensaje": "El código 53 solo se permite dentro del Régimen Simple y falta el código 47.",
+     "fuente": "IN-CAC-0237 v3, código 53: personas jurídicas contribuyentes del Régimen Simple."},
+    {"id": "RT-07", "tipo": "excluyentes", "codigos": ("04", "05"), "severidad": SEVERIDAD_ALERTA,
+     "respaldo": "implicito",
+     "mensaje": "Los códigos 04 (Régimen Especial) y 05 (Régimen Ordinario) aparecen juntos; una entidad se "
+                "inscribe con el 05 y pasa al 04 por actualización de oficio tras su calificación.",
+     "fuente": "IN-CAC-0237 v3, código 4: se registra el código 5 y solo se actualiza con el 4 una vez surta "
+               "el proceso de calificación."},
+    {"id": "RT-08", "tipo": "excluyentes", "codigos": ("04", "47"), "severidad": SEVERIDAD_ALERTA,
+     "respaldo": "propuesta_usuario",
+     "mensaje": "Los códigos 04 (Régimen Especial) y 47 (Régimen Simple) aparecen juntos; se proponen como "
+                "regímenes de renta excluyentes (por validar con contabilidad).",
+     "fuente": "Propuesta de la matriz de trabajo; no se localizó una regla explícita en el instructivo."},
+    {"id": "RT-09", "tipo": "requiere_codigo", "persona": "juridica", "codigo": "42", "severidad": SEVERIDAD_ALERTA,
+     "respaldo": "parcial",
+     "mensaje": "Persona jurídica sin el código 42 (Obligado a llevar contabilidad): verificar con contabilidad.",
+     "fuente": "IN-CAC-0237 v3, código 42: la obligación recae en todo comerciante, pero la responsabilidad se "
+               "registra a solicitud del usuario, de modo que su ausencia puede ser una omisión."},
+    {"id": "RT-10", "tipo": "requiere_codigo", "persona": "juridica", "codigo": "07", "severidad": SEVERIDAD_ALERTA,
+     "respaldo": "parcial",
+     "mensaje": "Persona jurídica sin el código 07 (Retención en la fuente a título de renta): verificar con "
+                "contabilidad si le corresponde actuar como agente de retención.",
+     "fuente": "IN-CAC-0237 v3, código 7: es propia de quienes, por sus funciones, deben retener por disposición "
+               "legal; no todas las personas jurídicas la tienen."},
+    {"id": "RT-11", "tipo": "no_persona", "codigo": "15", "persona": "natural", "severidad": SEVERIDAD_ALERTA,
+     "respaldo": "propuesta_usuario",
+     "mensaje": "Persona natural con el código 15 (Autorretenedor): es una calidad que la DIAN otorga por acto "
+                "administrativo y es poco frecuente en personas naturales; verificar con contabilidad.",
+     "fuente": "IN-CAC-0237 v3, código 15: se otorga por resolución o decreto; el instructivo no la restringe "
+               "a personas jurídicas."},
+)
+
 # Medio por el que se obtuvo la autorización del titular (Ley 1581 de 2012, art. 9) -- la declara
 # el solicitante interno al cerrar un trámite de gestión interna.
 CATALOGO_MEDIO_AUTORIZACION = {
@@ -588,6 +671,47 @@ def documentos_exigibles(tramite):
     return exigibles
 
 
+def evaluar_reglas_tributarias(tipo_persona, codigos, reglas=None):
+    """
+    Evalúa la matriz de reglas tributarias sobre los códigos de la casilla 53. Devuelve una lista de
+    hallazgos {id, severidad, mensaje, respaldo}. Las reglas que exigen un código (RT-09, RT-10) solo se
+    evalúan si se extrajo al menos un código: sin ninguno es más probable una falla de extracción que un
+    RUT sin responsabilidades, y esa falla ya la recoge la confianza del campo.
+    """
+    codigos = set(codigos or ())
+    hallazgos = []
+    for regla in (REGLAS_TRIBUTARIAS if reglas is None else reglas):
+        tipo = regla["tipo"]
+        if tipo == "excluyentes":
+            incumple = all(c in codigos for c in regla["codigos"])
+        elif tipo == "solo_persona":
+            incumple = regla["codigo"] in codigos and tipo_persona is not None and tipo_persona != regla["persona"]
+        elif tipo == "no_persona":
+            incumple = regla["codigo"] in codigos and tipo_persona == regla["persona"]
+        elif tipo == "requiere_codigo":
+            incumple = bool(codigos) and tipo_persona == regla["persona"] and regla["codigo"] not in codigos
+        elif tipo == "requiere_con":
+            incumple = regla["codigo"] in codigos and regla["requiere"] not in codigos
+        else:
+            raise ValueError(f"Tipo de regla tributaria desconocido: {tipo!r}")
+        if incumple:
+            hallazgos.append({"id": regla["id"], "severidad": regla["severidad"],
+                              "mensaje": regla["mensaje"], "respaldo": regla["respaldo"]})
+    return hallazgos
+
+
+def hallazgos_tributarios(tramite):
+    """Hallazgos de la matriz tributaria para el RUT cargado en el trámite (lista vacía si no hay RUT)."""
+    rut_resultado = tramite.get("rut_resultado") or {}
+    codigos = [r.get("codigo") for r in rut_resultado.get("responsabilidades", []) if r.get("codigo")]
+    return evaluar_reglas_tributarias(tipo_persona_del_tramite(tramite), codigos)
+
+
+def _hallazgos_con_accion(tramite, accion):
+    return [h for h in hallazgos_tributarios(tramite)
+            if ACCION_TRIBUTARIA_POR_SEVERIDAD.get(h["severidad"], ACCION_REVISION) == accion]
+
+
 def motivos_revision_obligatoria(tramite):
     """
     Motivos por los que el trámite NUNCA puede ir a aprobación automática, sin importar el score:
@@ -600,6 +724,8 @@ def motivos_revision_obligatoria(tramite):
             motivos.append(f"{etiqueta}: documento vencido (la política del flujo exige revisión humana)")
     if (tramite.get("cc_exencion") or {}).get("revision_humana_obligatoria"):
         motivos.append("Cámara de Comercio: exención declarada manualmente, no validable automáticamente")
+    for h in _hallazgos_con_accion(tramite, ACCION_REVISION):
+        motivos.append(f"Contabilidad ({h['id']}): {h['mensaje']}")
     return motivos
 
 
@@ -714,6 +840,10 @@ def _documentos_no_aptos_para_envio(tramite):
     # directamente, así que se verifica también aquí (defensa en profundidad).
     if (tramite.get("cruce_rut_cc") or {}).get("coincide") is False:
         problemas.append("Cámara de Comercio: el NIT no coincide con el del RUT (son empresas distintas).")
+    # Matriz tributaria: las combinaciones imposibles de la casilla 53 detienen el envío (la acción por
+    # severidad es configurable; con otra acción, estos hallazgos pasan a revisión en vez de bloquear).
+    for h in _hallazgos_con_accion(tramite, ACCION_RECHAZAR):
+        problemas.append(f"RUT, responsabilidades ({h['id']}): {h['mensaje']}")
     return problemas
 
 

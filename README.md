@@ -91,6 +91,10 @@ ficha-definicion-proyecto-idp.md  Ficha del proyecto: alcance, reglas de negocio
 docs/diagnostico-proceso-vinculacion.md
                                  Diagnóstico del proceso actual (As-Is) de vinculación de
                                  proveedores nacionales, propuesta To-Be y límite del proyecto.
+
+docs/matriz-reglas-tributarias.md
+                                 Matriz de reglas de negocio tributario sobre la casilla 53 del
+                                 RUT, con su fuente oficial y lo pendiente de validar con contabilidad.
 ```
 
 ### Por qué el notebook sigue siendo la fuente de verdad
