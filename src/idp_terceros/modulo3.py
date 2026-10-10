@@ -114,6 +114,15 @@ def comparar_titular_cuenta_bancaria(nombre_titular_cb, razon_social_o_nombre, r
 # MÓDULO 3 — CONSOLIDACIÓN DE REPRESENTANTES Y SOCIOS
 # =====================================================================
 
+# La cámara de comercio escribe el tipo de documento como "C.C." o "N.I.T."; la consulta en listas exige el código DIAN.
+TIPO_DOCUMENTO_CAMARA_A_DIAN = {"CC": "13", "NIT": "31"}
+
+
+def _confianza_minima(*personas):
+    valores = [p.get("confianza") for p in personas if p.get("confianza") is not None]
+    return min(valores) if valores else None
+
+
 def consolidar_representantes(representantes_rut, representantes_camara_comercio):
     """
     Coincidencia primero por número de identificación (más confiable); si falta en alguno de
@@ -148,18 +157,31 @@ def consolidar_representantes(representantes_rut, representantes_camara_comercio
         if match_idx is not None:
             usados_cc.add(match_idx)
             rep_cc = representantes_camara_comercio[match_idx]
-            consolidado.append({
+            id_cc = rep_cc.get("numero_identificacion")
+            entrada = {
                 "nombre": nombre_rut or rep_cc.get("nombre"),
-                "numero_identificacion": id_rut or rep_cc.get("numero_identificacion"),
+                "numero_identificacion": id_rut or id_cc,
+                "numero_identificacion_camara_comercio": id_cc,
+                "tipo_documento_codigo": rep_rut.get("tipo_documento_codigo")
+                or TIPO_DOCUMENTO_CAMARA_A_DIAN.get(rep_cc.get("tipo_documento")),
                 "cargo_camara_comercio": rep_cc.get("cargo"),
                 "tipo_representacion_rut": rep_rut.get("tipo_representacion_texto"),
+                "confianza": _confianza_minima(rep_rut, rep_cc),
                 "fuente": ["rut", "camara_comercio"],
-            })
+            }
+            if id_rut and id_cc and id_rut != id_cc:
+                # Se encontró por nombre, pero los números no coinciden: no se puede dar por la misma persona sin revisar.
+                entrada["_conflicto_identificacion"] = True
+                entrada["_advertencia"] = (
+                    f"El RUT dice {id_rut} y la Cámara de Comercio {id_cc} para el mismo nombre — confirmar cuál es.")
+            consolidado.append(entrada)
         else:
             consolidado.append({
                 "nombre": nombre_rut,
                 "numero_identificacion": id_rut,
+                "tipo_documento_codigo": rep_rut.get("tipo_documento_codigo"),
                 "tipo_representacion_rut": rep_rut.get("tipo_representacion_texto"),
+                "confianza": rep_rut.get("confianza"),
                 "fuente": ["rut"],
                 "_advertencia": "Presente en el RUT pero no se encontró en Cámara de Comercio — revisar.",
             })
@@ -170,7 +192,9 @@ def consolidar_representantes(representantes_rut, representantes_camara_comercio
         consolidado.append({
             "nombre": rep_cc.get("nombre"),
             "numero_identificacion": rep_cc.get("numero_identificacion"),
+            "tipo_documento_codigo": TIPO_DOCUMENTO_CAMARA_A_DIAN.get(rep_cc.get("tipo_documento")),
             "cargo_camara_comercio": rep_cc.get("cargo"),
+            "confianza": rep_cc.get("confianza"),
             "fuente": ["camara_comercio"],
             "_advertencia": "Presente en Cámara de Comercio pero no se encontró en el RUT — revisar.",
         })

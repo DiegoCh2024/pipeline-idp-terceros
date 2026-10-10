@@ -9,6 +9,7 @@ from .modulo1 import (
 from .modulo3 import cruzar_documentos
 from .modulo4 import evaluar_modulo4
 from .modulo5 import conectar_erp, registrar_en_erp, procesar_decision_modulo4
+from .paquetes import construir_paquetes
 import re
 import json
 from datetime import datetime
@@ -154,6 +155,10 @@ def procesar_cierre_completo(codigo, nombre_diligencia, cargo_diligencia, veraci
         "motivo": resultado_modulo4["enrutamiento"]["motivo"],
         "score_extraccion": resultado_modulo4["score_extraccion"],
     }
+    # Paquetes de salida para listas y ERP (módulo de paquetes). En el cuaderno ese módulo se define después de
+    # esta celda, así que solo se construyen si ya existe.
+    if "construir_paquetes" in globals():
+        resultado_cierre["paquetes"] = construir_paquetes(tramite)
     return resultado_cierre
 
 

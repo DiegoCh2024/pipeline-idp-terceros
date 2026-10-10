@@ -98,6 +98,9 @@ docs/matriz-reglas-tributarias.md
 
 docs/ica-bogota.md                Consulta de la tarifa del ICA de Bogotá por llave CIIU, con la tabla oficial
                                  de la Secretaría Distrital de Hacienda y sus límites.
+
+docs/paquetes-de-salida.md        Paquetes para listas restrictivas y ERP: estados, cobertura, personas
+                                 relacionadas, alertas y esquemas (docs/esquemas/).
 ```
 
 ### Por qué el notebook sigue siendo la fuente de verdad

@@ -130,6 +130,19 @@ MODULOS = {
         ],
         "imports_extra": "",
     },
+    "paquetes.py": {
+        "celdas": [
+            (131, "# PAQUETES DE SALIDA"),
+        ],
+        "imports_extra": (
+            "from .modulo1 import (\n"
+            "    tipo_persona_del_tramite, hallazgos_tributarios, interpretar_ica_bogota,\n"
+            "    ACCION_TRIBUTARIA_POR_SEVERIDAD, ACCION_REVISION, ACCION_RECHAZAR,\n"
+            ")\n"
+            "from .modulo3 import consolidar_representantes, consolidar_socios, normalizar_texto_comparacion\n"
+            "from .rut import calcular_dv_nit, validar_tipo_documento\n\n"
+        ),
+    },
     "modulo7.py": {
         "celdas": [
             (113, "# MÓDULO 1 (EXT.) — CATÁLOGO DE TIPIFICACIÓN Y DETECTORES DE CALIDAD"),
@@ -145,6 +158,7 @@ MODULOS = {
             "from .modulo3 import cruzar_documentos\n"
             "from .modulo4 import evaluar_modulo4\n"
             "from .modulo5 import conectar_erp, registrar_en_erp, procesar_decision_modulo4\n"
+            "from .paquetes import construir_paquetes\n"
             "import re\n"
             "import json\n"
             "from datetime import datetime\n\n"
