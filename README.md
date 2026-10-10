@@ -153,7 +153,8 @@ python scripts/muestreo_formato.py carpeta --n 50 --semilla 1
 `scripts/generar_documentos_sinteticos.py` crea RUT, certificados de cámara de comercio y certificaciones bancarias
 ficticios (con la verdad conocida) para probar el prototipo, por ejemplo en Colab, sin usar un documento real.
 `scripts/verificar_anonimizacion.py` comprueba que un archivo anonimizado ya no contiene los identificadores originales,
-sin imprimirlos. Detalle y límites en `docs/pruebas-con-documentos-sinteticos.md`.
+sin imprimirlos. `scripts/estructura_sin_datos.py` muestra el diseño de un PDF real enmascarando los datos, para depurar un
+extractor sin compartir información. Detalle y límites en `docs/pruebas-con-documentos-sinteticos.md`.
 
 ```bash
 python scripts/generar_documentos_sinteticos.py --semilla 7 --cantidad 10 --salida sinteticos --verificar

@@ -110,3 +110,32 @@ hallazgo, tampoco imprime el nombre.
 - Los códigos QR y de barras de los documentos reales pueden contener el NIT o el número de formulario; si el
   documento los tiene, hay que revisarlos a mano.
 - Borre la lista de identificadores originales cuando termine: es la lista de los datos que se quería proteger.
+
+## 5. Estructura de un documento real sin mostrar sus datos
+
+Cuando un extractor falla con un documento real (por ejemplo, la hoja 4 del RUT no recupera el nombre ni el
+porcentaje de los socios), el diseño del documento es lo que hay que ver, no sus datos.
+`scripts/estructura_sin_datos.py` lee el texto de cada página como lo reciben los extractores y lo enmascara:
+
+```bash
+python scripts/estructura_sin_datos.py rut.pdf --paginas 4
+python scripts/estructura_sin_datos.py rut.pdf --paginas 4 --etiquetas-por-forma --salida estructura_hoja4.txt
+```
+
+Cada dígito pasa a `9` y cada letra a `X` o `x`; se conservan los números de casilla (`98.`), el número de hoja, las
+palabras del vocabulario de etiquetas del formulario (y las descripciones públicas de los catálogos del proyecto) y
+algunas palabras de enlace. Un nombre, una razón social, una dirección, un correo o un número no aparecen.
+
+```
+42. Correo electrónico xxxxxxxx9xxxxx9x@xxxxxxx.xxxx
+104. Primer apellido 105. Segundo apellido 106. Primer nombre 107. Otros nombres
+XXXXXX XXXXXX XXXXX XXXXXXX
+```
+
+Al final lista las **palabras conservadas**. Revíselas antes de compartir el resultado: si alguna es un dato personal
+(una palabra del vocabulario que en ese documento sea un apellido, por ejemplo), no lo comparta. Si el formulario trae
+etiquetas que el vocabulario no conoce y salen enmascaradas, se agregan con `--conservar palabra1,palabra2`;
+`--etiquetas-por-forma` conserva además las líneas de casilla que no tienen valores (es más legible y menos estricto).
+
+Límites: el enmascarado protege el texto, no la imagen; un PDF escaneado sale sin capa de texto. Con un documento real,
+el resultado es una señal para depurar, no una certificación de anonimato: conviene que quien lo comparte lo lea antes.
