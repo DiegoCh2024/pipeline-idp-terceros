@@ -1,7 +1,7 @@
 {
  "fuente": {
   "entidad": "Secretaría Distrital de Hacienda de Bogotá",
-  "listado": "actividades_codigo_ciiu_2022_revision_4_dane.xlsx, enlazado desde la página de conceptos y tarifas asociadas a la liquidación del ICA",
+  "listado": "Listado de actividades y tarifas - homologación códigos CIIU (actividades_codigo_ciiu_2022_revision_4_dane.xlsx), publicado en la página del ICA",
   "normas": [
    "Acuerdo 65 de 2002, art. 3",
    "Acuerdo 780 de 2020, art. 6",
@@ -15,6 +15,10 @@
    2024
   ],
   "ultimo_anio_publicado": 2024,
+  "ultimo_anio_rige_en_adelante": true,
+  "pagina_oficial": "https://www.haciendabogota.gov.co/es/impuestos/impuesto-de-industria-y-comercio-ica",
+  "ultima_actualizacion_de_la_pagina": "2026-10-08",
+  "escenario": "Empresa ubicada en Bogotá, que es el escenario de la organización de la que se tomó la muestra; sujeto a cambios en la regulación tributaria de Bogotá y nacional",
   "unidad": "tarifa por mil"
  },
  "grupos": {

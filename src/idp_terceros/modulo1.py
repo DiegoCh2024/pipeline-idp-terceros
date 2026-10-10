@@ -715,13 +715,21 @@ def hallazgos_tributarios(tramite):
 # la Resolución SDH-000265 de 2021). La tabla se genera con scripts/generar_tarifas_ica.py y vive en
 # src/idp_terceros/datos/tarifas_ica_bogota.json: no es un valor fijo dentro del código (principio 0.2).
 # Límites que conviene tener presentes:
-#   - El listado publica tarifas de 2021 a 2024. Para un año posterior se usa la última publicada y se avisa.
+#   - El listado publica tarifas de 2021 a 2024 y su última columna dice "2024 y siguientes": esa tarifa rige
+#     para los años posteriores, mientras no cambie la regulación (la página del ICA se verificó el 9 de
+#     octubre de 2026).
+#   - Escenario: empresa ubicada en Bogotá. Las tarifas están sujetas a cambios en la regulación tributaria de
+#     Bogotá y nacional; la tabla se regenera con scripts/generar_tarifas_ica.py cuando se publique otra.
 #   - La llave es el CIIU, pero Bogotá desagrega 50 códigos en varios de cinco dígitos (p. ej. 1020 -> 10201,
 #     10202) y en 40 de ellos las tarifas difieren: con el CIIU del RUT no basta y el resultado es AMBIGUA.
 #   - El impuesto se causa por la actividad que se ejerce en Bogotá; el RUT solo permite inferirlo por la
 #     ciudad de su dirección. Fuera de Bogotá, el campo sigue siendo manual.
 #   - Solo se consulta la actividad principal del RUT (el prototipo no extrae las secundarias).
 CIUDAD_ICA_INTERPRETABLE = "BOGOTA"
+ALCANCE_ICA_BOGOTA = "Empresa ubicada en Bogotá"
+AVISO_ICA_BOGOTA = ("Tarifas del listado oficial de la Secretaría Distrital de Hacienda de Bogotá (última columna: 2024 y "
+                    "siguientes), para una empresa ubicada en Bogotá. Sujetas a cambios en la regulación tributaria de "
+                    "Bogotá y nacional.")
 _TARIFAS_ICA_BOGOTA = {}  # caché de la tabla
 
 
@@ -767,8 +775,12 @@ def consultar_ica_bogota(codigo_ciiu, anio=None):
         tarifa, usado = _tarifa_del_anio(registro["tarifas"], anio_pedido)
         return tarifa, usado
 
+    rige_en_adelante = datos["fuente"].get("ultimo_anio_rige_en_adelante", False)
+
     def _avisar_anio(resultado, usado):
-        if usado is not None and usado != anio_pedido:
+        if usado is not None and usado == ultimo and anio_pedido > ultimo and rige_en_adelante:
+            resultado["tarifa_rige_en_adelante"] = True  # el listado dice "2024 y siguientes"
+        elif usado is not None and usado != anio_pedido:
             resultado["tarifa_de_otro_anio"] = True
             resultado["advertencias"].append(
                 f"El listado no publica tarifa para {anio_pedido}: se usa la de {usado}, verificar con contabilidad.")
@@ -846,7 +858,8 @@ def interpretar_ica_bogota(tramite, anio=None):
     resultado = consultar_ica_bogota((campos.get("actividad_principal_codigo") or {}).get("valor"), anio)
     estado = resultado["estado"]
     resuelta = (estado == "GRAVADA" and resultado.get("tarifa_por_mil") is not None) or estado == "NO_GRAVADA"
-    interpretacion = {"aplica": True, "actividad": "principal", "ciudad_ica": "Bogotá D.C.", **resultado,
+    interpretacion = {"aplica": True, "actividad": "principal", "ciudad_ica": "Bogotá D.C.",
+                      "alcance": ALCANCE_ICA_BOGOTA, "aviso": AVISO_ICA_BOGOTA, **resultado,
                       "origen": "interpretado" if resuelta else "manual", "campos_formulario": None}
     if resuelta:
         interpretacion["campos_formulario"] = {

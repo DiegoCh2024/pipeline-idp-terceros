@@ -19,6 +19,12 @@ import sys
 
 import openpyxl
 
+# Lo que se verificó en la página oficial al generar la tabla (9 de octubre de 2026).
+PAGINA_OFICIAL = "https://www.haciendabogota.gov.co/es/impuestos/impuesto-de-industria-y-comercio-ica"
+ULTIMA_ACTUALIZACION_PAGINA = "2026-10-08"
+ESCENARIO = ("Empresa ubicada en Bogotá, que es el escenario de la organización de la que se tomó la muestra; sujeto a "
+            "cambios en la regulación tributaria de Bogotá y nacional")
+
 SALIDA = os.path.join(os.path.dirname(__file__), "..", "src", "idp_terceros", "datos", "tarifas_ica_bogota.json")
 
 
@@ -43,6 +49,7 @@ def generar(ruta_xlsx):
     filas = list(libro["GRAVADAS"].iter_rows(values_only=True))
     encabezado_anios = filas[1]
     anios = [int(re.search(r"\d{4}", str(c)).group()) for c in encabezado_anios[3:7] if c]
+    ultimo_rige_en_adelante = "SIGUIENTES" in str(encabezado_anios[6]).upper()
     gravadas = {}
     for fila in filas[2:]:
         if fila[1] is None:
@@ -81,12 +88,17 @@ def generar(ruta_xlsx):
     return {
         "fuente": {
             "entidad": "Secretaría Distrital de Hacienda de Bogotá",
-            "listado": "actividades_codigo_ciiu_2022_revision_4_dane.xlsx, enlazado desde la página de conceptos y "
-                       "tarifas asociadas a la liquidación del ICA",
+            "listado": "Listado de actividades y tarifas - homologación códigos CIIU "
+                       "(actividades_codigo_ciiu_2022_revision_4_dane.xlsx), publicado en la página del ICA",
             "normas": ["Acuerdo 65 de 2002, art. 3", "Acuerdo 780 de 2020, art. 6", "Acuerdo 816 de 2021, art. 4",
                        "Resolución SDH-000265 de 2021 (CIIU Rev. 4 para el ICA de Bogotá)"],
             "anios_publicados": anios,
             "ultimo_anio_publicado": max(anios),
+            # El encabezado de la última columna del listado dice "Año 2024 y siguientes": esa tarifa rige para los años posteriores.
+            "ultimo_anio_rige_en_adelante": ultimo_rige_en_adelante,
+            "pagina_oficial": PAGINA_OFICIAL,
+            "ultima_actualizacion_de_la_pagina": ULTIMA_ACTUALIZACION_PAGINA,
+            "escenario": ESCENARIO,
             "unidad": "tarifa por mil",
         },
         "grupos": grupos,

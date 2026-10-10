@@ -119,11 +119,33 @@ def test_la_tarifa_cambia_por_anio_en_actividades_con_transicion(anio, esperado)
     assert consultar_ica_bogota("6110", anio)["tarifa_por_mil"] == esperado
 
 
-def test_un_anio_sin_publicar_usa_el_ultimo_y_lo_advierte():
+def test_la_ultima_columna_del_listado_rige_para_los_anios_siguientes():
+    # El encabezado oficial dice "Año 2024 y siguientes": 2025, 2026... usan la tarifa de 2024 sin advertencia.
+    assert _tabla()["fuente"]["ultimo_anio_rige_en_adelante"] is True
+    for anio in (2025, 2026, 2030):
+        r = consultar_ica_bogota("6110", anio)
+        assert r["tarifa_por_mil"] == 10.62 and r["anio_tarifa"] == 2024
+        assert r["tarifa_rige_en_adelante"] is True and "tarifa_de_otro_anio" not in r
+        assert r["advertencias"] == []
+    assert "tarifa_rige_en_adelante" not in consultar_ica_bogota("6110", 2024)
+
+
+def test_si_el_listado_no_dice_y_siguientes_un_anio_sin_publicar_se_advierte(monkeypatch):
+    tabla = dict(_tabla())
+    tabla["fuente"] = dict(tabla["fuente"], ultimo_anio_rige_en_adelante=False)
+    monkeypatch.setattr(modulo1, "_cargar_tarifas_ica_bogota", lambda: tabla)
     r = consultar_ica_bogota("6110", 2026)
-    assert r["tarifa_por_mil"] == 10.62 and r["anio_tarifa"] == 2024 and r["tarifa_de_otro_anio"] is True
-    assert any("2026" in a for a in r["advertencias"])
-    assert "tarifa_de_otro_anio" not in consultar_ica_bogota("6110")  # sin año: el último publicado, sin aviso
+    assert r["tarifa_por_mil"] == 10.62 and r["tarifa_de_otro_anio"] is True
+    assert any("2026" in a for a in r["advertencias"]) and "tarifa_rige_en_adelante" not in r
+
+
+def test_la_interpretacion_declara_su_escenario_y_que_esta_sujeta_a_cambios():
+    r = interpretar_ica_bogota(_tramite("Bogotá, D.C.", "6411"))
+    assert r["alcance"] == "Empresa ubicada en Bogotá"
+    assert "2024 y siguientes" in r["aviso"] and "regulación tributaria" in r["aviso"]
+    fuente = _tabla()["fuente"]
+    assert "Empresa ubicada en Bogotá" in fuente["escenario"] and "regulación tributaria" in fuente["escenario"]
+    assert fuente["pagina_oficial"].startswith("https://www.haciendabogota.gov.co/")
 
 
 def test_una_tarifa_vacia_en_el_listado_toma_el_primer_anio_publicado():
