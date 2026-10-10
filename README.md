@@ -95,6 +95,9 @@ docs/diagnostico-proceso-vinculacion.md
 docs/matriz-reglas-tributarias.md
                                  Matriz de reglas de negocio tributario sobre la casilla 53 del
                                  RUT, con su fuente oficial y lo pendiente de validar con contabilidad.
+
+docs/ica-bogota.md                Consulta de la tarifa del ICA de Bogotá por llave CIIU, con la tabla oficial
+                                 de la Secretaría Distrital de Hacienda y sus límites.
 ```
 
 ### Por qué el notebook sigue siendo la fuente de verdad

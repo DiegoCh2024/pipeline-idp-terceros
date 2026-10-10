@@ -1,0 +1,4966 @@
+{
+ "fuente": {
+  "entidad": "Secretaría Distrital de Hacienda de Bogotá",
+  "listado": "actividades_codigo_ciiu_2022_revision_4_dane.xlsx, enlazado desde la página de conceptos y tarifas asociadas a la liquidación del ICA",
+  "normas": [
+   "Acuerdo 65 de 2002, art. 3",
+   "Acuerdo 780 de 2020, art. 6",
+   "Acuerdo 816 de 2021, art. 4",
+   "Resolución SDH-000265 de 2021 (CIIU Rev. 4 para el ICA de Bogotá)"
+  ],
+  "anios_publicados": [
+   2021,
+   2022,
+   2023,
+   2024
+  ],
+  "ultimo_anio_publicado": 2024,
+  "unidad": "tarifa por mil"
+ },
+ "grupos": {
+  "101": 4.14,
+  "102": 6.9,
+  "103": 11.04,
+  "104": 8.0,
+  "201": 4.14,
+  "202": 6.9,
+  "203": 13.8,
+  "204": 11.04,
+  "301": 4.14,
+  "302": 6.9,
+  "303": 13.8,
+  "304": 9.66,
+  "305": 7.0,
+  "401": 14.0
+ },
+ "gravadas": {
+  "161": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de apoyo a la agricultura",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "162": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de apoyo a la ganadería",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "164": {
+   "agrupacion": "304",
+   "descripcion": "Tratamiento de semillas para propagación",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "240": {
+   "agrupacion": "304",
+   "descripcion": "Servicios de apoyo a la silvicultura",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "510": {
+   "agrupacion": "103",
+   "descripcion": "Extracción de hulla (carbón de piedra)",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "520": {
+   "agrupacion": "103",
+   "descripcion": "Extracción de carbón lignito",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "610": {
+   "agrupacion": "103",
+   "descripcion": "Extracción de petróleo crudo",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "620": {
+   "agrupacion": "103",
+   "descripcion": "Extracción de gas natural",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "710": {
+   "agrupacion": "103",
+   "descripcion": "Extracción de minerales de hierro",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "721": {
+   "agrupacion": "103",
+   "descripcion": "Extracción de minerales de uranio y de torio",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "722": {
+   "agrupacion": "103",
+   "descripcion": "Extracción de oro y otros metales preciosos",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "723": {
+   "agrupacion": "103",
+   "descripcion": "Extracción de minerales de níquel",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "729": {
+   "agrupacion": "103",
+   "descripcion": "Extracción de otros minerales metalíferos no ferrosos n.c.p.",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "811": {
+   "agrupacion": "103",
+   "descripcion": "Extracción de piedra, arena, arcillas comunes, yeso y anhidrita",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "812": {
+   "agrupacion": "103",
+   "descripcion": "Extracción de arcillas de uso industrial, caliza, caolín y bentonitas",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "820": {
+   "agrupacion": "103",
+   "descripcion": "Extracción de esmeraldas, piedras preciosas y semipreciosas",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "891": {
+   "agrupacion": "103",
+   "descripcion": "Extracción de minerales para la fabricación de abonos y productos químicos",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "892": {
+   "agrupacion": "103",
+   "descripcion": "Extracción de halita (sal)",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "899": {
+   "agrupacion": "103",
+   "descripcion": "Extracción de otros minerales no metálicos n.c.p.",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "910": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de apoyo para la extracción de petróleo y de gas natural",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "990": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de apoyo para otras actividades de explotación de minas y canteras",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "1011": {
+   "agrupacion": "101",
+   "descripcion": "Procesamiento y conservación de carne y productos cárnicos",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "1012": {
+   "agrupacion": "101",
+   "descripcion": "Procesamiento y conservación de pescados, crustáceos y moluscos",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "1030": {
+   "agrupacion": "101",
+   "descripcion": "Elaboración de aceites y grasas de origen vegetal y animal",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "1051": {
+   "agrupacion": "101",
+   "descripcion": "Elaboración de productos de molinería",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "1052": {
+   "agrupacion": "101",
+   "descripcion": "Elaboración de almidones y productos derivados del almidón",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "1061": {
+   "agrupacion": "304",
+   "descripcion": "Trilla de café",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "1062": {
+   "agrupacion": "101",
+   "descripcion": "Descafeinado, tostión y molienda del café",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "1063": {
+   "agrupacion": "101",
+   "descripcion": "Elaboración de otros derivados del café",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "1071": {
+   "agrupacion": "101",
+   "descripcion": "Elaboración y refinación de azúcar",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "1072": {
+   "agrupacion": "101",
+   "descripcion": "Elaboración de panela",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "1081": {
+   "agrupacion": "101",
+   "descripcion": "Elaboración de productos de panadería",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "1082": {
+   "agrupacion": "101",
+   "descripcion": "Elaboración de cacao, chocolate y productos de confitería",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "1083": {
+   "agrupacion": "101",
+   "descripcion": "Elaboración de macarrones, fideos, alcuzcuz y productos farináceos similares",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "1084": {
+   "agrupacion": "101",
+   "descripcion": "Elaboración de comidas y platos preparados",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "1089": {
+   "agrupacion": "101",
+   "descripcion": "Elaboración de otros productos alimenticios n.c.p.",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "1090": {
+   "agrupacion": "101",
+   "descripcion": "Elaboración de alimentos preparados para animales",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "1101": {
+   "agrupacion": "103",
+   "descripcion": "Destilación, rectificación y mezcla de bebidas alcohólicas",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "1102": {
+   "agrupacion": "103",
+   "descripcion": "Elaboración de bebidas fermentadas no destiladas",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "1103": {
+   "agrupacion": "103",
+   "descripcion": "Producción de malta, elaboración de cervezas y otras bebidas malteadas",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "1104": {
+   "agrupacion": "103",
+   "descripcion": "Elaboración de bebidas no alcohólicas, producción de aguas minerales y de otras aguas embotelladas",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "1200": {
+   "agrupacion": "103",
+   "descripcion": "Elaboración de productos de tabaco",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "1311": {
+   "agrupacion": "103",
+   "descripcion": "Preparación e hilatura de fibras textiles",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "1312": {
+   "agrupacion": "103",
+   "descripcion": "Tejeduría de productos textiles",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "1313": {
+   "agrupacion": "103",
+   "descripcion": "Acabado de productos textiles",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "1391": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de tejidos de punto y ganchillo",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "1392": {
+   "agrupacion": "103",
+   "descripcion": "Confección de artículos con materiales textiles, excepto prendas de vestir",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "1393": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de tapetes y alfombras para pisos",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "1394": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de cuerdas, cordeles, cables, bramantes y redes",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "1399": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de otros artículos textiles n.c.p.",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "1410": {
+   "agrupacion": "101",
+   "descripcion": "Confección de prendas de vestir, excepto prendas de piel",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "1511": {
+   "agrupacion": "103",
+   "descripcion": "Curtido y recurtido de cueros; recurtido y teñido de pieles.",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "1512": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de artículos de viaje, bolsos de mano y artículos similares elaborados en cuero, y fabricación de artículos de talabartería y guarnicionería.",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "1513": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de artículos de viaje, bolsos de mano y artículos similares; artículos de talabartería y guarnicionería elaborados en otros materiales",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "1521": {
+   "agrupacion": "101",
+   "descripcion": "Fabricación de calzado de cuero y piel, con cualquier tipo de suela",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "1522": {
+   "agrupacion": "101",
+   "descripcion": "Fabricación de otros tipos de calzado, excepto calzado de cuero y piel",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "1523": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de partes del calzado",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "1610": {
+   "agrupacion": "103",
+   "descripcion": "Aserrado, acepillado e impregnación de la madera",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "1620": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de hojas de madera para enchapado; fabricación de tableros contrachapados, tableros laminados, tableros de partículas y otros tableros y paneles",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "1630": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de partes y piezas de madera, de carpintería y ebanistería para la construcción y para edificios",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "1640": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de recipientes de madera",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "1690": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de otros productos de madera; fabricación de artículos de corcho, cestería y espartería",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "1701": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de pulpas (pastas) celulósicas; papel y cartón",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "1702": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de papel y cartón ondulado (corrugado); fabricación de envases, empaques y de embalajes de papel y cartón.",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "1709": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de otros artículos de papel y cartón",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "1811": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de impresión",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "1812": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de servicios relacionados con la impresión",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "1820": {
+   "agrupacion": "304",
+   "descripcion": "Producción de copias a partir de grabaciones originales",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "1910": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de productos de hornos de coque",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "1921": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de productos de la refinación del petróleo",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "1922": {
+   "agrupacion": "103",
+   "descripcion": "Actividad de mezcla de combustibles",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2011": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de sustancias y productos químicos básicos",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2012": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de abonos y compuestos inorgánicos nitrogenados",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2013": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de plásticos en formas primarias",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2014": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de caucho sintético en formas primarias",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2021": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de plaguicidas y otros productos químicos de uso agropecuario",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2022": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de pinturas, barnices y revestimientos similares, tintas para impresión y masillas",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2023": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de jabones y detergentes, preparados para limpiar y pulir; perfumes y preparados de tocador",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2029": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de otros productos químicos n.c.p.",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2030": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de fibras sintéticas y artificiales",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2100": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de productos farmacéuticos, sustancias químicas medicinales y productos botánicos de uso farmacéutico",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.4,
+    "2023": 11.76,
+    "2024": 12.14
+   }
+  },
+  "2211": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de llantas y neumáticos de caucho",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2212": {
+   "agrupacion": "103",
+   "descripcion": "Reencauche de llantas usadas",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2219": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de formas básicas de caucho y otros productos de caucho n.c.p.",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2221": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de formas básicas de plástico",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2229": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de artículos de plástico n.c.p.",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2310": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de vidrio y productos de vidrio",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2391": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de productos refractarios",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2392": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de materiales de arcilla para la construcción",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2393": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de otros productos de cerámica y porcelana",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2394": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de cemento, cal y yeso",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2395": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de artículos de hormigón, cemento y yeso",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2396": {
+   "agrupacion": "103",
+   "descripcion": "Corte, tallado y acabado de la piedra",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2399": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de otros productos minerales no metálicos n.c.p.",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2410": {
+   "agrupacion": "102",
+   "descripcion": "Industrias básicas de hierro y de acero",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 6.9,
+    "2023": 6.9,
+    "2024": 6.9
+   }
+  },
+  "2421": {
+   "agrupacion": "103",
+   "descripcion": "Industrias básicas de metales preciosos",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2429": {
+   "agrupacion": "103",
+   "descripcion": "Industrias básicas de otros metales no ferrosos",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2431": {
+   "agrupacion": "102",
+   "descripcion": "Fundición de hierro y de acero",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 6.9,
+    "2023": 6.9,
+    "2024": 6.9
+   }
+  },
+  "2432": {
+   "agrupacion": "103",
+   "descripcion": "Fundición de metales no ferrosos",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2511": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de productos metálicos para uso estructural",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2512": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de tanques, depósitos y recipientes de metal, excepto los utilizados para el envase o transporte de mercancías",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2513": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de generadores de vapor, excepto calderas de agua caliente para calefacción central",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2520": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de armas y municiones",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2591": {
+   "agrupacion": "103",
+   "descripcion": "Forja, prensado, estampado y laminado de metal; pulvimetalurgia",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2592": {
+   "agrupacion": "304",
+   "descripcion": "Tratamiento y revestimiento de metales; mecanizado",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "2593": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de artículos de cuchillería, herramientas de mano y artículos de ferretería",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2599": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de otros productos elaborados de metal n.c.p.",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2610": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de componentes y tableros electrónicos",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2620": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de computadoras y de equipo periférico",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2630": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de equipos de comunicación",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2640": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de aparatos electrónicos de consumo",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2651": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de equipo de medición, prueba, navegación y control",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2652": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de relojes",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2660": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de equipo de irradiación y equipo electrónico de uso médico y terapéutico",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2670": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de instrumentos ópticos y equipo fotográfico",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2680": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de soportes magnéticos y ópticos",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2711": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de motores, generadores y transformadores eléctricos.",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2712": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de aparatos de distribución y control de la energía eléctrica",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2720": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de pilas, baterías y acumuladores eléctricos",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2731": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de hilos y cables eléctricos y de fibra óptica",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2732": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de dispositivos de cableado",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2740": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de equipos eléctricos de iluminación",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2750": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de aparatos de uso doméstico",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2790": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de otros tipos de equipo eléctrico n.c.p.",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2811": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de motores, turbinas, y partes para motores de combustión interna",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2812": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de equipos de potencia hidráulica y neumática",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2813": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de otras bombas, compresores, grifos y válvulas",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2814": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de cojinetes, engranajes, trenes de engranajes y piezas de transmisión",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2815": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de hornos, hogares y quemadores industriales",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2816": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de equipo de elevación y manipulación",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2817": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de maquinaria y equipo de oficina (excepto computadoras y equipo periférico)",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2818": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de herramientas manuales con motor",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2819": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de otros tipos de maquinaria y equipo de uso general n.c.p.",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2821": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de maquinaria agropecuaria y forestal",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2822": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de máquinas formadoras de metal y de máquinas herramienta",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2823": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de maquinaria para la metalurgia",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2824": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de maquinaria para explotación de minas y canteras y para obras de construcción",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2825": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de maquinaria para la elaboración de alimentos, bebidas y tabaco",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2826": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de maquinaria para la elaboración de productos textiles, prendas de vestir y cueros",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2829": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de otros tipos de maquinaria y equipo de uso especial n.c.p.",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "2910": {
+   "agrupacion": "102",
+   "descripcion": "Fabricación de vehículos automotores y sus motores",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 6.9,
+    "2023": 6.9,
+    "2024": 6.9
+   }
+  },
+  "2920": {
+   "agrupacion": "102",
+   "descripcion": "Fabricación de carrocerías para vehículos automotores; fabricación de remolques y semirremolques",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 6.9,
+    "2023": 6.9,
+    "2024": 6.9
+   }
+  },
+  "2930": {
+   "agrupacion": "102",
+   "descripcion": "Fabricación de partes, piezas (autopartes) y accesorios (lujos) para vehículos automotores",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 6.9,
+    "2023": 6.9,
+    "2024": 6.9
+   }
+  },
+  "3011": {
+   "agrupacion": "102",
+   "descripcion": "Construcción de barcos y de estructuras flotantes",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 6.9,
+    "2023": 6.9,
+    "2024": 6.9
+   }
+  },
+  "3012": {
+   "agrupacion": "102",
+   "descripcion": "Construcción de embarcaciones de recreo y deporte",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 6.9,
+    "2023": 6.9,
+    "2024": 6.9
+   }
+  },
+  "3020": {
+   "agrupacion": "102",
+   "descripcion": "Fabricación de locomotoras y de material rodante para ferrocarriles",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 6.9,
+    "2023": 6.9,
+    "2024": 6.9
+   }
+  },
+  "3030": {
+   "agrupacion": "102",
+   "descripcion": "Fabricación de aeronaves, naves espaciales y de maquinaria conexa",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 6.9,
+    "2023": 6.9,
+    "2024": 6.9
+   }
+  },
+  "3040": {
+   "agrupacion": "102",
+   "descripcion": "Fabricación de vehículos militares de combate",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 6.9,
+    "2023": 6.9,
+    "2024": 6.9
+   }
+  },
+  "3091": {
+   "agrupacion": "102",
+   "descripcion": "Fabricación de motocicletas",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 6.9,
+    "2023": 6.9,
+    "2024": 6.9
+   }
+  },
+  "3092": {
+   "agrupacion": "102",
+   "descripcion": "Fabricación de bicicletas y de sillas de ruedas para personas con discapacidad",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 6.9,
+    "2023": 6.9,
+    "2024": 6.9
+   }
+  },
+  "3099": {
+   "agrupacion": "102",
+   "descripcion": "Fabricación de otros tipos de equipo de transporte n.c.p.",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 6.9,
+    "2023": 6.9,
+    "2024": 6.9
+   }
+  },
+  "3110": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de muebles",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "3120": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de colchones y somieres",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "3210": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de joyas, bisutería y artículos conexos",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "3220": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de instrumentos musicales",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "3230": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de artículos y equipo para la práctica del deporte (excepto prendas de vestir y calzado)",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "3240": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de juegos, juguetes y rompecabezas",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "3250": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de instrumentos, aparatos y materiales médicos y odontológicos (incluido mobiliario)",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "3290": {
+   "agrupacion": "103",
+   "descripcion": "Otras industrias manufactureras n.c.p.",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "3311": {
+   "agrupacion": "304",
+   "descripcion": "Mantenimiento y reparación especializado de productos elaborados en metal",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "3312": {
+   "agrupacion": "304",
+   "descripcion": "Mantenimiento y reparación especializado de maquinaria y equipo",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "3313": {
+   "agrupacion": "304",
+   "descripcion": "Mantenimiento y reparación especializado de equipo electrónico y óptico",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "3314": {
+   "agrupacion": "304",
+   "descripcion": "Mantenimiento y reparación especializado de equipo eléctrico",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "3315": {
+   "agrupacion": "304",
+   "descripcion": "Mantenimiento y reparación especializado de equipo de transporte, excepto los vehículos automotores, motocicletas y bicicletas",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "3319": {
+   "agrupacion": "304",
+   "descripcion": "Mantenimiento y reparación de otros tipos de equipos y sus componentes n.c.p.",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "3320": {
+   "agrupacion": "304",
+   "descripcion": "Instalación especializada de maquinaria y equipo industrial",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "3511": {
+   "agrupacion": "103",
+   "descripcion": "Generación de energía eléctrica",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "3512": {
+   "agrupacion": "103",
+   "descripcion": "Transmisión de energía eléctrica",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "3513": {
+   "agrupacion": "304",
+   "descripcion": "Distribución de energía eléctrica",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "3514": {
+   "agrupacion": "204",
+   "descripcion": "Comercialización de energía eléctrica",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "3530": {
+   "agrupacion": "304",
+   "descripcion": "Suministro de vapor y aire acondicionado",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "3700": {
+   "agrupacion": "304",
+   "descripcion": "Evacuación y tratamiento de aguas residuales",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "3811": {
+   "agrupacion": "304",
+   "descripcion": "Recolección de desechos no peligrosos",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "3812": {
+   "agrupacion": "304",
+   "descripcion": "Recolección de desechos peligrosos",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "3821": {
+   "agrupacion": "103",
+   "descripcion": "Tratamiento y disposición de desechos no peligrosos",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "3822": {
+   "agrupacion": "103",
+   "descripcion": "Tratamiento y disposición de desechos peligrosos",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "3830": {
+   "agrupacion": "103",
+   "descripcion": "Recuperación de materiales",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "4111": {
+   "agrupacion": "302",
+   "descripcion": "Construcción de edificios residenciales",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 6.9,
+    "2023": 6.9,
+    "2024": 6.9
+   }
+  },
+  "4112": {
+   "agrupacion": "302",
+   "descripcion": "Construcción de edificios no residenciales",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 6.9,
+    "2023": 6.9,
+    "2024": 6.9
+   }
+  },
+  "4210": {
+   "agrupacion": "302",
+   "descripcion": "Construcción de carreteras y vías de ferrocarril",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 7.12,
+    "2023": 7.36,
+    "2024": 7.6
+   }
+  },
+  "4220": {
+   "agrupacion": "302",
+   "descripcion": "Construcción de proyectos de servicio público",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 7.12,
+    "2023": 7.36,
+    "2024": 7.6
+   }
+  },
+  "4290": {
+   "agrupacion": "302",
+   "descripcion": "Construcción de otras obras de ingeniería civil",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 7.12,
+    "2023": 7.36,
+    "2024": 7.6
+   }
+  },
+  "4311": {
+   "agrupacion": "302",
+   "descripcion": "Demolición",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 6.9,
+    "2023": 6.9,
+    "2024": 6.9
+   }
+  },
+  "4312": {
+   "agrupacion": "302",
+   "descripcion": "Preparación del terreno",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 6.9,
+    "2023": 6.9,
+    "2024": 6.9
+   }
+  },
+  "4321": {
+   "agrupacion": "302",
+   "descripcion": "Instalaciones eléctricas de la construcción",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 6.9,
+    "2023": 6.9,
+    "2024": 6.9
+   }
+  },
+  "4322": {
+   "agrupacion": "302",
+   "descripcion": "Instalaciones de fontanería, calefacción y aire acondicionado de la construcción",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 6.9,
+    "2023": 6.9,
+    "2024": 6.9
+   }
+  },
+  "4329": {
+   "agrupacion": "302",
+   "descripcion": "Otras instalaciones especializadas de la construcción",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 6.9,
+    "2023": 6.9,
+    "2024": 6.9
+   }
+  },
+  "4330": {
+   "agrupacion": "302",
+   "descripcion": "Terminación y acabado de edificios y obras de ingeniería civil",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 7.12,
+    "2023": 7.36,
+    "2024": 7.6
+   }
+  },
+  "4390": {
+   "agrupacion": "302",
+   "descripcion": "Otras actividades especializadas para la construcción de edificios y obras de ingeniería civil",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 7.12,
+    "2023": 7.36,
+    "2024": 7.6
+   }
+  },
+  "4511": {
+   "agrupacion": "202",
+   "descripcion": "Comercio de vehículos automotores nuevos",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 6.9,
+    "2023": 6.9,
+    "2024": 6.9
+   }
+  },
+  "4512": {
+   "agrupacion": "202",
+   "descripcion": "Comercio de vehículos automotores usados",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 6.9,
+    "2023": 6.9,
+    "2024": 6.9
+   }
+  },
+  "4520": {
+   "agrupacion": "304",
+   "descripcion": "Mantenimiento y reparación de vehículos automotores.",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "4530": {
+   "agrupacion": "204",
+   "descripcion": "Comercio de partes, piezas (autopartes) y accesorios (lujos) para vehículos automotores",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "4542": {
+   "agrupacion": "304",
+   "descripcion": "Mantenimiento y reparación de motocicletas y de sus partes y piezas",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "4610": {
+   "agrupacion": "304",
+   "descripcion": "Comercio al por mayor a cambio de una retribución o por contrata",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "4631": {
+   "agrupacion": "201",
+   "descripcion": "Comercio al por mayor de productos alimenticios",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "4641": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por mayor de productos textiles y productos confeccionados para uso doméstico",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "4642": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por mayor de prendas de vestir",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "4643": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por mayor de calzado",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "4644": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por mayor de aparatos y equipo de uso doméstico",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "4651": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por mayor de computadores, equipo periférico y programas de informática",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "4652": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por mayor de equipo, partes y piezas electrónicos y de telecomunicaciones",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "4653": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por mayor de maquinaria y equipo agropecuarios",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "4659": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por mayor de otros tipos de maquinaria y equipo n.c.p.",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "4662": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por mayor de metales y productos metalíferos",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "4664": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por mayor de productos químicos básicos, cauchos y plásticos en formas primarias y productos químicos de uso agropecuario",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "4665": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por mayor de desperdicios, desechos y chatarra",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "4669": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por mayor de otros productos n.c.p.",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "4690": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por mayor no especializado",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "4721": {
+   "agrupacion": "201",
+   "descripcion": "Comercio al por menor de productos agrícolas para el consumo en establecimientos especializados",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "4722": {
+   "agrupacion": "201",
+   "descripcion": "Comercio al por menor de leche, productos lácteos y huevos, en establecimientos especializados",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "4723": {
+   "agrupacion": "201",
+   "descripcion": "Comercio al por menor de carnes (incluye aves de corral), productos cárnicos, pescados y productos de mar, en establecimientos especializados",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "4729": {
+   "agrupacion": "201",
+   "descripcion": "Comercio al por menor de otros productos alimenticios n.c.p., en establecimientos especializados",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "4731": {
+   "agrupacion": "203",
+   "descripcion": "Comercio al por menor de combustible para automotores",
+   "tarifas": {
+    "2021": 13.8,
+    "2022": 13.8,
+    "2023": 13.8,
+    "2024": 13.8
+   }
+  },
+  "4732": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por menor de lubricantes (aceites, grasas), aditivos y productos de limpieza para vehículos automotores",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "4741": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por menor de computadores, equipos periféricos, programas de informática y equipos de telecomunicaciones en establecimientos especializados",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "4742": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por menor de equipos y aparatos de sonido y de video, en establecimientos especializados",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "4751": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por menor de productos textiles en establecimientos especializados",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "4753": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por menor de tapices, alfombras y recubrimientos para paredes y pisos en establecimientos especializados",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "4754": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por menor de electrodomésticos y gasodomésticos de uso doméstico, muebles y equipos de iluminación en establecimientos especializados",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "4755": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por menor de artículos y utensilios de uso doméstico en establecimientos especializados",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "4759": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por menor de otros artículos domésticos en establecimientos especializados",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "4762": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por menor de artículos deportivos, en establecimientos especializados",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "4769": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por menor de otros artículos culturales y de entretenimiento n.c.p. en establecimientos especializados",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "4771": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por menor de prendas de vestir y sus accesorios (incluye artículos de piel) en establecimientos especializados",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "4772": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por menor de todo tipo de calzado y artículos de cuero y sucedáneos del cuero en establecimientos especializados.",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "4774": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por menor de otros productos nuevos en establecimientos especializados",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "4775": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por menor de artículos de segunda mano",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "4782": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por menor de productos textiles, prendas de vestir y calzado, en puestos de venta móviles",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "4789": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por menor de otros productos en puestos de venta móviles",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "4911": {
+   "agrupacion": "301",
+   "descripcion": "Transporte férreo de pasajeros",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "4912": {
+   "agrupacion": "301",
+   "descripcion": "Transporte férreo de carga",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "4921": {
+   "agrupacion": "301",
+   "descripcion": "Transporte de pasajeros",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "4922": {
+   "agrupacion": "301",
+   "descripcion": "Transporte mixto",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "4923": {
+   "agrupacion": "301",
+   "descripcion": "Transporte de carga por carretera",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "4930": {
+   "agrupacion": "301",
+   "descripcion": "Transporte por tuberías",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "5011": {
+   "agrupacion": "301",
+   "descripcion": "Transporte de pasajeros marítimo y de cabotaje",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "5012": {
+   "agrupacion": "301",
+   "descripcion": "Transporte de carga marítimo y de cabotaje",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "5021": {
+   "agrupacion": "301",
+   "descripcion": "Transporte fluvial de pasajeros",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "5022": {
+   "agrupacion": "301",
+   "descripcion": "Transporte fluvial de carga",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "5111": {
+   "agrupacion": "301",
+   "descripcion": "Transporte aéreo nacional de pasajeros",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "5112": {
+   "agrupacion": "301",
+   "descripcion": "Transporte aéreo internacional de pasajeros",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "5121": {
+   "agrupacion": "301",
+   "descripcion": "Transporte aéreo nacional de carga",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "5122": {
+   "agrupacion": "301",
+   "descripcion": "Transporte aéreo internacional de carga",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "5210": {
+   "agrupacion": "304",
+   "descripcion": "Almacenamiento y depósito",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "5221": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de estaciones, vías y servicios complementarios para el transporte terrestre",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "5222": {
+   "agrupacion": "301",
+   "descripcion": "Actividades de puertos y servicios complementarios para el transporte acuático",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "5223": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de aeropuertos, servicios de navegación aérea y demás actividades conexas al transporte aéreo",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "5224": {
+   "agrupacion": "304",
+   "descripcion": "Manipulación de carga",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "5229": {
+   "agrupacion": "304",
+   "descripcion": "Otras actividades complementarias al transporte",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "5310": {
+   "agrupacion": "304",
+   "descripcion": "Actividades postales nacionales",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "5320": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de mensajería",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "5511": {
+   "agrupacion": "303",
+   "descripcion": "Alojamiento en hoteles",
+   "tarifas": {
+    "2021": 13.8,
+    "2022": 13.8,
+    "2023": 13.8,
+    "2024": 13.8
+   }
+  },
+  "5512": {
+   "agrupacion": "303",
+   "descripcion": "Alojamiento en aparta-hoteles",
+   "tarifas": {
+    "2021": 13.8,
+    "2022": 13.8,
+    "2023": 13.8,
+    "2024": 13.8
+   }
+  },
+  "5513": {
+   "agrupacion": "303",
+   "descripcion": "Alojamiento en centros vacacionales",
+   "tarifas": {
+    "2021": 13.8,
+    "2022": 13.8,
+    "2023": 13.8,
+    "2024": 13.8
+   }
+  },
+  "5514": {
+   "agrupacion": "303",
+   "descripcion": "Alojamiento rural",
+   "tarifas": {
+    "2021": 13.8,
+    "2022": 13.8,
+    "2023": 13.8,
+    "2024": 13.8
+   }
+  },
+  "5519": {
+   "agrupacion": "303",
+   "descripcion": "Otros tipos de alojamientos para visitantes",
+   "tarifas": {
+    "2021": 13.8,
+    "2022": 13.8,
+    "2023": 13.8,
+    "2024": 13.8
+   }
+  },
+  "5520": {
+   "agrupacion": "303",
+   "descripcion": "Actividades de zonas de camping y parques para vehículos recreacionales",
+   "tarifas": {
+    "2021": 13.8,
+    "2022": 13.8,
+    "2023": 13.8,
+    "2024": 13.8
+   }
+  },
+  "5530": {
+   "agrupacion": "303",
+   "descripcion": "Servicio por horas de alojamiento",
+   "tarifas": {
+    "2021": 13.8,
+    "2022": 13.8,
+    "2023": 13.8,
+    "2024": 13.8
+   }
+  },
+  "5590": {
+   "agrupacion": "303",
+   "descripcion": "Otros tipos de alojamiento n.c.p.",
+   "tarifas": {
+    "2021": 13.8,
+    "2022": 13.8,
+    "2023": 13.8,
+    "2024": 13.8
+   }
+  },
+  "5611": {
+   "agrupacion": "303",
+   "descripcion": "Expendio a la mesa de comidas preparadas",
+   "tarifas": {
+    "2021": 13.8,
+    "2022": 13.8,
+    "2023": 13.8,
+    "2024": 13.8
+   }
+  },
+  "5612": {
+   "agrupacion": "303",
+   "descripcion": "Expendio por autoservicio de comidas preparadas",
+   "tarifas": {
+    "2021": 13.8,
+    "2022": 13.8,
+    "2023": 13.8,
+    "2024": 13.8
+   }
+  },
+  "5613": {
+   "agrupacion": "303",
+   "descripcion": "Expendio de comidas preparadas en cafeterías",
+   "tarifas": {
+    "2021": 13.8,
+    "2022": 13.8,
+    "2023": 13.8,
+    "2024": 13.8
+   }
+  },
+  "5619": {
+   "agrupacion": "303",
+   "descripcion": "Otros tipos de expendio de comidas preparadas n.c.p.",
+   "tarifas": {
+    "2021": 13.8,
+    "2022": 13.8,
+    "2023": 13.8,
+    "2024": 13.8
+   }
+  },
+  "5621": {
+   "agrupacion": "303",
+   "descripcion": "Catering para eventos",
+   "tarifas": {
+    "2021": 13.8,
+    "2022": 13.8,
+    "2023": 13.8,
+    "2024": 13.8
+   }
+  },
+  "5629": {
+   "agrupacion": "303",
+   "descripcion": "Actividades de otros servicios de comidas",
+   "tarifas": {
+    "2021": 13.8,
+    "2022": 13.8,
+    "2023": 13.8,
+    "2024": 13.8
+   }
+  },
+  "5630": {
+   "agrupacion": "303",
+   "descripcion": "Expendio de bebidas alcohólicas para el consumo dentro del establecimiento",
+   "tarifas": {
+    "2021": 13.8,
+    "2022": 13.8,
+    "2023": 13.8,
+    "2024": 13.8
+   }
+  },
+  "5812": {
+   "agrupacion": "103",
+   "descripcion": "Edición de directorios y listas de correo",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "5813": {
+   "agrupacion": "301",
+   "descripcion": "Edición de periódicos, revistas y otras publicaciones periódicas",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "5819": {
+   "agrupacion": "103",
+   "descripcion": "Otros trabajos de edición",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "5820": {
+   "agrupacion": "103",
+   "descripcion": "Edición de programas de informática (software)",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "5911": {
+   "agrupacion": "103",
+   "descripcion": "Actividades de producción de películas cinematográficas, videos, programas, anuncios y comerciales de televisión (excepto programación de televisión)",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "5912": {
+   "agrupacion": "103",
+   "descripcion": "Actividades de postproducción de películas cinematográficas, videos, programas, anuncios y comerciales de televisión (excepto programación de televisión)",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "5913": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de distribución de películas cinematográficas, videos, programas, anuncios y comerciales de televisión",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "5914": {
+   "agrupacion": "302",
+   "descripcion": "Actividades de exhibición de películas cinematográficas y videos",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 6.9,
+    "2023": 6.9,
+    "2024": 6.9
+   }
+  },
+  "5920": {
+   "agrupacion": "103",
+   "descripcion": "Actividades de grabación de sonido y edición de música",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "6010": {
+   "agrupacion": "301",
+   "descripcion": "Actividades de programación y transmisión en el servicio de radiodifusión sonora",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "6110": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de telecomunicaciones alámbricas",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.98,
+    "2023": 10.3,
+    "2024": 10.62
+   }
+  },
+  "6120": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de telecomunicaciones inalámbricas",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.98,
+    "2023": 10.3,
+    "2024": 10.62
+   }
+  },
+  "6130": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de telecomunicación satelital",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "6190": {
+   "agrupacion": "304",
+   "descripcion": "Otras actividades de telecomunicaciones",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "6201": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de desarrollo de sistemas informáticos (planificación, análisis, diseño, programación, pruebas)",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "6202": {
+   "agrupacion": "302",
+   "descripcion": "Actividades de consultoría informática y actividades de administración de instalaciones informáticas",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 6.9,
+    "2023": 6.9,
+    "2024": 6.9
+   }
+  },
+  "6209": {
+   "agrupacion": "304",
+   "descripcion": "Otras actividades de tecnologías de información y actividades de servicios informáticos",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "6311": {
+   "agrupacion": "304",
+   "descripcion": "Procesamiento de datos, alojamiento (hosting) y actividades relacionadas",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "6312": {
+   "agrupacion": "304",
+   "descripcion": "Portales Web",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "6391": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de agencias de noticias",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "6399": {
+   "agrupacion": "304",
+   "descripcion": "Otras actividades de servicio de información n.c.p.",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "6411": {
+   "agrupacion": "401",
+   "descripcion": "Banca Central",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 14.0,
+    "2023": 14.0,
+    "2024": 14.0
+   }
+  },
+  "6412": {
+   "agrupacion": "401",
+   "descripcion": "Bancos comerciales",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 14.0,
+    "2023": 14.0,
+    "2024": 14.0
+   }
+  },
+  "6421": {
+   "agrupacion": "401",
+   "descripcion": "Actividades de las corporaciones financieras",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 14.0,
+    "2023": 14.0,
+    "2024": 14.0
+   }
+  },
+  "6422": {
+   "agrupacion": "401",
+   "descripcion": "Actividades de las compañías de financiamiento",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 14.0,
+    "2023": 14.0,
+    "2024": 14.0
+   }
+  },
+  "6423": {
+   "agrupacion": "401",
+   "descripcion": "Banca de segundo piso",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 14.0,
+    "2023": 14.0,
+    "2024": 14.0
+   }
+  },
+  "6424": {
+   "agrupacion": "401",
+   "descripcion": "Actividades de las cooperativas financieras",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 14.0,
+    "2023": 14.0,
+    "2024": 14.0
+   }
+  },
+  "6431": {
+   "agrupacion": "401",
+   "descripcion": "Fideicomisos, fondos y entidades financieras similares",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 14.0,
+    "2023": 14.0,
+    "2024": 14.0
+   }
+  },
+  "6491": {
+   "agrupacion": "401",
+   "descripcion": "Leasing financiero (arrendamiento financiero)",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 14.0,
+    "2023": 14.0,
+    "2024": 14.0
+   }
+  },
+  "6492": {
+   "agrupacion": "401",
+   "descripcion": "Actividades financieras de fondos de empleados y otras formas asociativas del sector solidario",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 14.0,
+    "2023": 14.0,
+    "2024": 14.0
+   }
+  },
+  "6493": {
+   "agrupacion": "401",
+   "descripcion": "Actividades de compra de cartera o factoring",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 14.0,
+    "2023": 14.0,
+    "2024": 14.0
+   }
+  },
+  "6494": {
+   "agrupacion": "401",
+   "descripcion": "Otras actividades de distribución de fondos",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 14.0,
+    "2023": 14.0,
+    "2024": 14.0
+   }
+  },
+  "6495": {
+   "agrupacion": "401",
+   "descripcion": "Instituciones especiales oficiales",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 14.0,
+    "2023": 14.0,
+    "2024": 14.0
+   }
+  },
+  "6496": {
+   "agrupacion": "401",
+   "descripcion": "Capitalización",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 14.0,
+    "2023": 14.0,
+    "2024": 14.0
+   }
+  },
+  "6511": {
+   "agrupacion": "401",
+   "descripcion": "Seguros generales",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 14.0,
+    "2023": 14.0,
+    "2024": 14.0
+   }
+  },
+  "6512": {
+   "agrupacion": "401",
+   "descripcion": "Seguros de vida",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 14.0,
+    "2023": 14.0,
+    "2024": 14.0
+   }
+  },
+  "6513": {
+   "agrupacion": "401",
+   "descripcion": "Reaseguros",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 14.0,
+    "2023": 14.0,
+    "2024": 14.0
+   }
+  },
+  "6515": {
+   "agrupacion": "401",
+   "descripcion": "Seguros de salud",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 14.0,
+    "2023": 14.0,
+    "2024": 14.0
+   }
+  },
+  "6521": {
+   "agrupacion": "401",
+   "descripcion": "Servicios de seguros sociales de salud",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 14.0,
+    "2023": 14.0,
+    "2024": 14.0
+   }
+  },
+  "6522": {
+   "agrupacion": "401",
+   "descripcion": "Servicios de seguros sociales en riesgos laborales",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 14.0,
+    "2023": 14.0,
+    "2024": 14.0
+   }
+  },
+  "6523": {
+   "agrupacion": "401",
+   "descripcion": "Servicios de seguros sociales en riesgos familia",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 14.0,
+    "2023": 14.0,
+    "2024": 14.0
+   }
+  },
+  "6532": {
+   "agrupacion": "401",
+   "descripcion": "Régimen de ahorro con solidaridad (RAIS)",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 14.0,
+    "2023": 14.0,
+    "2024": 14.0
+   }
+  },
+  "6612": {
+   "agrupacion": "304",
+   "descripcion": "Corretaje de valores y de contratos de productos básicos",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "6613": {
+   "agrupacion": "304",
+   "descripcion": "Otras actividades relacionadas con el mercado de valores",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "6614": {
+   "agrupacion": "401",
+   "descripcion": "Actividades de las sociedades de intermediación cambiaria y de servicios financieros especiales",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 14.0,
+    "2023": 14.0,
+    "2024": 14.0
+   }
+  },
+  "6615": {
+   "agrupacion": "401",
+   "descripcion": "Actividades de los profesionales de compra y venta de divisas",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 14.0,
+    "2023": 14.0,
+    "2024": 14.0
+   }
+  },
+  "6619": {
+   "agrupacion": "401",
+   "descripcion": "Otras actividades auxiliares de las actividades de servicios financieros n.c.p.",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 14.0,
+    "2023": 14.0,
+    "2024": 14.0
+   }
+  },
+  "6621": {
+   "agrupacion": "401",
+   "descripcion": "Actividades de agentes y corredores de seguros",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 14.0,
+    "2023": 14.0,
+    "2024": 14.0
+   }
+  },
+  "6629": {
+   "agrupacion": "304",
+   "descripcion": "Evaluación de riesgos y daños, y otras actividades de servicios auxiliares",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "6630": {
+   "agrupacion": "401",
+   "descripcion": "Actividades de administración de fondos",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 14.0,
+    "2023": 14.0,
+    "2024": 14.0
+   }
+  },
+  "6810": {
+   "agrupacion": "304",
+   "descripcion": "Actividades inmobiliarias realizadas con bienes propios o arrendados",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "6820": {
+   "agrupacion": "304",
+   "descripcion": "Actividades inmobiliarias realizadas a cambio de una retribución o por contrata",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "7310": {
+   "agrupacion": "304",
+   "descripcion": "Publicidad",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "7420": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de fotografía",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "7500": {
+   "agrupacion": "304",
+   "descripcion": "Actividades veterinarias",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "7710": {
+   "agrupacion": "304",
+   "descripcion": "Alquiler y arrendamiento de vehículos automotores",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "7721": {
+   "agrupacion": "304",
+   "descripcion": "Alquiler y arrendamiento de equipo recreativo y deportivo",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "7722": {
+   "agrupacion": "304",
+   "descripcion": "Alquiler de videos y discos",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "7729": {
+   "agrupacion": "304",
+   "descripcion": "Alquiler y arrendamiento de otros efectos personales y enseres domésticos n.c.p.",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "7730": {
+   "agrupacion": "304",
+   "descripcion": "Alquiler y arrendamiento de otros tipos de maquinaria, equipo y bienes tangibles n.c.p.",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "7740": {
+   "agrupacion": "304",
+   "descripcion": "Arrendamiento de propiedad intelectual y productos similares, excepto obras protegidas por derechos de autor",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "7810": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de agencias de gestión y colocación de empleo",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "7820": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de empresas de servicios temporales",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "7830": {
+   "agrupacion": "304",
+   "descripcion": "Otras actividades de provisión de talento humano",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "7911": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de las agencias de viaje",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "7912": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de operadores turísticos",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "7990": {
+   "agrupacion": "304",
+   "descripcion": "Otros servicios de reserva y actividades relacionadas",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "8010": {
+   "agrupacion": "303",
+   "descripcion": "Actividades de seguridad privada",
+   "tarifas": {
+    "2021": 13.8,
+    "2022": 13.8,
+    "2023": 13.8,
+    "2024": 13.8
+   }
+  },
+  "8020": {
+   "agrupacion": "303",
+   "descripcion": "Actividades de servicios de sistemas de seguridad",
+   "tarifas": {
+    "2021": 13.8,
+    "2022": 13.8,
+    "2023": 13.8,
+    "2024": 13.8
+   }
+  },
+  "8030": {
+   "agrupacion": "303",
+   "descripcion": "Actividades de detectives e investigadores privados",
+   "tarifas": {
+    "2021": 13.8,
+    "2022": 13.8,
+    "2023": 13.8,
+    "2024": 13.8
+   }
+  },
+  "8110": {
+   "agrupacion": "304",
+   "descripcion": "Actividades combinadas de apoyo a instalaciones",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "8121": {
+   "agrupacion": "304",
+   "descripcion": "Limpieza general interior de edificios",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "8129": {
+   "agrupacion": "304",
+   "descripcion": "Otras actividades de limpieza de edificios e instalaciones industriales",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "8130": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de paisajismo y servicios de mantenimiento conexos",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "8211": {
+   "agrupacion": "304",
+   "descripcion": "Actividades combinadas de servicios administrativos de oficina",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "8219": {
+   "agrupacion": "304",
+   "descripcion": "Fotocopiado, preparación de documentos y otras actividades especializadas de apoyo a oficina",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "8220": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de centros de llamadas (Call center)",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "8230": {
+   "agrupacion": "304",
+   "descripcion": "Organización de convenciones y eventos comerciales",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "8291": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de agencias de cobranza y oficinas de calificación crediticia",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "8292": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de envase y empaque",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "8299": {
+   "agrupacion": "304",
+   "descripcion": "Otras actividades de servicio de apoyo a las empresas n.c.p.",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "8511": {
+   "agrupacion": "305",
+   "descripcion": "Educación de la primera infancia",
+   "tarifas": {
+    "2021": 7.0,
+    "2022": 7.0,
+    "2023": 7.0,
+    "2024": 7.0
+   }
+  },
+  "8512": {
+   "agrupacion": "305",
+   "descripcion": "Educación preescolar",
+   "tarifas": {
+    "2021": 7.0,
+    "2022": 7.0,
+    "2023": 7.0,
+    "2024": 7.0
+   }
+  },
+  "8513": {
+   "agrupacion": "305",
+   "descripcion": "Educación básica primaria",
+   "tarifas": {
+    "2021": 7.0,
+    "2022": 7.0,
+    "2023": 7.0,
+    "2024": 7.0
+   }
+  },
+  "8521": {
+   "agrupacion": "305",
+   "descripcion": "Educación básica secundaria",
+   "tarifas": {
+    "2021": 7.0,
+    "2022": 7.0,
+    "2023": 7.0,
+    "2024": 7.0
+   }
+  },
+  "8522": {
+   "agrupacion": "305",
+   "descripcion": "Educación media académica",
+   "tarifas": {
+    "2021": 7.0,
+    "2022": 7.0,
+    "2023": 7.0,
+    "2024": 7.0
+   }
+  },
+  "8530": {
+   "agrupacion": "305",
+   "descripcion": "Establecimientos que combinan diferentes niveles de educación inicial, preescolar, básica primaria, básica secundaria y media",
+   "tarifas": {
+    "2021": 7.0,
+    "2022": 7.0,
+    "2023": 7.0,
+    "2024": 7.0
+   }
+  },
+  "8541": {
+   "agrupacion": "304",
+   "descripcion": "Educación técnica profesional",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "8542": {
+   "agrupacion": "304",
+   "descripcion": "Educación tecnológica",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "8543": {
+   "agrupacion": "304",
+   "descripcion": "Educación de instituciones universitarias o de escuelas tecnológicas",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "8544": {
+   "agrupacion": "304",
+   "descripcion": "Educación de universidades",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "8551": {
+   "agrupacion": "304",
+   "descripcion": "Formación para el trabajo",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "8552": {
+   "agrupacion": "304",
+   "descripcion": "Enseñanza deportiva y recreativa",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "8553": {
+   "agrupacion": "304",
+   "descripcion": "Enseñanza cultural",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "8559": {
+   "agrupacion": "304",
+   "descripcion": "Otros tipos de educación n.c.p.",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "85591": {
+   "agrupacion": "304",
+   "descripcion": "Educación académica no formal (excepto programas de educación básica primaria, básica secundaria y media no gradual con fines de validación)",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "85592": {
+   "agrupacion": "304",
+   "descripcion": "Educación académica no formal impartida mediante programas de educación básica primaria, básica secundaria y media no gradual con fines de validación",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "8560": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de apoyo a la educación",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "8610": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de hospitales y clínicas, con internación",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "8720": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de atención residencial, para el cuidado de pacientes con retardo mental, enfermedad mental y consumo de sustancias psicoactivas",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "8730": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de atención en instituciones para el cuidado de personas mayores y/o discapacitadas",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "8790": {
+   "agrupacion": "304",
+   "descripcion": "Otras actividades de atención en instituciones con alojamiento",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "8810": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de asistencia social sin alojamiento para personas mayores y discapacitadas",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "8891": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de guarderías para niños y niñas",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "8899": {
+   "agrupacion": "304",
+   "descripcion": "Otras actividades de asistencia social n.c.p",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "9321": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de parques de atracciones y parques temáticos",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "9411": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de asociaciones empresariales y de empleadores",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "9499": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de otras asociaciones n.c.p.",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "9511": {
+   "agrupacion": "304",
+   "descripcion": "Mantenimiento y reparación de computadores y de equipo periférico",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "9512": {
+   "agrupacion": "304",
+   "descripcion": "Mantenimiento y reparación de equipos de comunicación",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "9521": {
+   "agrupacion": "304",
+   "descripcion": "Mantenimiento y reparación de aparatos electrónicos de consumo",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "9522": {
+   "agrupacion": "304",
+   "descripcion": "Mantenimiento y reparación de aparatos domésticos y equipos domésticos y de jardinería",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "9523": {
+   "agrupacion": "304",
+   "descripcion": "Reparación de calzado y artículos de cuero",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "9524": {
+   "agrupacion": "304",
+   "descripcion": "Reparación de muebles y accesorios para el hogar",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "9529": {
+   "agrupacion": "304",
+   "descripcion": "Mantenimiento y reparación de otros efectos personales y enseres domésticos",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "9601": {
+   "agrupacion": "304",
+   "descripcion": "Lavado y limpieza, incluso la limpieza en seco, de productos textiles y de piel",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "9602": {
+   "agrupacion": "304",
+   "descripcion": "Peluquería y otros tratamientos de belleza",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "9603": {
+   "agrupacion": "304",
+   "descripcion": "Pompas fúnebres y actividades relacionadas",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "9609": {
+   "agrupacion": "304",
+   "descripcion": "Otras actividades de servicios personales n.c.p.",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "10201": {
+   "agrupacion": "101",
+   "descripcion": "Procesamiento y conservación de frutas, legumbres, hortalizas y tubérculos (excepto elaboración de jugos de frutas)",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "10202": {
+   "agrupacion": "103",
+   "descripcion": "Elaboración de jugos de frutas",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "10401": {
+   "agrupacion": "101",
+   "descripcion": "Elaboración de productos lácteos (excepto bebidas)",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "10402": {
+   "agrupacion": "103",
+   "descripcion": "Elaboración de bebidas lácteas",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "14201": {
+   "agrupacion": "101",
+   "descripcion": "Fabricación de prendas de vestir de piel",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "14202": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de artículos de piel (excepto prendas de vestir)",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "14301": {
+   "agrupacion": "101",
+   "descripcion": "Fabricación de prendas de vestir de punto y ganchillo",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "14302": {
+   "agrupacion": "103",
+   "descripcion": "Fabricación de artículos de punto y ganchillo (excepto prendas de vestir)",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "35201": {
+   "agrupacion": "103",
+   "descripcion": "Producción de gas",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "35202": {
+   "agrupacion": "304",
+   "descripcion": "Distribución de combustibles gaseosos por tuberías",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "36001": {
+   "agrupacion": "103",
+   "descripcion": "Captación y tratamiento de agua",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "36002": {
+   "agrupacion": "304",
+   "descripcion": "Distribución de agua",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "39001": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de saneamiento ambiental y otros servicios de gestión de desechos (excepto los servicios prestados por contratistas de construcción, constructores y urbanizadores)",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "39002": {
+   "agrupacion": "302",
+   "descripcion": "Actividades de saneamiento ambiental y otros de gestión de desechos prestados por contratistas de construcción, constructores y urbanizadores",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 6.9,
+    "2023": 6.9,
+    "2024": 6.9
+   }
+  },
+  "45411": {
+   "agrupacion": "202",
+   "descripcion": "Comercio de motocicletas",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 6.9,
+    "2023": 6.9,
+    "2024": 6.9
+   }
+  },
+  "45412": {
+   "agrupacion": "204",
+   "descripcion": "Comercio de partes, piezas y accesorios de motocicletas",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "46201": {
+   "agrupacion": "201",
+   "descripcion": "Comercio al por mayor de materias primas agrícolas en bruto (alimentos)",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "46202": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por mayor de materias primas pecuarias y animales vivos",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "46321": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por mayor de bebidas y tabaco (diferentes a licores y cigarrillos)",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "46322": {
+   "agrupacion": "203",
+   "descripcion": "Comercio al por mayor de licores y cigarrillos",
+   "tarifas": {
+    "2021": 13.8,
+    "2022": 13.8,
+    "2023": 13.8,
+    "2024": 13.8
+   }
+  },
+  "46451": {
+   "agrupacion": "201",
+   "descripcion": "Comercio al por mayor de productos farmacéuticos y medicinales",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "46452": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por mayor de productos cosméticos y de tocador (excepto productos farmacéuticos y medicinales)",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "46491": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por mayor de otros utensilios domésticos n.c.p. (excepto joyas)",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "46492": {
+   "agrupacion": "203",
+   "descripcion": "Venta de joyas",
+   "tarifas": {
+    "2021": 13.8,
+    "2022": 13.8,
+    "2023": 13.8,
+    "2024": 13.8
+   }
+  },
+  "46611": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por mayor de combustibles sólidos, líquidos, gaseosos y productos conexos (excepto combustibles derivados del petróleo)",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "46612": {
+   "agrupacion": "203",
+   "descripcion": "Comercio al por mayor de combustibles derivados del petróleo",
+   "tarifas": {
+    "2021": 13.8,
+    "2022": 13.8,
+    "2023": 13.8,
+    "2024": 13.8
+   }
+  },
+  "46631": {
+   "agrupacion": "202",
+   "descripcion": "Comercio al por mayor de materiales de construcción",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 6.9,
+    "2023": 6.9,
+    "2024": 6.9
+   }
+  },
+  "46632": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por mayor de artículos de ferretería, pinturas, productos de vidrio, equipo y materiales de fontanería y calefacción",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "47111": {
+   "agrupacion": "201",
+   "descripcion": "Comercio al por menor en establecimientos no especializados con surtido compuesto principalmente por alimentos, bebidas no alcohólicas o tabaco (excepto cigarrillos)",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "47112": {
+   "agrupacion": "203",
+   "descripcion": "Comercio al por menor en establecimientos no especializados con surtido compuesto principalmente por licores y cigarrillos",
+   "tarifas": {
+    "2021": 13.8,
+    "2022": 13.8,
+    "2023": 13.8,
+    "2024": 13.8
+   }
+  },
+  "47191": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por menor en establecimientos no especializados, con surtido compuesto principalmente por productos de bebidas alcohólicas y cigarrillos",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "47192": {
+   "agrupacion": "201",
+   "descripcion": "Comercio al por menor en establecimientos no especializados, con surtido compuesto principalmente por drogas, medicamentos, textos escolares, libros y cuadernos.",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "47241": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por menor de bebidas y productos del tabaco, en establecimientos especializados (excepto licores y cigarrillos)",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "47242": {
+   "agrupacion": "203",
+   "descripcion": "Comercio al por menor de licores y cigarrillos",
+   "tarifas": {
+    "2021": 13.8,
+    "2022": 13.8,
+    "2023": 13.8,
+    "2024": 13.8
+   }
+  },
+  "47521": {
+   "agrupacion": "202",
+   "descripcion": "Comercio al por menor de materiales de construcción",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 6.9,
+    "2023": 6.9,
+    "2024": 6.9
+   }
+  },
+  "47522": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por menor de artículos de ferretería, pinturas y productos de vidrio en establecimientos especializados (excepto materiales de construcción)",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "47611": {
+   "agrupacion": "201",
+   "descripcion": "Comercio al por menor y al por mayor de libros, textos escolares y cuadernos",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "47612": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por menor de periódicos, materiales y artículos de papelería y escritorio, en establecimientos especializados (excepto libros, textos escolares y cuadernos)",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "47731": {
+   "agrupacion": "201",
+   "descripcion": "Comercio al por menor de productos farmacéuticos y medicinales en establecimientos especializados",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "47732": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por menor de productos cosméticos y artículos de tocador en establecimientos especializados (excepto productos farmacéuticos y medicinales)",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "47811": {
+   "agrupacion": "201",
+   "descripcion": "Comercio al por menor de alimentos en puestos de venta móviles",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "47812": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por menor de bebidas y tabaco en puestos de venta móviles (excepto licores y cigarrillos)",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "47813": {
+   "agrupacion": "203",
+   "descripcion": "Comercio al por menor de cigarrillos y licores en puestos de venta móviles",
+   "tarifas": {
+    "2021": 13.8,
+    "2022": 13.8,
+    "2023": 13.8,
+    "2024": 13.8
+   }
+  },
+  "47911": {
+   "agrupacion": "201",
+   "descripcion": "Comercio al por menor de alimentos y productos agrícolas en bruto; venta de textos escolares y libros (incluye cuadernos escolares); venta de drogas y medicamentos realizado a través de internet",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "47912": {
+   "agrupacion": "202",
+   "descripcion": "Comercio al por menor y al por mayor de madera y materiales para construcción; venta de automotores (incluidas motocicletas) realizado a través de internet",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 6.9,
+    "2023": 6.9,
+    "2024": 6.9
+   }
+  },
+  "47913": {
+   "agrupacion": "203",
+   "descripcion": "Comercio al por menor de cigarrillos y licores; venta de combustibles derivados del petróleo y venta de joyas realizado a través de internet",
+   "tarifas": {
+    "2021": 13.8,
+    "2022": 13.8,
+    "2023": 13.8,
+    "2024": 13.8
+   }
+  },
+  "47914": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por menor de demás productos n.c.p. realizado a través de internet",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "47921": {
+   "agrupacion": "201",
+   "descripcion": "Comercio al por menor de alimentos y productos agrícolas en bruto; venta de textos escolares y libros (incluye cuadernos escolares); venta de drogas y medicamentos realizado a través de casas de venta o por correo",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "47922": {
+   "agrupacion": "202",
+   "descripcion": "Comercio al por menor y al por mayor de madera y materiales para construcción; venta de automotores (incluidas motocicletas) realizado a través de casas de venta o por correo",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 6.9,
+    "2023": 6.9,
+    "2024": 6.9
+   }
+  },
+  "47923": {
+   "agrupacion": "203",
+   "descripcion": "Comercio al por menor de cigarrillos y licores; venta de combustibles derivados del petróleo y venta de joyas realizado a través de casas de venta o por correo",
+   "tarifas": {
+    "2021": 13.8,
+    "2022": 13.8,
+    "2023": 13.8,
+    "2024": 13.8
+   }
+  },
+  "47924": {
+   "agrupacion": "204",
+   "descripcion": "Comercio al por menor de demás productos n.c.p. realizado a través de casas de venta o por correo",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "47991": {
+   "agrupacion": "201",
+   "descripcion": "Otros tipos de comercio al por menor no realizado en establecimientos, puestos de venta o mercados de textos escolares y libros (incluye cuadernos escolares); venta de drogas y medicamentos",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "47992": {
+   "agrupacion": "202",
+   "descripcion": "Otros tipos de comercio al por menor no realizado en establecimientos, puestos de venta o mercados de materiales para construcción; venta de automotores (incluidas motocicletas)",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 6.9,
+    "2023": 6.9,
+    "2024": 6.9
+   }
+  },
+  "47993": {
+   "agrupacion": "203",
+   "descripcion": "Otros tipos de comercio al por menor no realizado en establecimientos, puestos de venta o mercados de cigarrillos y licores; venta de combustibles derivados del petróleo y venta de joyas",
+   "tarifas": {
+    "2021": 13.8,
+    "2022": 13.8,
+    "2023": 13.8,
+    "2024": 13.8
+   }
+  },
+  "47994": {
+   "agrupacion": "204",
+   "descripcion": "Otros tipos de comercio al por menor no realizado en establecimientos, puestos de venta o mercados de demás productos n.c.p.",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "58111": {
+   "agrupacion": "301",
+   "descripcion": "Servicio de edición de libros",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "58112": {
+   "agrupacion": "104",
+   "descripcion": "Edición y publicación de libros",
+   "tarifas": {
+    "2021": 8.0,
+    "2022": 8.0,
+    "2023": 8.0,
+    "2024": 8.0
+   }
+  },
+  "58113": {
+   "agrupacion": "101",
+   "descripcion": "Edición y publicación de libros (Tarifa especial para los contribuyentes que cumplen condiciones del Acuerdo 98 de 2003)",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "60201": {
+   "agrupacion": "301",
+   "descripcion": "Actividades de programación de televisión",
+   "tarifas": {
+    "2021": 4.14,
+    "2022": 4.14,
+    "2023": 4.14,
+    "2024": 4.14
+   }
+  },
+  "60202": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de transmisión de televisión",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "64991": {
+   "agrupacion": "401",
+   "descripcion": "Otras actividades de servicio financiero, excepto las de seguros y pensiones n.c.p.",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 14.0,
+    "2023": 14.0,
+    "2024": 14.0
+   }
+  },
+  "64992": {
+   "agrupacion": "204",
+   "descripcion": "Actividades comerciales de las casas de empeño o compraventa",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 11.04,
+    "2023": 11.04,
+    "2024": 11.04
+   }
+  },
+  "64993": {
+   "agrupacion": "303",
+   "descripcion": "Servicios de las casas de empeño o compraventas",
+   "tarifas": {
+    "2021": 13.8,
+    "2022": 13.8,
+    "2023": 13.8,
+    "2024": 13.8
+   }
+  },
+  "66111": {
+   "agrupacion": "401",
+   "descripcion": "Administración de mercados financieros (excepto actividades de las bolsas de valores)",
+   "tarifas": {
+    "2021": 11.04,
+    "2022": 14.0,
+    "2023": 14.0,
+    "2024": 14.0
+   }
+  },
+  "66112": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de las bolsas de valores",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "69101": {
+   "agrupacion": "302",
+   "descripcion": "Actividades jurídicas como consultoría profesional",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 8.66,
+    "2023": 8.66,
+    "2024": 8.66
+   }
+  },
+  "69102": {
+   "agrupacion": "304",
+   "descripcion": "Actividades jurídicas en el ejercicio de una profesión liberal",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 7.66,
+    "2023": 7.66,
+    "2024": 7.66
+   }
+  },
+  "69201": {
+   "agrupacion": "302",
+   "descripcion": "Actividades de contabilidad, teneduría de libros, auditoría financiera y asesoría tributaria como consultoría profesional",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 8.66,
+    "2023": 8.66,
+    "2024": 8.66
+   }
+  },
+  "69202": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de contabilidad, teneduría de libros, auditoría financiera y asesoría tributaria en el ejercicio de una profesión liberal",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 7.66,
+    "2023": 7.66,
+    "2024": 7.66
+   }
+  },
+  "70101": {
+   "agrupacion": "302",
+   "descripcion": "Actividades de administración empresarial como consultoría profesional",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 8.66,
+    "2023": 8.66,
+    "2024": 8.66
+   }
+  },
+  "70102": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de administración empresarial en el ejercicio de una profesión liberal",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 7.66,
+    "2023": 7.66,
+    "2024": 7.66
+   }
+  },
+  "70201": {
+   "agrupacion": "302",
+   "descripcion": "Actividades de consultoría de gestión",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 8.66,
+    "2023": 8.66,
+    "2024": 8.66
+   }
+  },
+  "70202": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de gestión en el ejercicio de una profesión liberal",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 7.66,
+    "2023": 7.66,
+    "2024": 7.66
+   }
+  },
+  "71111": {
+   "agrupacion": "302",
+   "descripcion": "Actividades de arquitectura",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 8.66,
+    "2023": 8.66,
+    "2024": 8.66
+   }
+  },
+  "71112": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de arquitectura en ejercicio de una profesión liberal",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 7.66,
+    "2023": 7.66,
+    "2024": 7.66
+   }
+  },
+  "71121": {
+   "agrupacion": "302",
+   "descripcion": "Actividades de ingeniería y otras actividades conexas de consultoría técnica",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 8.66,
+    "2023": 8.66,
+    "2024": 8.66
+   }
+  },
+  "71122": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de ingeniería y otras actividades conexas de consultoría técnica en ejercicio de una profesión liberal",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 7.66,
+    "2023": 7.66,
+    "2024": 7.66
+   }
+  },
+  "71201": {
+   "agrupacion": "302",
+   "descripcion": "Ensayos y análisis técnicos como consultoría profesional",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 8.66,
+    "2023": 8.66,
+    "2024": 8.66
+   }
+  },
+  "71202": {
+   "agrupacion": "304",
+   "descripcion": "Ensayos y análisis técnicos como consultoría profesional en el ejercicio de una profesión liberal",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 7.66,
+    "2023": 7.66,
+    "2024": 7.66
+   }
+  },
+  "72101": {
+   "agrupacion": "302",
+   "descripcion": "Investigaciones y desarrollo experimental en el campo de las ciencias naturales y la ingeniería como consultoría profesional",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 8.66,
+    "2023": 8.66,
+    "2024": 8.66
+   }
+  },
+  "72102": {
+   "agrupacion": "304",
+   "descripcion": "Investigaciones y desarrollo experimental en el campo de las ciencias naturales y la ingeniería en el ejercicio de una profesión liberal",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 7.66,
+    "2023": 7.66,
+    "2024": 7.66
+   }
+  },
+  "72201": {
+   "agrupacion": "302",
+   "descripcion": "Investigaciones y desarrollo experimental en el campo de las ciencias sociales y las humanidades como consultoría profesional",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 8.66,
+    "2023": 8.66,
+    "2024": 8.66
+   }
+  },
+  "72202": {
+   "agrupacion": "304",
+   "descripcion": "Investigaciones y desarrollo experimental en el campo de las ciencias sociales y las humanidades en el ejercicio de una profesión liberal",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 7.66,
+    "2023": 7.66,
+    "2024": 7.66
+   }
+  },
+  "73201": {
+   "agrupacion": "302",
+   "descripcion": "Estudios de mercado y realización de encuestas de opinión pública como consultoría profesional",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 8.66,
+    "2023": 8.66,
+    "2024": 8.66
+   }
+  },
+  "73202": {
+   "agrupacion": "304",
+   "descripcion": "Estudios de mercado y realización de encuestas de opinión pública en el ejercicio de una profesión liberal",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 7.66,
+    "2023": 7.66,
+    "2024": 7.66
+   }
+  },
+  "74101": {
+   "agrupacion": "302",
+   "descripcion": "Actividades especializadas de diseño como consultoría profesional",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 8.66,
+    "2023": 8.66,
+    "2024": 8.66
+   }
+  },
+  "74102": {
+   "agrupacion": "304",
+   "descripcion": "Actividades especializadas de diseño en el ejercicio de una profesión liberal",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 7.66,
+    "2023": 7.66,
+    "2024": 7.66
+   }
+  },
+  "74901": {
+   "agrupacion": "302",
+   "descripcion": "Otras actividades profesionales, científicas y técnicas n.c.p. como consultoría profesional (incluye actividades de periodistas)",
+   "tarifas": {
+    "2021": 6.9,
+    "2022": 8.66,
+    "2023": 8.66,
+    "2024": 8.66
+   }
+  },
+  "74902": {
+   "agrupacion": "304",
+   "descripcion": "Otras actividades profesionales, científicas y técnicas n.c.p. en el ejercicio de una profesión liberal",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 7.66,
+    "2023": 7.66,
+    "2024": 7.66
+   }
+  },
+  "8523": {
+   "agrupacion": "305",
+   "descripcion": "Educación media técnica",
+   "tarifas": {
+    "2021": 7.0,
+    "2022": 7.0,
+    "2023": 7.0,
+    "2024": 7.0
+   }
+  },
+  "85232": {
+   "agrupacion": "304",
+   "descripcion": "Educación de formación laboral",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   },
+   "compuesto_de": "85232/8551"
+  },
+  "86211": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de la práctica médica, sin internación (excepto actividades de promoción y prevención que realicen las entidades e instituciones promotoras y prestadoras de servicios de salud de naturaleza pública o privada, con recursos que provengan del Sistema General de Seguridad Social en Salud.)",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "86221": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de la práctica odontológica, sin internación (excepto actividades de promoción y prevención que realicen las entidades e instituciones promotoras y prestadoras de servicios de salud de naturaleza pública o privada, con recursos que provengan del Sistema General de Seguridad Social en Salud.)",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "86911": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de apoyo diagnóstico (excepto actividades de promoción y prevención que realicen las entidades e instituciones promotoras y prestadoras de servicios de salud de naturaleza pública o privada, con recursos que provengan del Sistema General de Seguridad Social en Salud.)",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "86921": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de apoyo terapéutico (excepto actividades de promoción y prevención que realicen las entidades e instituciones promotoras y prestadoras de servicios de salud de naturaleza pública o privada, con recursos que provengan del Sistema General de Seguridad Social en Salud.)",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "86991": {
+   "agrupacion": "304",
+   "descripcion": "Otras actividades de atención de la salud humana (excepto actividades de promoción y prevención que realicen las entidades e instituciones promotoras y prestadoras de servicios de salud de naturaleza pública o privada, con recursos que provengan del Sistema General de Seguridad Social en Salud.)",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "87101": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de atención residencial medicalizada de tipo general (excepto actividades de promoción y prevención que realicen las entidades e instituciones promotoras y prestadoras de servicios de salud de naturaleza pública o privada, con recursos que provengan del Sistema General de Seguridad Social en Salud.)",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "92001": {
+   "agrupacion": "304",
+   "descripcion": "Actividades de juegos de destreza, habilidad, conocimiento y fuerza",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "93291": {
+   "agrupacion": "304",
+   "descripcion": "Otras actividades recreativas y de esparcimiento n.c.p. (excepto juegos de suerte y azar, discotecas y similares )",
+   "tarifas": {
+    "2021": 9.66,
+    "2022": 9.66,
+    "2023": 9.66,
+    "2024": 9.66
+   }
+  },
+  "5330": {
+   "agrupacion": "304",
+   "descripcion": "Servicio de pedido, compra, distribución y entrega de productos a través de plataformas o aplicaciones de contacto y que utilizan una red de domiciliarios",
+   "tarifas": {
+    "2021": null,
+    "2022": 10.14,
+    "2023": 10.63,
+    "2024": 11.04
+   }
+  }
+ },
+ "no_gravadas": {
+  "111": "Cultivo de cereales (excepto arroz), legumbres y semillas oleaginosas",
+  "112": "Cultivo de arroz",
+  "113": "Cultivo de hortalizas, raíces y tubérculos",
+  "114": "Cultivo de tabaco",
+  "115": "Cultivo de plantas textiles",
+  "119": "Otros cultivos transitorios n.c.p.",
+  "121": "Cultivo de frutas tropicales y subtropicales",
+  "122": "Cultivo de plátano y banano",
+  "123": "Cultivo de café",
+  "124": "Cultivo de caña de azúcar",
+  "125": "Cultivo de flor de corte",
+  "126": "Cultivo de palma para aceite (palma africana) y otros frutos oleaginosos",
+  "127": "Cultivo de plantas con las que se prepararan bebidas",
+  "128": "Cultivo de especias y de plantas aromáticas y medicinales",
+  "129": "Otros cultivos permanentes n.c.p.",
+  "130": "Propagación de plantas (actividades de los viveros, excepto viveros forestales)",
+  "141": "Cría de ganado bovino y bufalino",
+  "142": "Cría de caballos y otros equinos",
+  "143": "Cría de ovejas y cabras",
+  "144": "Cría de ganado porcino",
+  "145": "Cría de aves de corral",
+  "149": "Cría de otros animales n.c.p.",
+  "150": "Explotación primaria mixta (agrícola y pecuaria)",
+  "163": "Actividades posteriores a la cosecha",
+  "170": "Caza ordinaria y mediante trampas y actividades de servicios conexas",
+  "210": "Silvicultura y otras actividades forestales",
+  "220": "Extracción de madera",
+  "230": "Recolección de productos forestales diferentes a la madera",
+  "311": "Pesca marítima",
+  "312": "Pesca de agua dulce",
+  "321": "Acuicultura marítima",
+  "322": "Acuicultura de agua dulce",
+  "6531": "Régimen de prima media con prestación definida (RPM)",
+  "8411": "Actividades legislativas de la administración pública",
+  "8412": "Actividades ejecutivas de la administración pública",
+  "8413": "Regulación de las actividades de organismos que prestan servicios de salud, educativos, culturales y otros servicios sociales, excepto servicios de seguridad social",
+  "8414": "Actividades reguladoras y facilitadoras de la actividad económica",
+  "8415": "Actividades de los órganos de control y otras instituciones.",
+  "8421": "Relaciones exteriores",
+  "8422": "Actividades de defensa",
+  "8423": "Orden público y actividades de seguridad publica",
+  "8424": "Administración de justicia",
+  "8430": "Actividades de planes de Seguridad Social de afiliación obligatoria",
+  "9001": "Creación literaria",
+  "9002": "Creación musical",
+  "9003": "Creación teatral",
+  "9004": "Creación audiovisual",
+  "9005": "Artes plásticas y visuales",
+  "9006": "Actividades teatrales",
+  "9007": "Actividades de espectáculos musicales en vivo",
+  "9008": "Otras actividades de espectáculos en vivo n.c.p",
+  "9101": "Actividades de Bibliotecas y archivos",
+  "9102": "Actividades y funcionamiento de museos, conservación de edificios y sitios históricos",
+  "9103": "Actividades de jardines botánicos, zoológicos y reservas naturales",
+  "9311": "Gestión de instalaciones deportivas",
+  "9312": "Actividades de clubes deportivos",
+  "9319": "Otras actividades deportivas",
+  "9412": "Actividades de asociaciones profesionales y gremiales sin ánimo de lucro",
+  "9420": "Actividades de sindicatos",
+  "9491": "Actividades de asociaciones religiosas",
+  "9492": "Actividades de partidos políticos",
+  "9700": "Actividades de los hogares individuales como empleadores de personal doméstico",
+  "9810": "Actividades no diferenciadas de los hogares individuales como productores de bienes para uso propio",
+  "9820": "Actividades no diferenciadas de los hogares individuales como productores de servicios para uso propio",
+  "9900": "Actividades de organizaciones y entidades extraterritoriales signatarios de la Convención de Viena"
+ }
+}

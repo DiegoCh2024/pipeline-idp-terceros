@@ -707,6 +707,155 @@ def hallazgos_tributarios(tramite):
     return evaluar_reglas_tributarias(tipo_persona_del_tramite(tramite), codigos)
 
 
+# =====================================================================
+# ICA DE BOGOTÁ POR LLAVE CIIU
+# =====================================================================
+# Tarifas: listado oficial de actividades y tarifas de la Secretaría Distrital de Hacienda de Bogotá
+# (Acuerdo 65 de 2002, art. 3, modificado por los Acuerdos 780 de 2020 y 816 de 2021; CIIU Rev. 4 adoptada por
+# la Resolución SDH-000265 de 2021). La tabla se genera con scripts/generar_tarifas_ica.py y vive en
+# src/idp_terceros/datos/tarifas_ica_bogota.json: no es un valor fijo dentro del código (principio 0.2).
+# Límites que conviene tener presentes:
+#   - El listado publica tarifas de 2021 a 2024. Para un año posterior se usa la última publicada y se avisa.
+#   - La llave es el CIIU, pero Bogotá desagrega 50 códigos en varios de cinco dígitos (p. ej. 1020 -> 10201,
+#     10202) y en 40 de ellos las tarifas difieren: con el CIIU del RUT no basta y el resultado es AMBIGUA.
+#   - El impuesto se causa por la actividad que se ejerce en Bogotá; el RUT solo permite inferirlo por la
+#     ciudad de su dirección. Fuera de Bogotá, el campo sigue siendo manual.
+#   - Solo se consulta la actividad principal del RUT (el prototipo no extrae las secundarias).
+CIUDAD_ICA_INTERPRETABLE = "BOGOTA"
+_TARIFAS_ICA_BOGOTA = {}  # caché de la tabla
+
+
+def _cargar_tarifas_ica_bogota():
+    """Tabla de actividades y tarifas del ICA de Bogotá (JSON generado desde el listado oficial)."""
+    if not _TARIFAS_ICA_BOGOTA:
+        import json as _json
+        from pathlib import Path as _Path
+        try:
+            base = _Path(__file__).resolve().parent / "datos"
+        except NameError:  # celda del cuaderno ejecutada desde la raíz del repositorio
+            base = _Path("src") / "idp_terceros" / "datos"
+        _TARIFAS_ICA_BOGOTA.update(_json.loads((base / "tarifas_ica_bogota.json").read_text(encoding="utf-8")))
+    return _TARIFAS_ICA_BOGOTA
+
+
+def _tarifa_del_anio(tarifas, anio):
+    """(tarifa, año usado): la del año pedido, o la del año publicado más cercano anterior."""
+    anios = sorted(int(a) for a, t in tarifas.items() if t is not None)
+    if not anios:
+        return None, None
+    anteriores = [a for a in anios if a <= anio]
+    usado = anteriores[-1] if anteriores else anios[0]
+    return tarifas[str(usado)], usado
+
+
+def consultar_ica_bogota(codigo_ciiu, anio=None):
+    """
+    Busca un código CIIU en el listado del ICA de Bogotá. Estados: GRAVADA (con tarifa por mil), NO_GRAVADA
+    (actividad no sujeta), AMBIGUA (el CIIU se desagrega en códigos de Bogotá con tarifas distintas),
+    NO_ENCONTRADA e INVALIDO. Sin `anio` se usa el último año publicado en el listado.
+    """
+    datos = _cargar_tarifas_ica_bogota()
+    ultimo = datos["fuente"]["ultimo_anio_publicado"]
+    anio_pedido = ultimo if anio is None else anio
+    digitos = re.sub(r"\D", "", str(codigo_ciiu or ""))
+    base = {"codigo_ciiu_consultado": digitos or None, "anio_solicitado": anio_pedido, "advertencias": []}
+    if not digitos:
+        return {**base, "estado": "INVALIDO", "advertencias": ["No hay un código CIIU para consultar."]}
+    clave = str(int(digitos))  # el listado de Bogotá no usa ceros a la izquierda (CIIU 0111 -> "111")
+
+    def _con_tarifa(registro):
+        tarifa, usado = _tarifa_del_anio(registro["tarifas"], anio_pedido)
+        return tarifa, usado
+
+    def _avisar_anio(resultado, usado):
+        if usado is not None and usado != anio_pedido:
+            resultado["tarifa_de_otro_anio"] = True
+            resultado["advertencias"].append(
+                f"El listado no publica tarifa para {anio_pedido}: se usa la de {usado}, verificar con contabilidad.")
+
+    if clave in datos["no_gravadas"]:
+        return {**base, "estado": "NO_GRAVADA", "codigo_bogota": clave, "tarifa_por_mil": None,
+                "descripcion": datos["no_gravadas"][clave]}
+    gravadas = datos["gravadas"]
+    if clave in gravadas:
+        registro = gravadas[clave]
+        tarifa, usado = _con_tarifa(registro)
+        resultado = {**base, "estado": "GRAVADA", "codigo_bogota": clave, "agrupacion": registro["agrupacion"],
+                     "descripcion": registro["descripcion"], "tarifa_por_mil": tarifa, "anio_tarifa": usado}
+        _avisar_anio(resultado, usado)
+        hijos = sorted(k for k in gravadas if len(clave) == 4 and len(k) == 5 and k.startswith(clave))
+        if hijos:
+            resultado["advertencias"].append(
+                "Este CIIU también tiene códigos desagregados en Bogotá (" + ", ".join(hijos) + "): verificar la "
+                "actividad que se ejerce.")
+        return resultado
+    hijos = sorted(k for k in gravadas if len(clave) == 4 and len(k) == 5 and k.startswith(clave))
+    if not hijos:
+        return {**base, "estado": "NO_ENCONTRADA",
+                "advertencias": ["El código no figura en el listado de actividades del ICA de Bogotá."]}
+    candidatos, usados = [], set()
+    for k in hijos:
+        tarifa, usado = _con_tarifa(gravadas[k])
+        usados.add(usado)
+        candidatos.append({"codigo_bogota": k, "descripcion": gravadas[k]["descripcion"], "tarifa_por_mil": tarifa})
+    tarifas = sorted({c["tarifa_por_mil"] for c in candidatos if c["tarifa_por_mil"] is not None})
+    resultado = {**base, "codigo_bogota": None, "candidatos": candidatos, "anio_tarifa": max(usados)}
+    _avisar_anio(resultado, max(usados))
+    if len(hijos) == 1:
+        # El listado solo trae una variante gravada: la otra (p. ej. salud con recursos del sistema de seguridad
+        # social) puede ser una actividad no sujeta, así que no se da la tarifa como resuelta.
+        resultado.update(estado="AMBIGUA", tarifa_por_mil=None, tarifas_posibles=tarifas)
+        resultado["advertencias"].append(
+            f"El CIIU se desagrega en Bogotá y el listado solo trae el código {hijos[0]}; la otra variante puede ser "
+            "una actividad no sujeta. Verificar la actividad que se ejerce.")
+    elif len(tarifas) == 1:
+        resultado.update(estado="GRAVADA", tarifa_por_mil=tarifas[0])
+        resultado["advertencias"].append(
+            f"El CIIU se desagrega en {len(hijos)} códigos de Bogotá con la misma tarifa; no se elige código.")
+    else:
+        resultado.update(estado="AMBIGUA", tarifa_por_mil=None, tarifas_posibles=tarifas)
+        resultado["advertencias"].append(
+            f"El CIIU se desagrega en {len(hijos)} códigos de Bogotá con tarifas distintas; el CIIU del RUT no "
+            "basta para elegir y debe definirse la actividad.")
+    return resultado
+
+
+def _es_bogota(ciudad):
+    import unicodedata
+    texto = unicodedata.normalize("NFD", str(ciudad or "")).encode("ascii", "ignore").decode().upper()
+    return CIUDAD_ICA_INTERPRETABLE in texto
+
+
+def interpretar_ica_bogota(tramite, anio=None):
+    """
+    Interpreta los campos de ICA del formulario (código y tarifa) a partir de la actividad principal del RUT,
+    solo si el RUT indica Bogotá. `origen` es "interpretado" cuando el sistema resolvió el campo y "manual"
+    cuando debe diligenciarlo una persona. No bloquea ni enruta: lo que no se resuelve sigue como antes.
+    """
+    rut = tramite.get("rut_resultado") or {}
+    if not rut:
+        return {"aplica": False, "estado": "SIN_RUT", "origen": "manual", "motivo": "No hay RUT cargado."}
+    campos = rut.get("campos", {})
+    ciudad = (campos.get("ciudad") or {}).get("valor")
+    if not ciudad:
+        return {"aplica": False, "estado": "SIN_CIUDAD", "origen": "manual",
+                "motivo": "El RUT no trae ciudad: no se puede saber si el ICA es de Bogotá."}
+    if not _es_bogota(ciudad):
+        return {"aplica": False, "estado": "FUERA_DE_BOGOTA", "ciudad_rut": ciudad, "origen": "manual",
+                "motivo": "La dirección del RUT no es de Bogotá: el ICA se diligencia a mano."}
+    resultado = consultar_ica_bogota((campos.get("actividad_principal_codigo") or {}).get("valor"), anio)
+    estado = resultado["estado"]
+    resuelta = (estado == "GRAVADA" and resultado.get("tarifa_por_mil") is not None) or estado == "NO_GRAVADA"
+    interpretacion = {"aplica": True, "actividad": "principal", "ciudad_ica": "Bogotá D.C.", **resultado,
+                      "origen": "interpretado" if resuelta else "manual", "campos_formulario": None}
+    if resuelta:
+        interpretacion["campos_formulario"] = {
+            "codigo_ica": resultado.get("codigo_bogota"), "tarifa_ica_por_mil": resultado.get("tarifa_por_mil"),
+            "ciudad_ica": "Bogotá D.C.",
+        }
+    return interpretacion
+
+
 def _hallazgos_con_accion(tramite, accion):
     return [h for h in hallazgos_tributarios(tramite)
             if ACCION_TRIBUTARIA_POR_SEVERIDAD.get(h["severidad"], ACCION_REVISION) == accion]
@@ -759,6 +908,7 @@ def construir_payload_tercero(tramite):
         "telefono": v(campos_rut, "telefono_1"),
         "actividad_economica_principal_ciiu": v(campos_rut, "actividad_principal_codigo"),
         "banderas_tributarias": rut.get("banderas_tributarias", {}),
+        "ica": interpretar_ica_bogota(tramite),
         "tamano_empresa": v(campos_cc, "tamano_empresa"),
         "ingresos_actividad_ordinaria": v(campos_cc, "ingresos_actividad_ordinaria"),
         "medio_pago": tramite.get("medio_pago"),
