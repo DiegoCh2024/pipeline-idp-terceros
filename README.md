@@ -154,7 +154,9 @@ python scripts/muestreo_formato.py carpeta --n 50 --semilla 1
 ficticios (con la verdad conocida) para probar el prototipo, por ejemplo en Colab, sin usar un documento real.
 `scripts/verificar_anonimizacion.py` comprueba que un archivo anonimizado ya no contiene los identificadores originales,
 sin imprimirlos. `scripts/estructura_sin_datos.py` muestra el diseño de un PDF real enmascarando los datos, para depurar un
-extractor sin compartir información. Detalle y límites en `docs/pruebas-con-documentos-sinteticos.md`.
+extractor sin compartir información, y `scripts/sustituir_en_origen.py` reemplaza los datos de un documento real por
+valores sintéticos, en el equipo de quien lo tiene, antes de usarlo en un servicio en línea. Detalle y límites en
+`docs/pruebas-con-documentos-sinteticos.md` y `docs/protocolo-prueba-real.md`.
 
 ```bash
 python scripts/generar_documentos_sinteticos.py --semilla 7 --cantidad 10 --salida sinteticos --verificar

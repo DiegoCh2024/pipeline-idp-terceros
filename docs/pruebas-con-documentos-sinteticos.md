@@ -139,3 +139,34 @@ etiquetas que el vocabulario no conoce y salen enmascaradas, se agregan con `--c
 
 Límites: el enmascarado protege el texto, no la imagen; un PDF escaneado sale sin capa de texto. Con un documento real,
 el resultado es una señal para depurar, no una certificación de anonimato: conviene que quien lo comparte lo lea antes.
+
+## 6. Sustitución en origen de un documento real
+
+Cuando hay que usar un documento real en un servicio en línea (por ejemplo, Colab), los datos se sustituyen **antes, en
+el equipo de quien tiene el documento**: `scripts/sustituir_en_origen.py`. Sirve para PDF con texto.
+
+```bash
+python scripts/sustituir_en_origen.py P01 rut.pdf camara.pdf banco.pdf --salida sustituidos --comprobar-lectura
+```
+
+Lee los campos con los extractores del proyecto y reemplaza los valores que identifican a alguien por valores sintéticos
+del mismo formato (NIT con dígito de verificación válido, igual en los tres documentos; cédulas, cuentas y teléfonos con la
+misma longitud y separadores; nombres palabra por palabra; correos y dirección genéricos). Conserva fechas, códigos de
+actividad y de responsabilidad y las etiquetas. **No imprime ningún valor**, ni los reales ni los sintéticos.
+
+Al terminar comprueba con el verificador de anonimización que no quedó ningún valor original, y con `--comprobar-lectura`
+que los extractores leen lo mismo en el original y en el sustituido (por nombre de campo, sin valores).
+
+Límites:
+
+- El PDF de salida se **regenera desde el texto**: conserva el orden y el contenido de las líneas, pero no el diseño visual,
+  y no trae imágenes, códigos QR ni de barras ni metadatos. No sirve para PDF escaneados ni fotografías (se rechazan).
+- Solo sustituye lo que los extractores leen. Los datos de páginas que no se extraen (contador, establecimientos) quedan
+  sin tocar: la herramienta marca las **líneas con palabras que no son etiquetas** y las **secuencias largas de
+  dígitos** para revisarlas en el PDF de salida, y se pueden agregar valores con `--extra`.
+- La tabla de equivalencias vive solo en memoria. Con `--mapa-salida` se guarda en un archivo que contiene datos reales:
+  la herramienta se niega a guardarlo dentro del repositorio y debe borrarse al terminar.
+- Un participante por ejecución, para que los tres documentos compartan los mismos reemplazos.
+
+Protocolo completo de la prueba con documentos de participantes: `docs/protocolo-prueba-real.md`.
+

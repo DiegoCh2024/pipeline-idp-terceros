@@ -60,9 +60,12 @@ def _escapar(linea):
     return datos.replace(b"\\", b"\\\\").replace(b"(", b"\\(").replace(b")", b"\\)")
 
 
-def escribir_pdf(paginas, ruta, titulo="Documento sintético de prueba", tam=9.0, interlineado=13.0):
+def escribir_pdf(paginas, ruta, titulo="Documento sintético de prueba", tam=9.0, interlineado=13.0, leyenda=None,
+                 autoajuste=False):
     """Cada página es una lista de líneas. Una línea de texto por línea del PDF, de modo que `extract_text()` las
-    devuelva tal cual."""
+    devuelva tal cual. Con `autoajuste`, el tamaño y el interlineado se reducen en las páginas con muchas líneas para
+    que todas queden dentro de la página."""
+    leyenda = LEYENDA if leyenda is None else leyenda
     objetos = []
 
     def nuevo(contenido):
@@ -74,8 +77,12 @@ def escribir_pdf(paginas, ruta, titulo="Documento sintético de prueba", tam=9.0
     fuente = nuevo(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>")
     ids_paginas = []
     for lineas in paginas:
-        lineas = list(lineas) + ["", LEYENDA]
-        partes = [b"BT", f"/F1 {tam} Tf".encode(), f"{interlineado} TL".encode(), b"40 800 Td"]
+        lineas = list(lineas) + ["", leyenda]
+        tam_p, inter_p = tam, interlineado
+        if autoajuste and len(lineas) * interlineado > 780:
+            inter_p = 780.0 / len(lineas)
+            tam_p = max(3.5, round(inter_p * 0.7, 2))
+        partes = [b"BT", f"/F1 {tam_p} Tf".encode(), f"{inter_p:.3f} TL".encode(), b"40 810 Td"]
         for linea in lineas:
             partes.append(b"(" + _escapar(linea) + b") Tj T*")
         partes.append(b"ET")
