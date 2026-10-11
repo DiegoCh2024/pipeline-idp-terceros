@@ -177,7 +177,13 @@ def evaluar_compliance_simulado(nit, nombres_a_verificar):
 # =====================================================================
 # MÓDULO 4 — ENRUTAMIENTO Y ORQUESTADOR
 # =====================================================================
-UMBRAL_APROBACION_AUTOMATICA = 95
+# Umbral del score de extracción para aprobar sin revisión humana. Decisión del autor (11 de octubre de 2026): se baja
+# de 95 a 92. Motivo: ningún documento real ni de los generados por el proyecto superó el 95 % (los PDF sintéticos
+# completos de personas jurídicas dan 94,8 %), de modo que con 95 todo trámite iba a revisión. Límites que conviene
+# tener presentes (docs/umbral-aprobacion-automatica.md): el puntaje se construye con confianzas fijas que asigna el
+# propio extractor, no con errores medidos, así que el umbral no está calibrado contra errores reales; y la decisión
+# no consulta el estado de los paquetes de salida.
+UMBRAL_APROBACION_AUTOMATICA = 92
 
 
 def decidir_enrutamiento(score_extraccion, compliance, motivos_revision_obligatoria=None):

@@ -153,14 +153,22 @@ def test_enrutamiento_compliance_gana_aunque_score_sea_perfecto():
     assert decision["decision"] == "revision_humana"
 
 
-def test_enrutamiento_aprobacion_automatica():
-    decision = modulo4.decidir_enrutamiento(95.0, {"coincidencia": False})
-    assert decision["decision"] == "aprobacion_automatica"
+def test_el_umbral_de_aprobacion_automatica_es_92():
+    """Decisión del autor (11 de octubre de 2026), antes 95 %: ver docs/umbral-aprobacion-automatica.md."""
+    assert modulo4.UMBRAL_APROBACION_AUTOMATICA == 92
+
+
+def test_enrutamiento_aprobacion_automatica_en_el_umbral_y_por_encima():
+    for score in (92.0, 94.8, 100.0):
+        decision = modulo4.decidir_enrutamiento(score, {"coincidencia": False})
+        assert decision["decision"] == "aprobacion_automatica", score
 
 
 def test_enrutamiento_score_bajo_umbral():
-    decision = modulo4.decidir_enrutamiento(94.9, {"coincidencia": False})
-    assert decision["decision"] == "revision_humana"
+    for score in (91.9, 90.0, 84.6):
+        decision = modulo4.decidir_enrutamiento(score, {"coincidencia": False})
+        assert decision["decision"] == "revision_humana", score
+        assert "92%" in decision["motivo"]
 
 
 def test_evaluar_modulo4_completo_aprueba_automaticamente():

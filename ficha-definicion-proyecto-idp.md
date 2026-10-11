@@ -1323,8 +1323,9 @@ Esta dimensión no es un puntaje que se combine con el anterior — es una **ban
 
 1. Si la evaluación de compliance reporta **alguna coincidencia en listas restrictivas** → la solicitud va **siempre** a revisión humana, independientemente del Score_extracción. El score de extracción solo se muestra como contexto adicional para quien revisa.
 2. Si no hay coincidencia en compliance:
-   - Score_extracción ≥ 95% → actualización automática al ERP simulado
-   - Score_extracción < 95% → cola de revisión humana (aprobar / rechazar)
+   - Score_extracción ≥ 92% → actualización automática al ERP simulado (umbral bajado de 95% el 11-oct-2026, decisión del
+     autor; ver docs/umbral-aprobacion-automatica.md)
+   - Score_extracción < 92% → cola de revisión humana (aprobar / rechazar)
 
 **Pendiente:** calibrar los pesos (w1, w2, w3) y el valor de la penalización por ajuste manual con el set de prueba real — es más confiable definirlos después de correr las primeras extracciones que fijarlos a priori. **El umbral de 95% ya se demostró alcanzable por construcción** con un caso de referencia (notebook, sección 18.6) — ningún trámite real lo ha alcanzado todavía solo porque las Cámaras de Comercio reales disponibles están vencidas o sin OCR calibrado, no porque el umbral en sí sea irreal.
 
