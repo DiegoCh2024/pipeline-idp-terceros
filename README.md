@@ -13,7 +13,7 @@ describe el *cómo* correr y navegar el código.
 
 ## Estado actual del proyecto
 
-Todos los módulos de la ficha están construidos y probados (178 pruebas
+Todos los módulos de la ficha están construidos y probados (370 pruebas
 Pytest, regresión completa del notebook sin errores):
 
 | Módulo | Estado |
@@ -26,6 +26,13 @@ Pytest, regresión completa del notebook sin errores):
 | 5 — ERP simulado y trazabilidad | Construido |
 | 6 — Repositorio documental | Construido, conectado a la carga real |
 | Extensión — Revisión manual, tipificación y mejora continua | Construido |
+| Paquetes de salida para listas restrictivas y ERP | Construido: estados, cobertura, alertas, esquema JSON y huella (`docs/paquetes-de-salida.md`) |
+| Casos con defectos sembrados | Construido: mide qué errores de un paquete se detectan (`docs/resultados_sembrados/`) |
+| Documentos sintéticos y sustitución de datos en origen | Construido y probado con verdad conocida; falta probarlo con un documento real propio |
+
+**Aprobación automática (decisión del 11 de octubre de 2026):** un trámite se aprueba sin revisión humana solo si no hay
+coincidencia en listas restrictivas, no hay motivos de revisión obligatoria, el score de extracción llega a **92 %** (antes
+95 %) y sus paquetes de salida están en estado `LISTO`. Evidencia y límites en `docs/umbral-aprobacion-automatica.md`.
 
 **Pendiente conocido (no bloqueante, documentado en la ficha):**
 - Calibrar el escenario de Cámara de Comercio **escaneada** (OCR) — ya hay 2
@@ -74,8 +81,12 @@ src/idp_terceros/               Espejo importable del notebook, GENERADO
     modulo5.py
     modulo6.py
     modulo7.py                  Revisión manual, tipificación y mejora continua.
+    paquetes.py                 Paquetes de salida para listas restrictivas y ERP.
 
 scripts/
+    casos_sembrados.py          Siembra defectos en los paquetes y mide cuáles se detectan.
+    distribucion_score.py       Distribución del score con documentos sintéticos limpios.
+    embeber_tarifas_en_cuaderno.py  Incrusta la tabla del ICA de Bogotá en el cuaderno.
     build_src_from_notebook.py  Regenera src/idp_terceros/ a partir de las celdas
                                  del notebook. Correr después de cualquier cambio
                                  en el notebook:
@@ -104,6 +115,15 @@ docs/paquetes-de-salida.md        Paquetes para listas restrictivas y ERP: estad
 
 docs/pruebas-con-documentos-sinteticos.md
                                  Generador de documentos sintéticos y verificación de la anonimización.
+
+docs/umbral-aprobacion-automatica.md
+                                 Regla de aprobación automática: umbral de 92 %, condición de los paquetes y evidencia.
+
+docs/protocolo-prueba-real.md     Protocolo de la prueba en vivo con documentos de participantes (sustitución en origen).
+docs/consentimiento-informado-prueba-real.docx
+                                 Plantilla de consentimiento informado para esa prueba.
+
+docs/resultados_sembrados/        Resultados de la siembra de defectos (semilla 11).
 ```
 
 ### Por qué el notebook sigue siendo la fuente de verdad
