@@ -186,7 +186,26 @@ def evaluar_compliance_simulado(nit, nombres_a_verificar):
 UMBRAL_APROBACION_AUTOMATICA = 92
 
 
-def decidir_enrutamiento(score_extraccion, compliance, motivos_revision_obligatoria=None):
+# Estados de los paquetes de salida (listas y ERP) con los que se permite aprobar sin revisión humana. Por defecto, solo
+# LISTO: un paquete LISTO_CON_ALERTAS pide que alguien lo mire (por definición), y uno NO_LISTO tiene un bloqueo. Para
+# relajarlo, agregar "LISTO_CON_ALERTAS" a la tupla. Decisión del autor, 11 de octubre de 2026.
+ESTADOS_PAQUETE_QUE_PERMITEN_APROBACION_AUTOMATICA = ("LISTO",)
+
+
+def motivos_por_paquetes(paquetes):
+    """Motivos por los que los paquetes de salida no permiten aprobar solo. [] si todos están en un estado permitido
+    o si los paquetes no existen (el módulo de paquetes no está cargado)."""
+    motivos = []
+    for nombre, paquete in (paquetes or {}).items():
+        estado = paquete.get("estado")
+        if estado not in ESTADOS_PAQUETE_QUE_PERMITEN_APROBACION_AUTOMATICA:
+            codigos = sorted({a["codigo"] for a in paquete.get("alertas", [])})
+            motivos.append(f"paquete {'para listas' if nombre == 'listas' else 'para el ERP'}: {estado}"
+                           + (f" ({', '.join(codigos)})" if codigos else ""))
+    return motivos
+
+
+def decidir_enrutamiento(score_extraccion, compliance, motivos_revision_obligatoria=None, motivos_paquetes=None):
     if compliance and compliance.get("coincidencia"):
         return {
             "decision": "revision_humana",
@@ -201,6 +220,15 @@ def decidir_enrutamiento(score_extraccion, compliance, motivos_revision_obligato
             "motivo": "Revisión humana obligatoria — " + "; ".join(motivos_revision_obligatoria) + ".",
             "score_extraccion": score_extraccion,
             "revision_humana_obligatoria": True,
+        }
+    if score_extraccion is not None and score_extraccion >= UMBRAL_APROBACION_AUTOMATICA and motivos_paquetes:
+        # El score alcanza, pero los paquetes de salida piden que alguien los mire: no se aprueba solo.
+        return {
+            "decision": "revision_humana",
+            "motivo": (f"Score de extracción {score_extraccion}% >= {UMBRAL_APROBACION_AUTOMATICA}%, pero los paquetes de "
+                       "salida no permiten la aprobación automática — " + "; ".join(motivos_paquetes) + "."),
+            "score_extraccion": score_extraccion,
+            "motivos_paquetes": list(motivos_paquetes),
         }
     if score_extraccion is not None and score_extraccion >= UMBRAL_APROBACION_AUTOMATICA:
         return {
@@ -220,7 +248,7 @@ def decidir_enrutamiento(score_extraccion, compliance, motivos_revision_obligato
 
 def evaluar_modulo4(resultado_rut, resultado_cc=None, resultado_cb=None, reporte_cruce=None,
                      medio_pago=None, campos_ajustados_manualmente=0, flujo=FLUJO_VINCULACION,
-                     motivos_revision_obligatoria=None):
+                     motivos_revision_obligatoria=None, motivos_paquetes=None):
     detalle_score = calcular_score_extraccion(
         resultado_rut, resultado_cc, resultado_cb, reporte_cruce, medio_pago,
         campos_ajustados_manualmente, flujo=flujo,
@@ -232,6 +260,7 @@ def evaluar_modulo4(resultado_rut, resultado_cc=None, resultado_cb=None, reporte
         rep.get("nombre") for rep in (reporte_cruce or {}).get("representantes_consolidados", [])
     ]
     compliance = evaluar_compliance_simulado(nit, nombres_a_verificar)
-    enrutamiento = decidir_enrutamiento(detalle_score.get("score"), compliance, motivos_revision_obligatoria)
+    enrutamiento = decidir_enrutamiento(detalle_score.get("score"), compliance, motivos_revision_obligatoria,
+                                        motivos_paquetes)
 
     return {"score_extraccion": detalle_score, "compliance": compliance, "enrutamiento": enrutamiento}

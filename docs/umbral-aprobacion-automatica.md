@@ -1,31 +1,42 @@
-# Umbral de aprobación automática
+# Aprobación automática: umbral del score y condición de los paquetes
 
-Un trámite se aprueba sin revisión humana cuando su **score de extracción** alcanza un umbral y no hay coincidencias en
-listas restrictivas ni motivos de revisión obligatoria (`UMBRAL_APROBACION_AUTOMATICA`, módulo 4).
+Un trámite se aprueba sin revisión humana solo si cumple **todo** lo siguiente (módulo 4, `decidir_enrutamiento`):
 
-## Decisión
+1. no hay coincidencia en listas restrictivas;
+2. no hay motivos de revisión obligatoria (un documento vencido que la política dejó pasar, una exención declarada a mano);
+3. su **score de extracción** alcanza el umbral (`UMBRAL_APROBACION_AUTOMATICA`, hoy **92 %**);
+4. sus **paquetes de salida** (listas y ERP) están en un estado permitido
+   (`ESTADOS_PAQUETE_QUE_PERMITEN_APROBACION_AUTOMATICA`, hoy solo `LISTO`).
 
-El 11 de octubre de 2026 el autor bajó el umbral **de 95 % a 92 %**.
+## Decisiones del autor (11 de octubre de 2026)
 
-Motivo: ningún documento real ni de los generados por el proyecto superó el 95 %. La ficha del proyecto ya lo
-registraba como un pendiente (gap 8: «un trámite real que alcance el 95 % y apruebe automático»; el mejor trámite real
-quedó en 94,2 %), y los PDF sintéticos completos de personas jurídicas dan **94,8 %**. Con 95, todo trámite iba a
-revisión humana.
+**El umbral baja de 95 % a 92 %.** Motivo: los trámites con transferencia daban 94,8 % y nunca llegaban a 95 %. La ficha
+del proyecto ya lo registraba como un pendiente (gap 8: «un trámite real que alcance el 95 % y apruebe automático»; el
+mejor trámite real quedó en 94,2 %).
 
-Las pruebas unitarias que sí superan el 95 % usan datos construidos a mano con confianzas altas; no son documentos.
+**Se agrega la condición de los paquetes.** Se probó que, sin ella, un trámite con la cédula de un representante distinta
+entre el RUT y la cámara de comercio (paquete para listas `LISTO_CON_ALERTAS`) se aprobaba solo y se escribía en el ERP.
+Se eligió `LISTO` y no «cualquier cosa menos `NO_LISTO`» porque ese caso sale `LISTO_CON_ALERTAS`, y un paquete con
+alertas, por definición, pide que alguien lo mire. Para relajarlo se agrega `"LISTO_CON_ALERTAS"` a la tupla; un paquete
+`NO_LISTO` no debería permitirse nunca.
 
-## Qué se midió (`python scripts/distribucion_score.py`)
+## Qué se midió (`python scripts/distribucion_score.py`, semilla 41, 30 de cada tipo)
 
-Documentos sintéticos con el flujo de gestión interna y pago por transferencia, 30 de cada tipo (semilla 41):
+Documentos sintéticos limpios, flujo de gestión interna:
 
-| Caso | Score | Con umbral de 92 % |
-|---|---|---|
-| Persona jurídica limpia | 94,8 (mínimo, mediana y máximo iguales) | los 30 se aprueban solos |
-| Persona natural limpia | de 84,6 a 87,6 | los 30 van a revisión |
+| Pago | Persona | Score | ¿Alcanza 95 %? | ¿Alcanza 92 %? |
+|---|---|---|---|---|
+| Transferencia | Jurídica | 94,8 (constante) | no | sí |
+| Transferencia | Natural | 84,6 a 87,6 | no | no |
+| Tarjeta de crédito | Jurídica | 95,3 (constante) | **sí** | sí |
+| Tarjeta de crédito | Natural | 95,2 (constante) | **sí** | sí |
 
-Un defecto sembrado a la vez sobre las jurídicas:
+La diferencia entre transferencia y tarjeta es la certificación bancaria: su número de cuenta se lee con confianza fija de
+0,65, y eso baja el promedio. Sin certificación, el score sube a 95 %.
 
-| Defecto | Score (mediana) | Aprobarían solos |
+Un defecto sembrado a la vez sobre las jurídicas pagadas por transferencia (el score no se mueve en tres de ellos):
+
+| Defecto | Score (mediana) | Aprobaría solo por score (92 %) |
 |---|---|---|
 | Razón social distinta en la cámara | 90,5 | 0 de 30 |
 | Titular de la cuenta distinto | 88,4 | 0 de 30 |
@@ -33,30 +44,33 @@ Un defecto sembrado a la vez sobre las jurídicas:
 | Cédulas de representantes equivocadas en el RUT | 94,8 | **30 de 30** |
 | Socios omitidos en el RUT | 94,8 | **30 de 30** |
 
-## Qué implica
+## Efecto de las dos decisiones juntas, con documentos limpios
+
+| Caso | Umbral 95 % sin condición | Umbral 92 % con condición |
+|---|---|---|
+| Tarjeta de crédito, persona jurídica o natural | se aprueba solo | se aprueba solo (paquetes `LISTO`) |
+| Transferencia, persona jurídica | revisión humana (94,8 < 95) | **revisión humana**: el paquete del ERP sale `LISTO_CON_ALERTAS` por el número de cuenta (`CAMPO_CRITICO_CONFIANZA_BAJA`) |
+| Transferencia, persona natural | revisión humana | revisión humana |
+| Tarjeta, cédula distinta entre RUT y cámara | **se aprobaba solo** | revisión humana (`PERSONA_EN_UNA_SOLA_FUENTE`) |
+
+**Con documentos limpios, bajar el umbral a 92 % no cambia ninguna decisión**: el beneficio real viene de la condición de
+los paquetes, que detiene los casos con errores que el score no ve. La transferencia sigue yendo a revisión porque el
+número de cuenta es un campo de alto riesgo que una persona confirma, que es lo que la metodología de la tesis
+establece. Si se quisiera aprobar solas las transferencias, habría que aceptar `LISTO_CON_ALERTAS` o subir la confianza
+con la que se lee la cuenta, y lo primero reabre el riesgo del caso anterior.
+
+## Límites
 
 1. **El score casi no varía con el documento.** Su componente principal es la confianza que el propio extractor asigna a
-   cada campo, que son constantes fijas (0,85 a 0,98 según la categoría), no errores medidos. Por eso todas las jurídicas
-   limpias dan exactamente 94,8 %. El umbral no está calibrado contra errores reales; la ficha lo marca como pendiente
-   desde el principio.
-2. **Con 92 %, la regla pasa a ser, en la práctica, «se aprueba toda persona jurídica completa con PDF con texto y se
-   revisa toda persona natural»**: el umbral separa por tipo de persona y por completitud, no por calidad de la
-   extracción.
-3. **Los errores que el score no ve, se aprueban solos.** Un número de cuenta equivocado, cédulas distintas entre el RUT
-   y la cámara o un socio omitido no mueven el puntaje.
-4. **La decisión no consulta los paquetes de salida.** Probado de punta a punta con un trámite cuya cédula de un
-   representante difiere entre el RUT y la cámara: el paquete para listas sale `LISTO_CON_ALERTAS`
-   (`PERSONA_EN_UNA_SOLA_FUENTE`), el score es 94,8 % y el trámite se aprueba automáticamente y se escribe en el ERP. Es
-   lo contrario del criterio de «ninguna omisión silenciosa» de los paquetes.
-
-## Recomendación pendiente
-
-Que la aprobación automática exija, además del score, que ningún paquete esté `NO_LISTO` (y, si se quiere más estricto,
-que ambos estén `LISTO`). Así el umbral más bajo acelera sin saltarse las verificaciones que ya existen. No está
-implementado: cambia el comportamiento del flujo y es una decisión del autor.
+   cada campo: constantes fijas (0,85 a 0,98 según la categoría), no errores medidos. Por eso todas las jurídicas limpias
+   dan exactamente 94,8 %. El umbral no está calibrado contra errores reales; la ficha lo marca como pendiente.
+2. **Un número de cuenta equivocado, con la misma confianza, no lo detecta ni el score ni los paquetes** (ver
+   `docs/paquetes-de-salida.md`, defectos no detectables por diseño). Por eso la transferencia pasa por una persona.
+3. Los números son de documentos sintéticos escritos a partir de los mismos extractores. Muestran cómo se comporta la
+   regla, no con qué frecuencia ocurren esos errores en los documentos reales.
 
 ## Para la tesis
 
-El umbral es una decisión del autor tomada sobre datos de desarrollo y sintéticos, no una calibración. Cuando exista el
-conjunto de prueba, lo que debe reportarse es cuántos trámites aprobados automáticamente tenían errores (falsos casos
-sin conflicto) y cuántos paquetes `NO_LISTO` o con alertas se aprobaron solos.
+El umbral y la condición son decisiones del autor tomadas sobre datos de desarrollo y sintéticos, no una calibración.
+Con el conjunto de prueba debe reportarse: cuántos trámites aprobados automáticamente tenían errores (falsos casos sin
+conflicto), cuántos fueron a revisión solo por la condición de los paquetes y cuántos de esos tenían un error real.

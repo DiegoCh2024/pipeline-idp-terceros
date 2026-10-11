@@ -27,9 +27,11 @@ from idp_terceros.modulo4 import UMBRAL_APROBACION_AUTOMATICA, calcular_score_ex
 from idp_terceros.rut import extraer_rut  # noqa: E402
 
 
-def score(rut, cc, cb):
+def score(rut, cc, cb, medio_pago="transferencia"):
+    """Con tarjeta no hay certificación bancaria: el score se calcula sin ella."""
+    cb = cb if medio_pago == "transferencia" else None
     reporte = cruzar_documentos(rut, cc, cb)
-    return calcular_score_extraccion(rut, cc, cb, reporte, medio_pago="transferencia", flujo=FLUJO_GESTION_INTERNA)["score"]
+    return calcular_score_extraccion(rut, cc, cb, reporte, medio_pago=medio_pago, flujo=FLUJO_GESTION_INTERNA)["score"]
 
 
 def extraer_lote(carpeta, tipo, semilla=41, cantidad=30):
@@ -65,8 +67,9 @@ def main():
     with tempfile.TemporaryDirectory() as d1, tempfile.TemporaryDirectory() as d2:
         juridicas, naturales = extraer_lote(d1, "juridica"), extraer_lote(d2, "natural")
     print(f"Umbral vigente de aprobación automática: {umbral} %\n")
-    resumen("Personas jurídicas limpias", [score(*x) for x in juridicas], umbral)
-    resumen("Personas naturales limpias", [score(*x) for x in naturales], umbral)
+    for medio in ("transferencia", "tarjeta_credito"):
+        resumen(f"Personas jurídicas limpias, pago por {medio}", [score(*x, medio) for x in juridicas], umbral)
+        resumen(f"Personas naturales limpias, pago por {medio}", [score(*x, medio) for x in naturales], umbral)
     print("\nUn defecto sembrado a la vez sobre las jurídicas:")
     for nombre, aplicar in DEFECTOS.items():
         valores = []

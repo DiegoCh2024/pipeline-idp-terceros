@@ -83,6 +83,13 @@ la matriz tributaria e interpretación del ICA de Bogotá), `pago` (medio de pag
 | `TITULAR_CUENTA_NOMBRE_DISTINTO` | Alerta | El nombre del titular no coincide con el tercero ni con un representante |
 | `TITULAR_CUENTA_NO_VERIFICABLE` | Alerta | No se leyó ni el nombre ni la identificación del titular |
 
+### Relación con la aprobación automática
+
+Los paquetes se construyen antes de decidir si un trámite se aprueba solo, y la decisión los consulta: con la
+configuración actual, un trámite solo se aprueba automáticamente si **ambos paquetes están `LISTO`**. Un paquete con
+alertas o bloqueado lo envía a revisión humana, con el motivo (paquete, estado y códigos de alerta) en la decisión. El
+detalle y la evidencia están en `docs/umbral-aprobacion-automatica.md`.
+
 ## 5. Versiones y huella
 
 Cada vez que se construyen los paquetes de un trámite es una **versión nueva** (`version_paquete`), de modo que una

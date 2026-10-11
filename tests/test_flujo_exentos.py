@@ -624,6 +624,8 @@ def test_decidir_enrutamiento_con_revision_obligatoria_nunca_aprueba_automatico(
 
 def test_con_revision_obligatoria_un_documento_vencido_nunca_obtiene_aprobacion_automatica_aunque_el_score_supere_95(monkeypatch, conn, politica_revision_obligatoria):
     monkeypatch.setattr(modulo7, "_conexion_erp_hilo", lambda: conn)
+    # Esta prueba trata de otra regla: se relaja la condición de los paquetes para que el score decida solo.
+    monkeypatch.setattr(modulo4, "ESTADOS_PAQUETE_QUE_PERMITEN_APROBACION_AUTOMATICA", ("LISTO", "LISTO_CON_ALERTAS"))
 
     # Control: el mismo trámite con el RUT vigente SÍ supera el 95 % y se aprueba solo.
     vigente = _tramite_interno_listo(monkeypatch)
@@ -665,6 +667,8 @@ def test_con_revision_obligatoria_el_documento_vencido_queda_tipificado(monkeypa
 
 def test_se_registra_la_marca_de_tiempo_del_primer_documento_y_de_la_decision_final(monkeypatch, conn):
     monkeypatch.setattr(modulo7, "_conexion_erp_hilo", lambda: conn)
+    # Esta prueba trata de otra regla: se relaja la condición de los paquetes para que el score decida solo.
+    monkeypatch.setattr(modulo4, "ESTADOS_PAQUETE_QUE_PERMITEN_APROBACION_AUTOMATICA", ("LISTO", "LISTO_CON_ALERTAS"))
     codigo = _tramite_interno_listo(monkeypatch)
     assert TRAMITES[codigo]["t_primer_documento"] is not None
     assert modulo1.duracion_tramite_segundos(TRAMITES[codigo]) is None  # aún sin decisión

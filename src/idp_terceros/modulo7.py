@@ -7,7 +7,7 @@ from .modulo1 import (
     TRAMITES, construir_payload_tercero, cerrar_tramite, FLUJO_VINCULACION, motivos_revision_obligatoria,
 )
 from .modulo3 import cruzar_documentos
-from .modulo4 import evaluar_modulo4
+from .modulo4 import evaluar_modulo4, motivos_por_paquetes
 from .modulo5 import conectar_erp, registrar_en_erp, procesar_decision_modulo4
 from .paquetes import construir_paquetes
 import re
@@ -127,11 +127,15 @@ def procesar_cierre_completo(codigo, nombre_diligencia, cargo_diligencia, veraci
     reporte_cruce = cruzar_documentos(
         tramite.get("rut_resultado") or {}, tramite.get("cc_resultado"), tramite.get("cert_bancaria_resultado"),
     )
+    # Los paquetes de salida se construyen ANTES de decidir: la aprobación automática exige que estén en un estado
+    # permitido. En el cuaderno ese módulo se define después de esta celda, así que solo se usan si ya existe.
+    paquetes = construir_paquetes(tramite) if "construir_paquetes" in globals() else None
     resultado_modulo4 = evaluar_modulo4(
         tramite.get("rut_resultado") or {}, tramite.get("cc_resultado"), tramite.get("cert_bancaria_resultado"),
         reporte_cruce, medio_pago=tramite.get("medio_pago"),
         flujo=tramite.get("flujo", FLUJO_VINCULACION),
         motivos_revision_obligatoria=motivos_revision_obligatoria(tramite),
+        motivos_paquetes=motivos_por_paquetes(paquetes),
     )
     tramite["reporte_cruce"] = reporte_cruce
     tramite["resultado_modulo4"] = resultado_modulo4
@@ -154,11 +158,10 @@ def procesar_cierre_completo(codigo, nombre_diligencia, cargo_diligencia, veraci
         "decision": decision,
         "motivo": resultado_modulo4["enrutamiento"]["motivo"],
         "score_extraccion": resultado_modulo4["score_extraccion"],
+        "motivos_paquetes": resultado_modulo4["enrutamiento"].get("motivos_paquetes", []),
     }
-    # Paquetes de salida para listas y ERP (módulo de paquetes). En el cuaderno ese módulo se define después de
-    # esta celda, así que solo se construyen si ya existe.
-    if "construir_paquetes" in globals():
-        resultado_cierre["paquetes"] = construir_paquetes(tramite)
+    if paquetes is not None:
+        resultado_cierre["paquetes"] = paquetes
     return resultado_cierre
 
 

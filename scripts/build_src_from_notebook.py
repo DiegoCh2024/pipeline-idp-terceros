@@ -158,7 +158,7 @@ MODULOS = {
             "    TRAMITES, construir_payload_tercero, cerrar_tramite, FLUJO_VINCULACION, motivos_revision_obligatoria,\n"
             ")\n"
             "from .modulo3 import cruzar_documentos\n"
-            "from .modulo4 import evaluar_modulo4\n"
+            "from .modulo4 import evaluar_modulo4, motivos_por_paquetes\n"
             "from .modulo5 import conectar_erp, registrar_en_erp, procesar_decision_modulo4\n"
             "from .paquetes import construir_paquetes\n"
             "import re\n"
