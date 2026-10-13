@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # ARCHIVO GENERADO — no editar a mano.
-# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 6, 8, 10, 12, 14, 16, 18, 20, 22)
+# Fuente: Pipeline_IDP_Terceros.ipynb (celdas 6, 8, 10, 12, 14, 16, 18, 20, 22)
 # Regenerar con: python scripts/build_src_from_notebook.py
 
 from .parametros import PARAMETROS
@@ -1240,7 +1240,7 @@ def extraer_rut_ocr(pdf_path, dpi=300, politica_vigencia=POLITICA_VIGENCIA_RECHA
     # encontrado al construir la matriz de cobertura: este camino calculaba la
     # vigencia pero nunca la usaba para rechazar, así que un RUT escaneado vencido
     # quedaba como "OK_OCR" en vez de "RECHAZADO" (confirmado con un documento real,
-    # 106 días vencido). La interfaz del portal igual lo bloqueaba por una revisión
+    # 106 días vencido) [VERIFICAR D6: la sección 9 cuenta 96 días para el mismo RUT]. La interfaz del portal igual lo bloqueaba por una revisión
     # de vigencia aparte, pero cerrar_tramite -- la defensa en profundidad agregada
     # para el camino nativo -- solo miraba el estado, así que este caso se le
     # escapaba por completo y el trámite se podía cerrar igual.

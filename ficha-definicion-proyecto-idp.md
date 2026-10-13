@@ -107,7 +107,7 @@ afecta a una sección específica, se referencia desde ahí también.
   (uno rechazado correctamente por vigencia vencida, dos aceptados).
 - **Certificación bancaria generalizada tras un segundo lote de 9 documentos reales (3 terceros
   nuevos, con RUT/Cámara de Comercio/certificación bancaria de cada uno).** Confirmó exactamente
-  la preocupación planteada por el usuario: distintos bancos colombianos usan estructuras de
+  la preocupación planteada por el autor: distintos bancos colombianos usan estructuras de
   redacción muy distintas. De las 3 certificaciones bancarias nuevas (las 3 nativas, primera vez
   con PDF nativo de este documento), 2 eran de bancos nunca vistos — **Banco de Bogotá** y
   **Davivienda** — y ambas rompían por completo el diseño original (calibrado solo contra
@@ -160,7 +160,7 @@ afecta a una sección específica, se referencia desde ahí también.
   `revision_humana_obligatoria: true` en el payload final, visible tanto para ERP como para
   Compliance. Probado de punta a punta contra el caso real de la Empresa D.
 - **Catálogos DIAN validados contra el instructivo oficial completo (IN-CAC-0237, versión 3, 270
-  páginas) — el usuario aportó el PDF real, no solo el resumen usado hasta ahora.** El catálogo de
+  páginas) — el autor aportó el PDF real, no solo el resumen usado hasta ahora.** El catálogo de
   responsabilidades (casilla 53, 48 códigos) coincidió exactamente con el ya construido — sin
   cambios. Se encontró y corrigió una imprecisión real en el catálogo de tipo de documento
   (casillas 25/100/111): el instructivo marca los códigos **31 (NIT), 33, 43 y 61** como "NO está
@@ -242,8 +242,8 @@ afecta a una sección específica, se referencia desde ahí también.
   documentos reales de proveedores). Se agregó `README.md` con la estructura del proyecto y cómo
   correr todo. Commit inicial hecho; ver [README.md](README.md) para el detalle.
 - **Terminología de medio de pago precisada: "tarjeta de crédito", no "tarjeta débito o crédito"**
-  (instrucción explícita del usuario) — actualizado en la ficha (sección 1, Fase 4) y en la
-  interfaz Gradio (sección 16.4). Las reglas de obligatoriedad de Cámara de Comercio (opcional
+  (decisión explícita del autor) — actualizado en la ficha (sección 1, Fase 4) y en la
+  interfaz Gradio (sección 23). Las reglas de obligatoriedad de Cámara de Comercio (opcional
   para persona natural, obligatoria para jurídica) y de certificación bancaria (obligatoria solo
   con transferencia) ya estaban implementadas desde antes; se confirmaron contra esta instrucción
   sin necesitar cambios.
@@ -357,7 +357,7 @@ afecta a una sección específica, se referencia desde ahí también.
     constancia de que no se escribió nada; falta la pieza donde un revisor humano aprueba o
     corrige el trámite y entonces sí se llama a `registrar_en_erp`.
 - **Módulo 6 (Repositorio documental) construido — sección 20 del notebook.** Dos decisiones de
-  diseño confirmadas con el usuario antes de construirlo (ficha, sección 6, "Preguntas por
+  diseño confirmadas con el autor antes de construirlo (ficha, sección 6, "Preguntas por
   resolver"): el repositorio se simula como **carpetas locales** (no un gestor documental
   externo), y **no se implementa ninguna política de retención documental** — queda como nota de
   diseño pendiente de definir con el director/asesor, sin bloquear la construcción.
@@ -374,11 +374,11 @@ afecta a una sección específica, se referencia desde ahí también.
   - ~~Pendiente: las celdas de carga interactiva no llamaban a `guardar_documento`~~ — **resuelto**,
     ver la entrada de "Conectar `guardar_documento`" más abajo.
 - **Flujo de revisión manual, tipificación y mejora continua construido (extensión del Módulo 1,
-  sección 21 del notebook) — instrucción explícita del usuario tras completar los Módulos 3-6.**
+  sección 21 del notebook) — decisión explícita del autor tras completar los Módulos 3-6.**
   El pedido: poder visualizar documentos y datos para decidir si un trámite es apto o debe
   devolverse al proveedor, que un documento vencido no permita ni siquiera enviar el formulario,
   que los motivos de devolución se puedan tipificar, y que la recurrencia de esos motivos se
-  pueda medir para identificar mejoras al pipeline (ejemplo del usuario: un teléfono con 7
+  pueda medir para identificar mejoras al pipeline (ejemplo del autor: un teléfono con 7
   dígitos en vez de 10 sugiere que falta el indicativo de ciudad).
   - **Dos huecos reales expuestos por esta instrucción, corregidos antes de construir lo nuevo:**
     1) El RUT no bloqueaba el envío cuando estaba vencido (`extraer_rut`, Módulo 2) — a
@@ -403,7 +403,7 @@ afecta a una sección específica, se referencia desde ahí también.
   - **Tabla `revision_manual`** (extiende la misma base SQLite del Módulo 5, no una aparte):
     `decidir_revision_manual` registra cada aprobación/devolución con sus tipificaciones;
     `contar_tipificaciones` agrega la recurrencia — la base del proceso de mejora continua que
-    pidió el usuario.
+    pidió el autor.
   - **Pestaña "Revisión manual" en la interfaz Gradio**: visualizar documentos originales (los
     PDF cargados, vía `gr.File`) y datos extraídos, tipificar con el catálogo, y decidir aprobar
     o devolver. Requirió **reubicar la celda de la interfaz Gradio al final del notebook**
@@ -463,7 +463,7 @@ afecta a una sección específica, se referencia desde ahí también.
   - Aplica a los 4 puntos donde el prototipo escribe en el ERP simulado desde la interfaz:
     `procesar_cierre_completo` (aprobación automática al cerrar el trámite), `accion_aprobar_revision_ui`,
     `accion_devolver_revision_ui`, y el botón de métricas de recurrencia.
-- **Dos ajustes hechos al validar el trámite `900.***.**66` con el usuario, confirmados con una
+- **Dos ajustes hechos al validar el trámite `900.***.**66` con el autor, confirmados con una
   captura de pantalla del documento real.**
   1. `completitud_documental` (Módulo 4) penalizaba un RUT real que no trae hoja 4 (sin
      socios/accionistas que declarar) como si le faltara un dato — el documento real solo tiene 3
@@ -472,12 +472,12 @@ afecta a una sección específica, se referencia desde ahí también.
      sí debería traer pero no se pudo parsear, no una que estructuralmente nunca existió. Sube el
      score del trámite de referencia de 91.0% a 93.5% — ver detalle en la sección 7.2.
   2. **Nomenclatura del repositorio documental (Módulo 6) en minúsculas, por preferencia explícita
-     del usuario** (`{NIT}_rut_v{n}.pdf`, `{NIT}_cc_v{n}.pdf`, `{NIT}_cb_v{n}.pdf`, antes en
+     del autor** (`{NIT}_rut_v{n}.pdf`, `{NIT}_cc_v{n}.pdf`, `{NIT}_cb_v{n}.pdf`, antes en
      mayúsculas) — más legible para administrar la carpeta del repositorio junto a otros archivos.
   - 2 pruebas Pytest nuevas sobre la distinción de `completitud_documental` (123/123 en total,
     incluyendo las de `test_certificacion_bancaria.py` del hallazgo anterior). Regresión completa
     del notebook sin errores.
-- **Hueco real de trazabilidad encontrado por el usuario: el archivo quedaba bien nombrado en el
+- **Hueco real de trazabilidad encontrado por el autor: el archivo quedaba bien nombrado en el
   repositorio, pero la referencia que el trámite guardaba seguía siendo el nombre temporal y
   arbitrario de Gradio, no la copia del repositorio.** `cargar_rut`/`cargar_camara_comercio`/
   `cargar_certificacion_bancaria` guardaban `tramite["rut_archivo_ruta"]` (y las equivalentes de
@@ -487,7 +487,7 @@ afecta a una sección específica, se referencia desde ahí también.
   práctica esto significaba que la pestaña de revisión manual (que usa esa ruta para mostrar el
   documento) y cualquier futura trazabilidad del ERP habrían terminado apuntando al archivo
   temporal, no al archivo permanente y bien nombrado del repositorio.
-  - **Corregido en el momento de la carga, no después** (instrucción explícita del usuario): en
+  - **Corregido en el momento de la carga, no después** (decisión explícita del autor): en
     cuanto `guardar_documento` archiva el documento con éxito, su ruta de retorno reemplaza la
     ruta temporal en el trámite. Si no se pudo archivar (ej. no se identificó el NIT), se
     mantiene la ruta temporal como respaldo en vez de perder la referencia al documento.
@@ -500,7 +500,7 @@ afecta a una sección específica, se referencia desde ahí también.
     punta a punta (`900.***.**66`): la ruta queda en `repositorio/900.***.**66/.../900.***.**66_rut_v1.pdf`,
     y el archivo existe ahí.
 - **Catálogo de bancos conocidos extendido con el registro oficial de la Superintendencia
-  Financiera de Colombia.** El usuario descargó el listado oficial "Entidades Vigiladas"
+  Financiera de Colombia.** El autor descargó el listado oficial "Entidades Vigiladas"
   (31 bancos con licencia activa al 01-10-2026) y lo aportó para ampliar `BANCOS_CONOCIDOS_
   PATRONES`, que hasta ahora solo cubría los 16 bancos encontrados en documentos de prueba. Se
   agregaron los 16 bancos oficiales restantes (Citibank, Banco de Occidente, Davibank, Ban100,
@@ -536,7 +536,7 @@ afecta a una sección específica, se referencia desde ahí también.
     del membrete logran identificar ningún banco conocido.
 - **Verificación de identificación de banco contra los 6 certificados bancarios reales restantes
   del inventario (`902.***.**27`, `PN-2`, `900.***.**97`, nativos; `900.***.**44`, `PN-1`,
-  `830.***.**77`, escaneados) — instrucción explícita del usuario: el ERP necesita saber a qué banco
+  `830.***.**77`, escaneados) — decisión explícita del autor: el ERP necesita saber a qué banco
   pertenece cada certificación.** Las 3 nativas se corrieron por el pipeline real: Bancolombia,
   Banco de Bogotá y Davivienda, los 3 identificados. Las 3 escaneadas no se pudieron correr de
   punta a punta en este entorno (sin Tesseract/Poppler instalados localmente), pero se identificó
@@ -555,7 +555,7 @@ afecta a una sección específica, se referencia desde ahí también.
     para un banco que la use pero todavía no esté catalogado. No afecta a ningún banco ya
     calibrado — Itaú, por ejemplo, nunca usó esa plantilla y seguía resolviéndose por catálogo.
   - 1 prueba Pytest nueva de regresión (129/129 en total) que fija este caso exacto.
-- **Bug real encontrado con un cuarto documento de Davivienda, aportado por el usuario (NIT
+- **Bug real encontrado con un cuarto documento de Davivienda, aportado por el autor (NIT
   `900.***.**54`, nativo): el número de cuenta real de 16 dígitos quedaba truncado en silencio a
   15.** `_extraer_producto_bancario` exigía entre 6 y 15 dígitos contiguos después de "Corriente"/
   "Ahorros" (tope elegido para no confundir una fecha de apertura con el número de cuenta, pero
@@ -601,7 +601,7 @@ afecta a una sección específica, se referencia desde ahí también.
     de prueba (un marcador de posición sin reemplazar), no un error de extracción: el sistema
     está leyendo exactamente lo que el PDF contiene.
 
-- **Nuevo flujo en alcance: GESTIÓN INTERNA (proveedores exentos) — decisión del usuario a partir del
+- **Nuevo flujo en alcance: GESTIÓN INTERNA (proveedores exentos) — decisión del autor a partir del
   diagnóstico del OE1. Diseño en la sección 1.8; implementado en el notebook (resultado abajo).** El
   diagnóstico (Diagnostico_OE1_terceros_anonimizado.xlsx) mostró que los exentos son el flujo de mayor
   volumen (2 230 trámites finalizados en 6 meses, 67 % de la muestra) y concentran cerca del 70 % de la
@@ -647,14 +647,14 @@ afecta a una sección específica, se referencia desde ahí también.
       solicitante interno), fases del portal ajustadas y declaración de autorización en el cierre.
       Verificado en el navegador hasta la apertura del trámite interno (llega directo a la carga del RUT,
       sin consentimiento), sin errores de consola ni de servidor.
-    - **Decisiones del usuario posteriores (3 de octubre de 2026):** (1) ningún documento vencido se
+    - **Decisiones del autor posteriores (3 de octubre de 2026):** (1) ningún documento vencido se
       acepta en ningún flujo, así que `POLITICA_VIGENCIA_POR_FLUJO` queda en `RECHAZAR` para gestión
       interna (la política `REVISION_OBLIGATORIA` sigue disponible por configuración y sus pruebas la
       activan a propósito: 170 pruebas en total); (2) el alcance sigue siendo solo proveedores
       nacionales — los internacionales quedan fuera; (3) la consulta a listas restrictivas sigue
       simulada; (4) vinculación y gestión interna son dos escenarios complementarios que deben existir
       ambos.
-    - **Anonimización de todo el repositorio (Ley 1581, decisión del usuario):** además de enmascarar
+    - **Anonimización de todo el repositorio (Ley 1581, decisión del autor):** además de enmascarar
       la ficha, el notebook, `src/` y las pruebas ya no contienen NIT, cédulas, números de cuenta ni
       razones sociales de terceros reales: se reemplazaron por datos sintéticos (NIT con el mismo
       dígito de verificación que los reales, para que las aserciones del algoritmo DIAN no cambien).
@@ -711,7 +711,7 @@ Todo lo documentado en esta ficha es la arquitectura completa del proyecto — p
 
 **Núcleo MVP — se construye, se prueba y se mide:**
 - Módulo 1 (simplificado): formulario por fases funcional — consentimiento, carga de RUT, carga condicional de Cámara de Comercio, selección de medio de pago, carga condicional de certificación bancaria, cierre. Sin panel de administración avanzado (reenvío, eliminación, métricas de gestión) ni backoffice con interfaz propia — puede simularse con un script o notebook que genere el "caso" de entrada.
-- Módulo 1, flujo de gestión interna (exentos, sección 1.8): carga interna de RUT (y Cámara de Comercio si es persona jurídica), sin certificación bancaria, con política de vigencia configurable por flujo.
+- Módulo 1, flujo de gestión interna (exentos, sección 1.8): carga interna de RUT (y Cámara de Comercio si es persona jurídica), con certificación bancaria solo si el medio de pago pactado es transferencia, con política de vigencia configurable por flujo.
 - Módulo 2: extracción para RUT persona natural y jurídica, Cámara de Comercio y certificación bancaria, con 2-3 escenarios de robustez priorizados (PDF nativo vs. escaneado, y archivo protegido con contraseña) — los demás escenarios (documento borroso, incompleto, vencido, formato inesperado) quedan documentados como trabajo futuro, no obligatorios para el demo.
 - Módulo 3: cruce y consolidación (NIT, razón social, representantes/socios)
 - Módulo 4: score de extracción + bandera de compliance simulada + regla de enrutamiento
@@ -728,7 +728,7 @@ Todo lo documentado en esta ficha es la arquitectura completa del proyecto — p
 
 Aunque no todo se construya ahora, el diseño debe dejar la puerta abierta para agregar lo que quedó en "diseño extendido" sin rehacer lo ya construido:
 
-- **Catálogos y umbrales fuera del código:** el catálogo de responsabilidades DIAN, los umbrales del score (95%), y las vigencias por documento (90/30 días) deben vivir en una tabla o archivo de configuración, no como valores fijos dentro del código — así se ajustan sin tocar la lógica.
+- **Catálogos y umbrales fuera del código:** el catálogo de responsabilidades DIAN, los umbrales del score (hoy 92 %; 95 % hasta el 11 de octubre de 2026), y las vigencias por documento (90/30 días) deben vivir en una tabla o archivo de configuración, no como valores fijos dentro del código — así se ajustan sin tocar la lógica.
 - **Esquema de base de datos preparado desde ya para versión y trazabilidad**, aunque el MVP no lo explote a fondo: incluir desde el inicio columnas como código de trámite, número de versión y timestamp en las tablas relevantes, aunque en el MVP casi siempre valgan "v1". Agregar esto después, sobre un esquema que no lo contempló, es mucho más costoso que incluirlo desde el diseño inicial.
 - **Módulos con entradas/salidas bien definidas** (como ya están documentados en esta ficha), para que cada uno pueda ampliarse o reemplazarse — por ejemplo, sustituir la validación de compliance simulada por una real — sin afectar a los demás.
 
@@ -857,7 +857,7 @@ interno carga los documentos a nombre del proveedor.
 | Medio de pago | Tarjeta débito, tarjeta crédito, link de pago o transferencia bancaria | Tarjeta débito, tarjeta crédito, link de pago o transferencia bancaria |
 
 > Diferencia deliberada frente al flujo de vinculación: allí el medio de pago con tarjeta se precisó
-> como "tarjeta de crédito" (ver registro de cambios); en gestión interna el usuario indicó débito,
+> como "tarjeta de crédito" (ver registro de cambios); en gestión interna el autor indicó débito,
 > crédito o link de pago. Son flujos distintos y cada uno conserva su propio catálogo de medios de pago.
 
 > **Actualización (7 de octubre de 2026):** el medio de pago se define en la negociación con el proveedor
@@ -882,9 +882,9 @@ interno carga los documentos a nombre del proveedor.
 | Flujo | Documento vencido (RUT > 90 días, Cámara de Comercio > 30 días o último año renovado atrasado) |
 |---|---|
 | Vinculación de proveedor | `RECHAZAR` (comportamiento actual, sin cambios) |
-| Gestión interna (exento) | `RECHAZAR` (decisión del usuario, 3 de octubre de 2026): igual que vinculación |
+| Gestión interna (exento) | `RECHAZAR` (decisión del autor, 3 de octubre de 2026): igual que vinculación |
 
-> **Decisión del usuario:** en ningún flujo se acepta un documento vencido, ya sea RUT, Cámara de
+> **Decisión del autor:** en ningún flujo se acepta un documento vencido, ya sea RUT, Cámara de
 > Comercio o certificación bancaria. Si la Cámara de Comercio está vencida, el solicitante interno
 > descarga una nueva del RUES (con costo, fuera del prototipo) y la vuelve a cargar. La política
 > `REVISION_OBLIGATORIA` (se extraen los datos, el trámite avanza y nunca va a aprobación automática)
@@ -899,7 +899,7 @@ exentos del diagnóstico) y a los representantes y socios personas naturales de 
 
 **Score y enrutamiento (Módulo 4).** La completitud documental solo exige lo que aplica al flujo
 (persona natural: RUT; persona jurídica: RUT + Cámara de Comercio); la ausencia de certificación
-bancaria no penaliza. La regla de 95 % para aprobación automática se mantiene (con la política
+bancaria no penaliza. La regla de aprobación automática (95 % cuando se escribió esto; desde el 11 de octubre de 2026, 92 %) se mantiene (con la política
 actual no puede haber documentos vencidos en un trámite que llegue a este punto).
 
 **Medición para el OE4.** Registrar en cada trámite de este flujo el tiempo desde la carga hasta la
@@ -1169,9 +1169,9 @@ sección 15.5 del notebook.
 | PDF escaneado (solo imagen) | Detectar automáticamente y enrutar a OCR | ✅ Construido y probado (RUT, Hoja 1; certificación bancaria — las 3 muestras reales de este documento son escaneadas) — ver nota abajo |
 | Documento borroso / mala calidad | Extraer lo posible; marcar campos de baja confianza para revisión | ✅ Implementado como compuerta de confianza a nivel de documento (RUT vía OCR) |
 | Archivo protegido con contraseña | Detectar la protección y devolver mensaje claro al asociado, sin fallar silenciosamente; registrar el evento | ✅ Construido y probado — bloqueo inmediato, distinguido de archivo corrupto |
-| Documento incompleto (faltan páginas) | Detectar campos faltantes y marcarlos explícitamente como "no encontrado", no como error general; esto reduce la completitud documental usada en el score de extracción (ver Módulo 4.1) | Pendiente |
-| Formato inesperado (imagen suelta, Word, etc.) | Mensaje de formato no soportado, con instrucción de qué formatos sí se aceptan | Pendiente |
-| Documento vencido (ej. certificación con fecha antigua) | Marcar como observación, no bloquear la extracción | Pendiente (Cámara de Comercio / certificación bancaria aún no construidos) |
+| Documento incompleto (faltan páginas) | Detectar campos faltantes y marcarlos explícitamente como "no encontrado", no como error general; esto reduce la completitud documental usada en el score de extracción (ver Módulo 4.1) | ✅ Construido para el RUT (primera hoja sola, sin representantes ni socios) y para la composición de los paquetes de salida; no hay detector de páginas faltantes en los demás documentos |
+| Formato inesperado (imagen suelta, Word, etc.) | Mensaje de formato no soportado, con instrucción de qué formatos sí se aceptan | ✅ Construido y probado (Módulo 6, restricción de formato de carga: solo PDF) |
+| Documento vencido (ej. certificación con fecha antigua) | Rechazar o enviar a revisión obligatoria según la política del flujo (hoy se rechaza en todos los flujos) | ✅ Construido y probado para RUT (90 días), cámara de comercio y certificación bancaria (30 días), contra la fecha de carga registrada en el trámite; los límites son política de la organización |
 | RUT con fecha de generación mayor a 90 días | Rechazar o marcar para reposición — esta sí es una validación bloqueante, no solo una observación (regla específica del RUT, distinta al resto de documentos) | ✅ Construido y probado (vía PDF nativo y vía OCR) |
 
 > **Nota sobre "PDF escaneado":** el OCR construido cubre únicamente Hoja 1 del RUT (identificación,
@@ -1327,7 +1327,7 @@ Esta dimensión no es un puntaje que se combine con el anterior — es una **ban
      autor; ver docs/umbral-aprobacion-automatica.md)
    - Score_extracción < 92% → cola de revisión humana (aprobar / rechazar)
 
-**Pendiente:** calibrar los pesos (w1, w2, w3) y el valor de la penalización por ajuste manual con el set de prueba real — es más confiable definirlos después de correr las primeras extracciones que fijarlos a priori. **El umbral de 95% ya se demostró alcanzable por construcción** con un caso de referencia (notebook, sección 18.6) — ningún trámite real lo ha alcanzado todavía solo porque las Cámaras de Comercio reales disponibles están vencidas o sin OCR calibrado, no porque el umbral en sí sea irreal.
+**Pendiente:** calibrar los pesos (w1, w2, w3) y el valor de la penalización por ajuste manual con el set de prueba real — es más confiable definirlos después de correr las primeras extracciones que fijarlos a priori. **El umbral (hoy 92 %; 95 % hasta el 11 de octubre de 2026) ya se demostró alcanzable por construcción** con un caso de referencia (notebook, sección 18.6) — ningún trámite real lo ha alcanzado todavía solo porque las Cámaras de Comercio reales disponibles están vencidas o sin OCR calibrado, no porque el umbral en sí sea irreal.
 
 ---
 
@@ -1360,11 +1360,11 @@ Cada documento se guarda en el repositorio con una nomenclatura fija, basada en 
 
 | Documento | Convención | Ejemplo |
 |---|---|---|
-| RUT | `{NIT}_RUT.pdf` | `9001234567_RUT.pdf` |
-| Cámara de Comercio | `{NIT}_CC.pdf` | `9001234567_CC.pdf` |
-| Certificación bancaria | `{NIT}_CB.pdf` | `9001234567_CB.pdf` |
+| RUT | `{NIT}_rut_v{n}.pdf` | `9001234567_rut_v1.pdf` |
+| Cámara de Comercio | `{NIT}_cc_v{n}.pdf` | `9001234567_cc_v1.pdf` |
+| Certificación bancaria | `{NIT}_cb_v{n}.pdf` | `9001234567_cb_v1.pdf` |
 
-**Consideración importante para no perder historial:** como el Módulo 1.7 ya define que un trámite puede tener varias versiones (v1, v2... por ciclos de corrección), guardar solo `{NIT}_RUT.pdf` haría que cada corrección **sobrescriba** el archivo anterior — y eso rompe la trazabilidad frente a auditoría, que es justo el objetivo de este módulo. Se recomienda extender la convención con el número de versión, por ejemplo `{NIT}_RUT_v1.pdf`, `{NIT}_RUT_v2.pdf`, conservando todas las versiones en el repositorio (la más reciente es la vigente, las anteriores quedan como respaldo histórico consultable).
+**Consideración importante para no perder historial:** como el Módulo 1.7 ya define que un trámite puede tener varias versiones (v1, v2... por ciclos de corrección), guardar solo `{NIT}_rut.pdf` haría que cada corrección **sobrescriba** el archivo anterior — y eso rompe la trazabilidad frente a auditoría, que es justo el objetivo de este módulo. Se recomienda extender la convención con el número de versión, por ejemplo `{NIT}_rut_v1.pdf`, `{NIT}_rut_v2.pdf`, conservando todas las versiones en el repositorio (la más reciente es la vigente, las anteriores quedan como respaldo histórico consultable).
 
 ### 6.3 Estructura de almacenamiento
 
@@ -1372,10 +1372,10 @@ Se sugiere organizar el repositorio por carpetas, para que sea navegable además
 
 ```
 /repositorio/{NIT}/{codigo_consecutivo_tramite}/
-    {NIT}_RUT_v1.pdf
-    {NIT}_CC_v1.pdf
-    {NIT}_CB_v1.pdf
-    {NIT}_RUT_v2.pdf   (si hubo corrección)
+    {NIT}_rut_v1.pdf
+    {NIT}_cc_v1.pdf
+    {NIT}_cb_v1.pdf
+    {NIT}_rut_v2.pdf   (si hubo corrección)
 ```
 
 Esto conecta el documento físico con el código consecutivo (1.0.2) y su versión (1.7), de modo que un caso de auditoría se puede rastrear de punta a punta: código de trámite → versión → documento fuente → dato extraído → registro en el ERP simulado.
@@ -1508,7 +1508,7 @@ que la del caso de referencia sintético (93.6%), en parte por la confianza redu
 campo "banco" recuperado vía OCR del membrete; la completitud documental ya no es el problema (ver
 corrección siguiente).
 
-**Corrección hecha al validar este caso con el usuario, confirmada con una captura de pantalla
+**Corrección hecha al validar este caso con el autor, confirmada con una captura de pantalla
 del documento real:** la primera versión de `completitud_documental` penalizaba a `900.***.**66`
 por "no traer la hoja 4 (socios)", bajándole la completitud a 91.7% — pero el RUT real
 efectivamente solo tiene 3 páginas (`Página 2 de 3`, confirmado en el pie de página del

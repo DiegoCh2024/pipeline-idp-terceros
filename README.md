@@ -59,7 +59,7 @@ coincidencia en listas restrictivas, no hay motivos de revisión obligatoria, el
 ## Estructura del proyecto
 
 ```
-Modulo2_Extraccion_RUT.ipynb   Notebook principal — FUENTE DE VERDAD del código.
+Pipeline_IDP_Terceros.ipynb   Notebook principal — FUENTE DE VERDAD del código.
                                 Contiene, en orden: catálogos DIAN, extracción de
                                 RUT (nativo + OCR), Cámara de Comercio, certificación
                                 bancaria, el prototipo Gradio del Módulo 1 (backoffice
@@ -185,7 +185,7 @@ python scripts/verificar_anonimizacion.py --identificadores ../privado/originale
 
 ## Cómo correr el notebook
 
-Abrir `Modulo2_Extraccion_RUT.ipynb` en Google Colab (o Jupyter local) y
+Abrir `Pipeline_IDP_Terceros.ipynb` en Google Colab (o Jupyter local) y
 ejecutar las celdas en orden. La primera celda de cada sección instala las
 dependencias necesarias (`pdfplumber`, `pytesseract`, `gradio`).
 
@@ -199,7 +199,7 @@ dependencias necesarias (`pdfplumber`, `pytesseract`, `gradio`).
 - Medio de pago tarjeta de crédito → no requiere certificación bancaria.
 - Flujo de gestión interna (proveedores exentos): lo carga el solicitante
   interno, sin correo de invitación; exige RUT (natural) o RUT + Cámara de
-  Comercio (jurídica), nunca certificación bancaria; paga con tarjeta débito,
+  Comercio (jurídica), y certificación bancaria solo si el pago se pacta por transferencia; paga con tarjeta débito,
   crédito o link de pago. Ningún documento vencido se acepta en ningún flujo
   (RUT, Cámara de Comercio o certificación bancaria): ambos rechazan. La política
   de vigencia vive en un diccionario de configuración por flujo. Para cerrar se

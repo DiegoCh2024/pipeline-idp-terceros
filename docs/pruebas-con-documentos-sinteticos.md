@@ -62,7 +62,7 @@ socios personas naturales y jurídicas.
 ## 3. Cómo probar en Colab con documentos sintéticos
 
 1. Comprimir el proyecto **sin PDF ni datos reales** (el `.gitignore` ya excluye los PDF) y subir el `.zip` a Colab, o
-   abrir el cuaderno `Modulo2_Extraccion_RUT.ipynb` y subir los PDF sintéticos con la celda de carga.
+   abrir el cuaderno `Pipeline_IDP_Terceros.ipynb` y subir los PDF sintéticos con la celda de carga.
 2. En una celda: `!unzip -q proyecto.zip && pip install -q -r requirements.txt`.
 3. Para el OCR (solo si se usan las versiones degradadas): `!apt-get -qq install tesseract-ocr tesseract-ocr-spa`.
 4. Generar y verificar: `!python scripts/generar_documentos_sinteticos.py --semilla 7 --cantidad 5 --salida sinteticos --verificar`.

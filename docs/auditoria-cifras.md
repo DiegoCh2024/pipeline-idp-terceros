@@ -23,15 +23,15 @@ Una categoría con varios valores no es necesariamente un error: la ficha es una
 | Valor | Archivo | Ubicación | Frase |
 |---|---|---|---|
 | 3 | `ficha-definicion-proyecto-idp.md` | 31 | 3 RUT escaneados reales |
-| 3 | `Modulo2_Extraccion_RUT.ipynb` | celda 0, línea 21 | 3 RUT escaneados |
-| 3 | `Modulo2_Extraccion_RUT.ipynb` | celda 5, línea 8 | 3 RUT de muestra |
-| 3 | `Modulo2_Extraccion_RUT.ipynb` | celda 17, línea 4 | 3 RUT escaneados reales |
-| 3 | `Modulo2_Extraccion_RUT.ipynb` | celda 17, línea 39 | 3 RUT escaneados reales |
-| 3 | `Modulo2_Extraccion_RUT.ipynb` | celda 18, línea 4 | 3 RUT escaneados reales |
+| 3 | `Pipeline_IDP_Terceros.ipynb` | celda 0, línea 21 | 3 RUT escaneados |
+| 3 | `Pipeline_IDP_Terceros.ipynb` | celda 7, línea 8 | 3 RUT de muestra |
+| 3 | `Pipeline_IDP_Terceros.ipynb` | celda 19, línea 4 | 3 RUT escaneados reales |
+| 3 | `Pipeline_IDP_Terceros.ipynb` | celda 19, línea 39 | 3 RUT escaneados reales |
+| 3 | `Pipeline_IDP_Terceros.ipynb` | celda 20, línea 4 | 3 RUT escaneados reales |
 | 5 | `ficha-definicion-proyecto-idp.md` | 190 | 5 RUT jurídicos reales |
 | 5 | `ficha-definicion-proyecto-idp.md` | 386 | 5 RUT reales de |
-| 5 | `Modulo2_Extraccion_RUT.ipynb` | celda 111, línea 6 | 5 RUT reales de |
-| 6 | `Modulo2_Extraccion_RUT.ipynb` | celda 0, línea 21 | 6 RUT reales |
+| 5 | `Pipeline_IDP_Terceros.ipynb` | celda 113, línea 6 | 5 RUT reales de |
+| 6 | `Pipeline_IDP_Terceros.ipynb` | celda 0, línea 21 | 6 RUT reales |
 | 9 | `ficha-definicion-proyecto-idp.md` | 205 | 9 RUT jurídicos reales |
 | 9 | `ficha-definicion-proyecto-idp.md` | 223 | 9 RUT |
 | 11 | `ficha-definicion-proyecto-idp.md` | 176 | 11 RUT reales ya |
@@ -40,15 +40,15 @@ Una categoría con varios valores no es necesariamente un error: la ficha es una
 
 | Valor | Archivo | Ubicación | Frase |
 |---|---|---|---|
-| 2 | `Modulo2_Extraccion_RUT.ipynb` | celda 44, línea 3 | 2 bancos nuevos que |
-| 4 | `Modulo2_Extraccion_RUT.ipynb` | celda 44, línea 3 | 4 bancos distintos |
+| 2 | `Pipeline_IDP_Terceros.ipynb` | celda 46, línea 3 | 2 bancos nuevos que |
+| 4 | `Pipeline_IDP_Terceros.ipynb` | celda 46, línea 3 | 4 bancos distintos |
 | 5 | `ficha-definicion-proyecto-idp.md` | 1408 | 5 bancos distintos |
-| 5 | `Modulo2_Extraccion_RUT.ipynb` | celda 48, línea 2 | 5 bancos reales de |
+| 5 | `Pipeline_IDP_Terceros.ipynb` | celda 50, línea 2 | 5 bancos reales de |
 | 16 | `ficha-definicion-proyecto-idp.md` | 505 | 16 bancos encontrados en |
 | 16 | `ficha-definicion-proyecto-idp.md` | 506 | 16 bancos oficiales restantes |
-| 16 | `Modulo2_Extraccion_RUT.ipynb` | celda 53, línea 4 | 16 bancos colombianos conocidos |
+| 16 | `Pipeline_IDP_Terceros.ipynb` | celda 55, línea 4 | 16 bancos colombianos conocidos |
 | 31 | `ficha-definicion-proyecto-idp.md` | 504 | 31 bancos con licencia |
-| 31 | `Modulo2_Extraccion_RUT.ipynb` | celda 46, línea 11 | 31 bancos con licencia |
+| 31 | `Pipeline_IDP_Terceros.ipynb` | celda 48, línea 11 | 31 bancos con licencia |
 
 ### certificación bancaria
 
@@ -59,19 +59,19 @@ Una categoría con varios valores no es necesariamente un error: la ficha es una
 | 3 | `ficha-definicion-proyecto-idp.md` | 111 | 3 certificaciones bancarias |
 | 3 | `ficha-definicion-proyecto-idp.md` | 1153 | 3 certificaciones reales |
 | 3 | `ficha-definicion-proyecto-idp.md` | 1557 | 3 certificaciones |
-| 6 | `Modulo2_Extraccion_RUT.ipynb` | celda 44, línea 3 | 6 certificaciones bancarias reales |
+| 6 | `Pipeline_IDP_Terceros.ipynb` | celda 46, línea 3 | 6 certificaciones bancarias reales |
 
 ### certificado de cámara
 
 | Valor | Archivo | Ubicación | Frase |
 |---|---|---|---|
 | 2 | `ficha-definicion-proyecto-idp.md` | 45 | 2 certificados |
-| 2 | `Modulo2_Extraccion_RUT.ipynb` | celda 27, línea 3 | 2 Certificados de Existencia |
-| 5 | `Modulo2_Extraccion_RUT.ipynb` | celda 85, línea 9 | 5 Cámaras de Comercio reales |
+| 2 | `Pipeline_IDP_Terceros.ipynb` | celda 29, línea 3 | 2 Certificados de Existencia |
+| 5 | `Pipeline_IDP_Terceros.ipynb` | celda 87, línea 9 | 5 Cámaras de Comercio reales |
 | 6 | `ficha-definicion-proyecto-idp.md` | 537 | 6 certificados |
 | 7 | `ficha-definicion-proyecto-idp.md` | 267 | 7 certificados reales |
-| 8 | `Modulo2_Extraccion_RUT.ipynb` | celda 68, línea 5 | 8 certificados |
-| 8 | `Modulo2_Extraccion_RUT.ipynb` | celda 74, línea 3 | 8 certificados reales |
+| 8 | `Pipeline_IDP_Terceros.ipynb` | celda 70, línea 5 | 8 certificados |
+| 8 | `Pipeline_IDP_Terceros.ipynb` | celda 76, línea 3 | 8 certificados reales |
 | 9 | `ficha-definicion-proyecto-idp.md` | 1540 | 9 certificados |
 | 14 | `ficha-definicion-proyecto-idp.md` | 1039 | 14 Certificado |
 
@@ -79,13 +79,13 @@ Una categoría con varios valores no es necesariamente un error: la ficha es una
 
 | Valor | Archivo | Ubicación | Frase |
 |---|---|---|---|
-| 2 | `Modulo2_Extraccion_RUT.ipynb` | celda 17, línea 14 | 2 documentos utilizables de |
-| 2 | `Modulo2_Extraccion_RUT.ipynb` | celda 18, línea 22 | 2 documentos utilizables |
-| 2 | `Modulo2_Extraccion_RUT.ipynb` | celda 43, línea 3 | 2 documentos reales de |
-| 2 | `Modulo2_Extraccion_RUT.ipynb` | celda 43, línea 6 | 2 documentos reales de |
-| 2 | `Modulo2_Extraccion_RUT.ipynb` | celda 43, línea 8 | 2 documentos |
-| 2 | `Modulo2_Extraccion_RUT.ipynb` | celda 47, línea 3 | 2 documentos reales donde |
-| 2 | `Modulo2_Extraccion_RUT.ipynb` | celda 111, línea 6 | dos documentos |
+| 2 | `Pipeline_IDP_Terceros.ipynb` | celda 19, línea 14 | 2 documentos utilizables de |
+| 2 | `Pipeline_IDP_Terceros.ipynb` | celda 20, línea 22 | 2 documentos utilizables |
+| 2 | `Pipeline_IDP_Terceros.ipynb` | celda 45, línea 3 | 2 documentos reales de |
+| 2 | `Pipeline_IDP_Terceros.ipynb` | celda 45, línea 6 | 2 documentos reales de |
+| 2 | `Pipeline_IDP_Terceros.ipynb` | celda 45, línea 8 | 2 documentos |
+| 2 | `Pipeline_IDP_Terceros.ipynb` | celda 49, línea 3 | 2 documentos reales donde |
+| 2 | `Pipeline_IDP_Terceros.ipynb` | celda 113, línea 6 | dos documentos |
 | 3 | `ficha-definicion-proyecto-idp.md` | 93 | 3 documentos reales |
 | 3 | `ficha-definicion-proyecto-idp.md` | 106 | 3 documentos reales |
 | 3 | `ficha-definicion-proyecto-idp.md` | 570 | 3 documentos nativos ya |
@@ -100,14 +100,14 @@ Una categoría con varios valores no es necesariamente un error: la ficha es una
 | 3 | `docs/protocolo-prueba-real.md` | 40 | tres documentos compartan los |
 | 3 | `docs/pruebas-con-documentos-sinteticos.md` | 153 | tres documentos |
 | 3 | `docs/pruebas-con-documentos-sinteticos.md` | 169 | tres documentos compartan los |
-| 3 | `Modulo2_Extraccion_RUT.ipynb` | celda 26, línea 13 | 3 documentos |
-| 3 | `Modulo2_Extraccion_RUT.ipynb` | celda 46, línea 58 | 3 documentos no |
-| 3 | `Modulo2_Extraccion_RUT.ipynb` | celda 60, línea 298 | 3 documentos |
-| 3 | `Modulo2_Extraccion_RUT.ipynb` | celda 85, línea 18 | 3 documentos coincidiendo entre |
-| 3 | `Modulo2_Extraccion_RUT.ipynb` | celda 132, línea 3 | 3 documentos reales |
+| 3 | `Pipeline_IDP_Terceros.ipynb` | celda 28, línea 13 | 3 documentos |
+| 3 | `Pipeline_IDP_Terceros.ipynb` | celda 48, línea 58 | 3 documentos no |
+| 3 | `Pipeline_IDP_Terceros.ipynb` | celda 62, línea 298 | 3 documentos |
+| 3 | `Pipeline_IDP_Terceros.ipynb` | celda 87, línea 18 | 3 documentos coincidiendo entre |
+| 3 | `Pipeline_IDP_Terceros.ipynb` | celda 134, línea 3 | 3 documentos reales |
 | 4 | `ficha-definicion-proyecto-idp.md` | 594 | 4 documentos nativos ya |
 | 6 | `ficha-definicion-proyecto-idp.md` | 122 | 6 documentos reales conocidos |
-| 6 | `Modulo2_Extraccion_RUT.ipynb` | celda 26, línea 22 | 6 documentos nativos |
+| 6 | `Pipeline_IDP_Terceros.ipynb` | celda 28, línea 22 | 6 documentos nativos |
 | 8 | `ficha-definicion-proyecto-idp.md` | 131 | 8 documentos reales |
 | 9 | `ficha-definicion-proyecto-idp.md` | 108 | 9 documentos reales |
 | 30 | `ficha-definicion-proyecto-idp.md` | 673 | 30 documentos y cronometrar |
@@ -121,14 +121,14 @@ Una categoría con varios valores no es necesariamente un error: la ficha es una
 | 3 | `ficha-definicion-proyecto-idp.md` | 1158 | 3 muestras reales la |
 | 3 | `ficha-definicion-proyecto-idp.md` | 1169 | 3 muestras reales de |
 | 3 | `ficha-definicion-proyecto-idp.md` | 1178 | 3 muestras escaneadas de |
-| 3 | `Modulo2_Extraccion_RUT.ipynb` | celda 0, línea 16 | 3 muestras escaneadas de |
-| 3 | `Modulo2_Extraccion_RUT.ipynb` | celda 5, línea 12 | 3 muestras |
-| 3 | `Modulo2_Extraccion_RUT.ipynb` | celda 26, línea 7 | 3 muestras escaneadas de |
-| 3 | `Modulo2_Extraccion_RUT.ipynb` | celda 46, línea 56 | 3 muestras reales |
-| 3 | `Modulo2_Extraccion_RUT.ipynb` | celda 53, línea 3 | 3 muestras escaneadas la |
-| 3 | `Modulo2_Extraccion_RUT.ipynb` | celda 53, línea 3 | 3 muestras nativas |
-| 3 | `Modulo2_Extraccion_RUT.ipynb` | celda 53, línea 5 | 3 muestras escaneadas salieron |
-| 3 | `Modulo2_Extraccion_RUT.ipynb` | celda 132, línea 3 | 3 muestras reales |
+| 3 | `Pipeline_IDP_Terceros.ipynb` | celda 0, línea 16 | 3 muestras escaneadas de |
+| 3 | `Pipeline_IDP_Terceros.ipynb` | celda 7, línea 12 | 3 muestras |
+| 3 | `Pipeline_IDP_Terceros.ipynb` | celda 28, línea 7 | 3 muestras escaneadas de |
+| 3 | `Pipeline_IDP_Terceros.ipynb` | celda 48, línea 56 | 3 muestras reales |
+| 3 | `Pipeline_IDP_Terceros.ipynb` | celda 55, línea 3 | 3 muestras escaneadas la |
+| 3 | `Pipeline_IDP_Terceros.ipynb` | celda 55, línea 3 | 3 muestras nativas |
+| 3 | `Pipeline_IDP_Terceros.ipynb` | celda 55, línea 5 | 3 muestras escaneadas salieron |
+| 3 | `Pipeline_IDP_Terceros.ipynb` | celda 134, línea 3 | 3 muestras reales |
 
 ### trámites
 
@@ -136,7 +136,7 @@ Una categoría con varios valores no es necesariamente un error: la ficha es una
 |---|---|---|---|
 | 5 | `ficha-definicion-proyecto-idp.md` | 277 | 5 trámites reales sin |
 | 5 | `ficha-definicion-proyecto-idp.md` | 296 | 5 trámites reales llamando directamente |
-| 5 | `Modulo2_Extraccion_RUT.ipynb` | celda 85, línea 3 | 5 trámites reales completos |
+| 5 | `Pipeline_IDP_Terceros.ipynb` | celda 87, línea 3 | 5 trámites reales completos |
 | 6 | `ficha-definicion-proyecto-idp.md` | 1489 | 6 trámites completos |
 | 8 | `ficha-definicion-proyecto-idp.md` | 259 | 8 trámites completos disponibles |
 | 8 | `ficha-definicion-proyecto-idp.md` | 1413 | 8 trámites completos o 12 |

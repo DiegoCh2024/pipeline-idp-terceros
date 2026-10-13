@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # ARCHIVO GENERADO — no editar a mano.
-# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 107, 109)
+# Fuente: Pipeline_IDP_Terceros.ipynb (celdas 107, 109)
 # Regenerar con: python scripts/build_src_from_notebook.py
 
 # =====================================================================
@@ -29,7 +29,7 @@ def validar_formato_documento(nombre_archivo):
 # =====================================================================
 RUTA_BASE_REPOSITORIO = "repositorio"
 
-# Minúsculas por preferencia explícita del usuario (más legible al ordenar la carpeta
+# Minúsculas por decisión explícita del autor (más legible al ordenar la carpeta
 # del repositorio junto a otros archivos administrativos).
 TIPO_DOCUMENTO_SUFIJO = {
     "rut": "rut",

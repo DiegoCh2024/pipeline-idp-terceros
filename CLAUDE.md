@@ -36,7 +36,7 @@
 - Evaluación: `python scripts/evaluar_oe4.py evaluar ...`
 
 ## Arquitectura (resumen)
-- El cuaderno `Modulo2_Extraccion_RUT.ipynb` es la fuente de verdad (hasta que se resuelva T6); `src/idp_terceros/` se genera
+- El cuaderno `Pipeline_IDP_Terceros.ipynb` es la fuente de verdad (hasta que se resuelva T6); `src/idp_terceros/` se genera
   con `scripts/build_src_from_notebook.py` y no se edita a mano.
 - Módulos: 1 portal, 2 extracción (rut, cámara de comercio, certificación bancaria), 3 cruce, 4 score y enrutamiento,
   5 ERP SQLite, 6 repositorio documental, 7 revisión manual, paquetes de salida.

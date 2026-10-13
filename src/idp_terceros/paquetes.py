@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # ARCHIVO GENERADO — no editar a mano.
-# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 130)
+# Fuente: Pipeline_IDP_Terceros.ipynb (celdas 130)
 # Regenerar con: python scripts/build_src_from_notebook.py
 
 from .parametros import PARAMETROS
@@ -12,6 +12,9 @@ from .modulo3 import (
     consolidar_representantes, consolidar_socios, normalizar_texto_comparacion, comparar_titular_cuenta_bancaria,
 )
 from .rut import calcular_dv_nit, validar_tipo_documento
+import json
+import re
+from datetime import datetime
 
 # =====================================================================
 # PAQUETES DE SALIDA — listas restrictivas y ERP
@@ -25,9 +28,6 @@ from .rut import calcular_dv_nit, validar_tipo_documento
 #   3. Una lista única de personas relacionadas, con documento obligatorio, origen y estado de revisión.
 # La severidad de cada alerta es configuración (SEVERIDAD_ALERTAS_PAQUETE), no lógica fija (principio 0.2).
 import hashlib
-import json
-import re
-from datetime import datetime
 
 VERSION_ESQUEMA_PAQUETES = "1.0"
 ESTADO_LISTO = "LISTO"

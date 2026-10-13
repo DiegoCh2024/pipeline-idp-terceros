@@ -55,7 +55,7 @@ def test_el_script_de_linea_de_comandos_escribe_el_archivo(tmp_path):
 
 
 def test_la_primera_celda_de_codigo_despues_de_la_instalacion_registra_el_entorno():
-    with open(os.path.join(RAIZ, "Modulo2_Extraccion_RUT.ipynb"), encoding="utf-8") as f:
+    with open(os.path.join(RAIZ, "Pipeline_IDP_Terceros.ipynb"), encoding="utf-8") as f:
         celdas = json.load(f)["cells"]
     codigo = [c for c in celdas if c["cell_type"] == "code"]
     assert "!pip install" in "".join(codigo[0]["source"])

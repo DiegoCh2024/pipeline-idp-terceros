@@ -128,7 +128,7 @@ def test_cada_resultado_del_modulo_4_registra_con_que_parametros_se_obtuvo():
 
 
 def test_la_celda_de_parametros_corre_sola_en_un_cuaderno_sin_repositorio(tmp_path, monkeypatch):
-    with open(os.path.join(RAIZ, "Modulo2_Extraccion_RUT.ipynb"), encoding="utf-8") as f:
+    with open(os.path.join(RAIZ, "Pipeline_IDP_Terceros.ipynb"), encoding="utf-8") as f:
         celda = next("".join(c["source"]) for c in json.load(f)["cells"]
                      if c["cell_type"] == "code" and "# PARÁMETROS DEL PROYECTO" in "".join(c["source"]))
     monkeypatch.chdir(tmp_path)

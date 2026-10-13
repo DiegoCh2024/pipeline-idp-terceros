@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # ARCHIVO GENERADO — no editar a mano.
-# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 79, 81, 83)
+# Fuente: Pipeline_IDP_Terceros.ipynb (celdas 79, 81, 83)
 # Regenerar con: python scripts/build_src_from_notebook.py
 
 from .parametros import PARAMETROS, PARAMETROS_ORIGEN

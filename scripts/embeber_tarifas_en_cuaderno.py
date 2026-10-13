@@ -16,10 +16,10 @@ import sys
 import uuid
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CUADERNO = os.path.join(RAIZ, "Modulo2_Extraccion_RUT.ipynb")
+CUADERNO = os.path.join(RAIZ, "Pipeline_IDP_Terceros.ipynb")
 TARIFAS = os.path.join(RAIZ, "src", "idp_terceros", "datos", "tarifas_ica_bogota.json")
 MARCA = "TARIFAS_ICA_BOGOTA_EMBEBIDAS"
-ANTES_DE = "### 16.3 Paquetes de salida"  # la celda se inserta justo antes de esta, y antes de la interfaz
+ANTES_DE = "## 22. Paquetes de salida"  # la celda se inserta justo antes de esta, y antes de la interfaz
 
 ENCABEZADO = '''# =====================================================================
 # DATOS EMBEBIDOS — tarifas del ICA de Bogotá

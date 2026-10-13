@@ -1,0 +1,14 @@
+# Líneas de la ficha (bitácora) que cuentan lo que pasó en su día y por eso no coinciden con el valor vigente.
+# Cada excepción nombra la regla (D1..D7), el archivo, un fragmento que debe seguir existiendo en la línea y la razón.
+# scripts/verificar_consistencia.py avisa si un fragmento ya no existe (excepción obsoleta). Esta lista no crece sin motivo:
+# la ficha pasa a un anexo en la reestructuración del informe (D7) y entonces se vacía.
+
+excepciones:
+  - regla: D1
+    archivo: ficha-definicion-proyecto-idp.md
+    fragmento: "la pregunta de si el umbral de 95% es alcanzable"
+    razon: "Registro del hallazgo de una ronda de revisión; el umbral era de 95 % cuando se escribió."
+  - regla: D3
+    archivo: ficha-definicion-proyecto-idp.md
+    fragmento: "{NIT}_RUT_v1.pdf`, tal como define"
+    razon: "Registro de la primera integración con el repositorio documental, cuando la nomenclatura iba en mayúsculas; el cambio a minúsculas está en el registro del 4 de octubre."

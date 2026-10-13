@@ -12,7 +12,7 @@ import sys
 import pytest
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CUADERNO = os.path.join(RAIZ, "Modulo2_Extraccion_RUT.ipynb")
+CUADERNO = os.path.join(RAIZ, "Pipeline_IDP_Terceros.ipynb")
 TARIFAS = os.path.join(RAIZ, "src", "idp_terceros", "datos", "tarifas_ica_bogota.json")
 
 SCRIPT_CUADERNO = r'''

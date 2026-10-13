@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # ARCHIVO GENERADO — no editar a mano.
-# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 60, 62, 64)
+# Fuente: Pipeline_IDP_Terceros.ipynb (celdas 60, 62, 64)
 # Regenerar con: python scripts/build_src_from_notebook.py
 
 from .parametros import PARAMETROS
@@ -1027,7 +1027,7 @@ def construir_payload_tercero(tramite):
 
 def _documentos_no_aptos_para_envio(tramite):
     """
-    Defensa en profundidad (instrucción explícita del usuario): el portal ya oculta la
+    Defensa en profundidad (decisión explícita del autor): el portal ya oculta la
     fase siguiente cuando un documento viene vencido/rechazado (ver cargar_rut,
     cargar_camara_comercio, cargar_certificacion_bancaria), pero eso es solo control de
     interfaz -- estas funciones son invocables directamente (como ya se probó en esta

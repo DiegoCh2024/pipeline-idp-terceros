@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 Regenera los módulos importables de src/idp_terceros a partir de las celdas de
-código del notebook Modulo2_Extraccion_RUT.ipynb.
+código del notebook Pipeline_IDP_Terceros.ipynb.
 
 El notebook sigue siendo la fuente de verdad (así se puede seguir editando y
 corriendo directamente en Colab); este script solo "exporta" las mismas
@@ -22,13 +22,13 @@ import json
 import os
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-NB_PATH = os.path.join(RAIZ, "Modulo2_Extraccion_RUT.ipynb")
+NB_PATH = os.path.join(RAIZ, "Pipeline_IDP_Terceros.ipynb")
 SRC_DIR = os.path.join(RAIZ, "src", "idp_terceros")
 
 CABECERA = (
     "# -*- coding: utf-8 -*-\n"
     "# ARCHIVO GENERADO — no editar a mano.\n"
-    "# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas {celdas})\n"
+    "# Fuente: Pipeline_IDP_Terceros.ipynb (celdas {celdas})\n"
     "# Regenerar con: python scripts/build_src_from_notebook.py\n\n"
 )
 
@@ -72,7 +72,7 @@ MODULOS = {
             "import re\n"
             "from datetime import datetime, timedelta\n"
             "from .rut import (\n"
-            "    detectar_pais_extranjero, aplicar_politica_vigencia, POLITICA_VIGENCIA_RECHAZAR,\n"
+            "    detectar_pais_extranjero, aplicar_politica_vigencia, POLITICA_VIGENCIA_RECHAZAR, _solo_digitos,\n"
             ")\n\n"
         ),
     },
@@ -138,7 +138,7 @@ MODULOS = {
             (99, "# MÓDULO 5 — CONSULTA DE TRAZABILIDAD"),
             (101, "# MÓDULO 5 — ORQUESTADOR (integración con el Módulo 4)"),
         ],
-        "imports_extra": "",
+        "imports_extra": "import json\nfrom datetime import datetime\n\n",
     },
     "modulo6.py": {
         "celdas": [
@@ -160,7 +160,8 @@ MODULOS = {
             "from .modulo3 import (\n"
             "    consolidar_representantes, consolidar_socios, normalizar_texto_comparacion, comparar_titular_cuenta_bancaria,\n"
             ")\n"
-            "from .rut import calcular_dv_nit, validar_tipo_documento\n\n"
+            "from .rut import calcular_dv_nit, validar_tipo_documento\n"
+            "import json\nimport re\nfrom datetime import datetime\n\n"
         ),
     },
     "modulo7.py": {

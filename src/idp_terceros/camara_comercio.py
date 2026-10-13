@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 # ARCHIVO GENERADO — no editar a mano.
-# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 31, 33, 35, 37, 39)
+# Fuente: Pipeline_IDP_Terceros.ipynb (celdas 31, 33, 35, 37, 39)
 # Regenerar con: python scripts/build_src_from_notebook.py
 
 from .parametros import PARAMETROS
 import re
 from datetime import datetime, timedelta
 from .rut import (
-    detectar_pais_extranjero, aplicar_politica_vigencia, POLITICA_VIGENCIA_RECHAZAR,
+    detectar_pais_extranjero, aplicar_politica_vigencia, POLITICA_VIGENCIA_RECHAZAR, _solo_digitos,
 )
 
 VIGENCIA_MAXIMA_DIAS_CC = PARAMETROS["vigencias_dias"]["camara_comercio"]
@@ -17,10 +17,6 @@ _MESES = {
     "julio": 7, "agosto": 8, "septiembre": 9, "octubre": 10, "noviembre": 11,
     "diciembre": 12,
 }
-
-
-def _solo_digitos(s):
-    return re.sub(r"\D", "", s or "")
 
 
 def _parsear_fecha_texto(s):

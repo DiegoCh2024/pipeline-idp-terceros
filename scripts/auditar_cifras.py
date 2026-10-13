@@ -21,7 +21,7 @@ from collections import defaultdict
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ARCHIVOS_DE_TEXTO = ["ficha-definicion-proyecto-idp.md", "README.md"]
 CARPETAS_DE_DOCUMENTOS = ["docs"]
-CUADERNO = "Modulo2_Extraccion_RUT.ipynb"
+CUADERNO = "Pipeline_IDP_Terceros.ipynb"
 
 NUMEROS_EN_LETRAS = {"dos": 2, "tres": 3, "cuatro": 4, "cinco": 5, "seis": 6, "siete": 7, "ocho": 8,
                      "nueve": 9, "diez": 10, "once": 11, "doce": 12}

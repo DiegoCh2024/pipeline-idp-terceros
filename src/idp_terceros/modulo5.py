@@ -1,13 +1,15 @@
 # -*- coding: utf-8 -*-
 # ARCHIVO GENERADO — no editar a mano.
-# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 91, 93, 95, 97, 99, 101)
+# Fuente: Pipeline_IDP_Terceros.ipynb (celdas 91, 93, 95, 97, 99, 101)
 # Regenerar con: python scripts/build_src_from_notebook.py
+
+import json
+from datetime import datetime
 
 # =====================================================================
 # MÓDULO 5 — ESQUEMA Y CONEXIÓN
 # =====================================================================
-import sqlite3, json
-from datetime import datetime
+import sqlite3
 
 RUTA_BASE_DATOS_ERP = "erp_simulado.db"
 

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # ARCHIVO GENERADO — no editar a mano.
-# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 4)
+# Fuente: Pipeline_IDP_Terceros.ipynb (celdas 4)
 # Regenerar con: python scripts/build_src_from_notebook.py
 
 # =====================================================================
