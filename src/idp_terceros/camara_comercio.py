@@ -298,11 +298,11 @@ def _extraer_cargo_nombre_dos_lineas(linea1_sin_id, linea2):
     """
     Caso de tabla angosta (documento real de Bogotá): cargo y nombre quedan
     intercalados entre 2 líneas físicas, ej.:
-        línea1 (sin id): "Suplente Del Luis Gabriel"
-        línea2:          "Gerente Castellanos Marin"
+        línea1 (sin id): "Suplente Del Ana Maria"
+        línea2:          "Gerente Rojas Pardo"
     donde cargo = "Suplente Del" + "Gerente" = "Suplente Del Gerente" (SÍ
-    está en _CARGOS_CONOCIDOS) y nombre = "Luis Gabriel" + "Castellanos
-    Marin". Solo se acepta una división cuando el cargo reconstruido calza
+    está en _CARGOS_CONOCIDOS) y nombre = "Ana Maria" + "Rojas
+    Pardo". Solo se acepta una división cuando el cargo reconstruido calza
     exactamente con un cargo conocido partido en un punto de palabra — si
     ningún cargo conocido calza así, se prefiere NO adivinar.
     """
@@ -326,10 +326,10 @@ def _parsear_representantes_legales(texto_completo):
     identificación caben en una sola línea de texto extraído (Montería), y a
     veces la columna es angosta y el cargo/nombre se envuelven en 2 líneas,
     con la identificación apareciendo a mitad de fila (Bogotá) — ej. real:
-        "Suplente Del Luis Gabriel C.C. No. 10000002"
-        "Gerente Castellanos Marin"
-    (cargo = "Suplente Del" + "Gerente", nombre = "Luis Gabriel" +
-    "Castellanos Marin"). Se resuelve armando cada fila lógica a partir de
+        "Suplente Del Ana Maria C.C. No. 10000002"
+        "Gerente Rojas Pardo"
+    (cargo = "Suplente Del" + "Gerente", nombre = "Ana Maria" +
+    "Rojas Pardo"). Se resuelve armando cada fila lógica a partir de
     la línea que trae el número de identificación más, si existe, la línea
     siguiente — salvo que esa línea siguiente ya sea narrativa ("Por Acta/
     Escritura...") o un nuevo encabezado de sección.
