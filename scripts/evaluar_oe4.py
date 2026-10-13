@@ -156,7 +156,7 @@ def puntaje_sus(respuestas):
 # ------------------------------------------------------------------ Excel
 HOJAS = {
     "Documentos": ["doc_id", "tipo_documento", "tipo_persona", "fuente", "observaciones"],
-    "Campos_verificados": ["doc_id", "campo", "valor_verificado"],
+    "Campos_verificados": ["doc_id", "campo", "valor_verificado", "estado"],
     "Digitacion_manual": ["doc_id", "campo", "valor_digitado"],
     "Personas_verificadas": ["doc_id", "numero_identificacion", "rol"],
     "Personas_manual": ["doc_id", "numero_identificacion"],
@@ -183,6 +183,7 @@ def crear_plantilla(ruta):
         ["6. Tiempos: minutos cronometrados por trámite, vía manual y vía asistida (use el mismo tramite_id en ambas para la comparación pareada). La columna orden dice si esa vía se hizo primero (1) o segundo (2): conviene alternarla para que el aprendizaje no favorezca siempre a la segunda."],
         ["7. SUS: 10 respuestas de 1 (totalmente en desacuerdo) a 5 (totalmente de acuerdo), en el orden estándar de la escala."],
         ["8. Parametros: fecha_referencia (AAAA-MM-DD) es la fecha contra la que se evalúa la vigencia de los documentos; sin ella la extracción no corre, para que el resultado no dependa del día de ejecución."],
+        ["9. Campos_verificados, columna estado: pendiente (aún sin transcribir), verificado (el valor está en valor_verificado) o ausente (el documento no trae el campo y valor_verificado queda vacío). `python scripts/evaluacion/validar_verificacion.py` revisa que no quede ninguno pendiente."],
         [],
         ["Campos críticos por tipo de documento:"],
     ):

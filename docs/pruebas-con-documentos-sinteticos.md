@@ -149,6 +149,8 @@ el equipo de quien tiene el documento**: `scripts/sustituir_en_origen.py`. Sirve
 python scripts/sustituir_en_origen.py P01 rut.pdf camara.pdf banco.pdf --salida sustituidos --comprobar-lectura
 ```
 
+**Ojo con el conjunto reservado:** leer los campos con los extractores es pasar el documento por el prototipo. Para los documentos que deben llegar vírgenes a la evaluación, use `--sin-extractores` junto con `--extra` (la lista de valores la escribe la persona, y el NIT con DV se sustituye conservando un DV válido), o haga la sustitución con extractores solo después de crear la etiqueta `evaluacion-congelada` y sin corregir el código por lo que se vea (`docs/manejo-de-documentos-autorizados.md`).
+
 Lee los campos con los extractores del proyecto y reemplaza los valores que identifican a alguien por valores sintéticos
 del mismo formato (NIT con dígito de verificación válido, igual en los tres documentos; cédulas, cuentas y teléfonos con la
 misma longitud y separadores; nombres palabra por palabra; correos y dirección genéricos). Conserva fechas, códigos de

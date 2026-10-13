@@ -295,11 +295,19 @@ def registrar_valores(sust, resultado, tipo):
         sust.registrar_numero(v("numero_cuenta"), nit_con_dv=False)
 
 
-def registrar_lista_extra(sust, ruta):
-    """Valores adicionales que el extractor no captó, uno por línea (mismo formato que la lista del verificador)."""
+def registrar_lista_extra(sust, ruta, como_nit_si_el_dv_cuadra=False):
+    """Valores adicionales que el extractor no captó, uno por línea (mismo formato que la lista del verificador).
+
+    Con `como_nit_si_el_dv_cuadra` (modo sin extractores) un número de 10 dígitos cuyo último dígito es el DV del resto se
+    registra como NIT, para que el nuevo conserve un DV válido y sea el mismo en todos los documentos."""
     for e in ver.cargar_identificadores(ruta):
         if e["tipo"] == "numero":
             for d in e["numeros"][:1]:
+                if como_nit_si_el_dv_cuadra and len(d) in (9, 10):
+                    from idp_terceros.rut import calcular_dv_nit
+                    if len(d) == 10 and str(calcular_dv_nit(d[:-1])) == d[-1]:
+                        sust.registrar_nit(d[:-1], d[-1])
+                        continue
                 sust.registrar_numero(d)
         elif e["tipo"] == "correo":
             sust.registrar_correo(e["correo"])
@@ -401,19 +409,26 @@ def _lista_fuera_del_repositorio(ruta):
         return False
 
 
-def sustituir(codigo, archivos, carpeta_salida, extra=None, semilla=7, comprobar=False, mapa_salida=None, imprimir=print):
-    """Devuelve 0 si todo salió bien, 1 si algún valor original quedó en las salidas o una lectura cambió."""
+def sustituir(codigo, archivos, carpeta_salida, extra=None, semilla=7, comprobar=False, mapa_salida=None, imprimir=print,
+              usar_extractores=True):
+    """Devuelve 0 si todo salió bien, 1 si algún valor original quedó en las salidas o una lectura cambió.
+
+    Con usar_extractores=False el prototipo NO lee los originales: se sustituye solo lo que trae la lista `extra`, escrita por la
+    persona. Es el modo para los documentos del conjunto reservado, que no deben pasar por el prototipo antes de la evaluación
+    (si se usan los extractores, la sustitución se hace después de crear la etiqueta evaluacion-congelada y sin corregir nada)."""
+    if not usar_extractores and (comprobar or not extra):
+        raise ValueError("sin extractores hace falta la lista de valores (--extra) y no se puede comprobar la lectura")
     os.makedirs(carpeta_salida, exist_ok=True)
     sust = Sustituidor(semilla)
     leidos = {}
     for ruta in archivos:
         paginas = leer_paginas(ruta)
         tipo = _clasificar(paginas[0])
-        leidos[ruta] = (paginas, tipo, extraer(ruta, tipo))
+        leidos[ruta] = (paginas, tipo, extraer(ruta, tipo) if usar_extractores else {})
     for ruta, (paginas, tipo, resultado) in leidos.items():
         registrar_valores(sust, resultado, tipo)
     if extra:
-        registrar_lista_extra(sust, extra)
+        registrar_lista_extra(sust, extra, como_nit_si_el_dv_cuadra=not usar_extractores)
     imprimir(f"Participante {codigo}: {len(archivos)} documento(s); la tabla de equivalencias tiene "
              f"{len(sust.digitos)} número(s), {len(sust.tokens)} palabra(s) de nombre, {len(sust.correos)} correo(s) y "
              f"{len(sust.textos)} dirección(es); sus valores no se imprimen.")
@@ -478,6 +493,8 @@ def main(argv=None):
     ap.add_argument("--extra", default=None, help="lista de valores adicionales que el extractor no captó (uno por línea)")
     ap.add_argument("--semilla", type=int, default=7)
     ap.add_argument("--comprobar-lectura", action="store_true")
+    ap.add_argument("--sin-extractores", action="store_true",
+                    help="no pasar los originales por el prototipo: se sustituye solo lo que trae --extra (conjunto reservado)")
     ap.add_argument("--mapa-salida", default=None)
     args = ap.parse_args(argv)
     for p in args.pdf:
@@ -488,7 +505,8 @@ def main(argv=None):
         print("ERROR: el código del participante debe ser una letra y dos o tres dígitos (P01), sin datos personales.")
         return 3
     try:
-        return sustituir(args.codigo, args.pdf, args.salida, args.extra, args.semilla, args.comprobar_lectura, args.mapa_salida)
+        return sustituir(args.codigo, args.pdf, args.salida, args.extra, args.semilla, args.comprobar_lectura, args.mapa_salida,
+                         usar_extractores=not args.sin_extractores)
     except ValueError as e:
         print(f"ERROR: {e}.")
         return 3

@@ -28,3 +28,8 @@ mm/
 
 # Configuración local de vista previa (rutas específicas de esta máquina/sesión)
 .claude/
+
+# Verdad de referencia y datos de las evaluaciones: contienen la información que no se publica
+verificacion*.xlsx
+tramites*.csv
+inicios*.csv

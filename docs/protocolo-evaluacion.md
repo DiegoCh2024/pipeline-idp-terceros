@@ -20,10 +20,13 @@ documentos del informe salen de ahí: `python scripts/inventario_resumen.py`.
 ## 2. Antes de abrir el conjunto reservado
 
 1. Registrar cada documento reservado en `docs/inventario.yaml` con `conjunto: reservado`.
-2. Etiquetar el valor verdadero de cada campo crítico **directamente del documento**, en la plantilla de verificación
-   (`python scripts/evaluar_oe4.py plantilla verificacion.xlsx`). Nunca se usa la salida del prototipo como punto de partida:
+2. Etiquetar el valor verdadero de cada campo crítico **directamente del documento**, en la plantilla de verificación, que se prepara
+   desde el inventario (`python scripts/evaluacion/preparar_verificacion.py verificacion.xlsx --conjunto reservado`) y se revisa con
+   `python scripts/evaluacion/validar_verificacion.py` (formatos, DV, campos pendientes y valores reales que no deben estar). Nunca se usa la salida del prototipo como punto de partida:
    sesga el resultado hacia el sistema. Si es posible, una segunda persona revisa una muestra y se reporta el acuerdo entre
-   anotadores (kappa de Cohen).
+   anotadores (kappa de Cohen: `python scripts/evaluacion/acuerdo_anotadores.py`).
+   Los documentos son datos de terceros: ver `docs/manejo-de-documentos-autorizados.md` (carpeta cifrada, enmascarado antes de Colab,
+   y la sustitución sin pasar el documento por el prototipo).
 3. Diligenciar la hoja `Parametros` de esa plantilla: `fecha_referencia` (la fecha de carga de los documentos), para que la
    vigencia no dependa del día en que se corra la evaluación.
 4. Dejar el código en el estado que se va a evaluar (todas las pruebas en verde, `python scripts/verificar_consistencia.py` sin

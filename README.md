@@ -13,7 +13,7 @@ describe el *cómo* correr y navegar el código.
 
 ## Estado actual del proyecto
 
-Todos los módulos de la ficha están construidos y probados (648 pruebas
+Todos los módulos de la ficha están construidos y probados (698 pruebas
 Pytest, regresión completa del notebook sin errores):
 
 | Módulo | Estado |
@@ -183,6 +183,15 @@ Se trabaja con códigos (D001, D002...) y documentos anonimizados; los PDF reale
 
 La plantilla trae la hoja `Parametros`: `fecha_referencia` (AAAA-MM-DD) fija la fecha contra la que se evalúa la vigencia, y sin ella
 `extraer` no corre. Cada corrida deja `entorno.json` (versiones de Python, paquetes y Tesseract) junto a las salidas.
+
+Para preparar y controlar la verdad de referencia de los documentos reservados (`docs/manejo-de-documentos-autorizados.md`):
+
+```bash
+python scripts/evaluacion/preparar_verificacion.py ../privado/verificacion.xlsx --conjunto reservado --fecha-referencia AAAA-MM-DD
+python scripts/evaluacion/validar_verificacion.py ../privado/verificacion.xlsx --inventario docs/inventario.yaml --originales ../privado/originales.txt
+python scripts/evaluacion/acuerdo_anotadores.py transcripciones persona_a.xlsx persona_b.xlsx
+python scripts/privacidad/revisar_carpeta_de_originales.py ../privado/originales
+```
 
 La evaluación sobre el conjunto reservado, con intervalos de confianza y con el código congelado (`docs/protocolo-evaluacion.md`):
 
