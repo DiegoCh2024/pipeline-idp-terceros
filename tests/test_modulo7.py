@@ -25,7 +25,7 @@ def _tramite_base(**overrides):
         "codigo": overrides.get("codigo", "TRM-BASE"),
         "rut_resultado": {
             "campos": {
-                "nit": {"valor": "000000000"},
+                "nit": {"valor": "900150015"},
                 "razon_social": {"valor": "EMPRESA SINTETICA ALFA S.A.S."},
             },
             "representantes": [], "socios": [],
@@ -111,7 +111,7 @@ def test_contar_tipificaciones_vacio_al_inicio(conn):
 
 
 def test_contar_tipificaciones_cuenta_recurrencia(conn):
-    modulo7.registrar_revision_manual(conn, "TRM-1", "000000000", "devuelto", ["TELEFONO_SIN_INDICATIVO"], "obs", "Ana")
+    modulo7.registrar_revision_manual(conn, "TRM-1", "900150015", "devuelto", ["TELEFONO_SIN_INDICATIVO"], "obs", "Ana")
     modulo7.registrar_revision_manual(conn, "TRM-2", "800111222", "devuelto", ["TELEFONO_SIN_INDICATIVO", "OTRO"], "obs", "Ana")
     conteo = modulo7.contar_tipificaciones(conn)
     assert conteo["TELEFONO_SIN_INDICATIVO"] == 2
@@ -119,7 +119,7 @@ def test_contar_tipificaciones_cuenta_recurrencia(conn):
 
 
 def test_contar_tipificaciones_filtra_por_decision(conn):
-    modulo7.registrar_revision_manual(conn, "TRM-1", "000000000", "devuelto", ["OTRO"], "obs", "Ana")
+    modulo7.registrar_revision_manual(conn, "TRM-1", "900150015", "devuelto", ["OTRO"], "obs", "Ana")
     modulo7.registrar_revision_manual(conn, "TRM-2", "800111222", "aprobado", ["OTRO"], "obs", "Ana")
     assert modulo7.contar_tipificaciones(conn, decision="devuelto")["OTRO"] == 1
 
@@ -227,7 +227,7 @@ def test_procesar_cierre_completo_marca_pendiente_revision():
         "rut_resultado": {
             "tipo_persona": "juridica", "estado": "OK", "estado_actual": [],
             "representantes": [], "socios": [],
-            "campos": {"nit": {"valor": "000000000"}, "razon_social": {"valor": "X SAS"}},
+            "campos": {"nit": {"valor": "900150015"}, "razon_social": {"valor": "X SAS"}},
         },
         "cc_resultado": None, "cert_bancaria_resultado": None,
         "medio_pago": "tarjeta_credito",

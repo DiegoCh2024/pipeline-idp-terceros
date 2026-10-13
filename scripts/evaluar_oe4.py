@@ -364,6 +364,9 @@ def main(argv):
                   "dependería del día de ejecución y la evaluación no se podría repetir.")
             return 2
         extraer_pdfs(datos["Documentos"], argv[3], argv[4], fecha)
+        # El entorno queda junto a los resultados: sin él no se sabe con qué motor de OCR se obtuvieron.
+        from idp_terceros.entorno import registrar_entorno
+        registrar_entorno(os.path.join(argv[4], "entorno.json"))
     elif len(argv) >= 4 and argv[1] == "evaluar":
         imprimir(evaluar(cargar_verificacion(argv[2]), argv[3]))
     else:

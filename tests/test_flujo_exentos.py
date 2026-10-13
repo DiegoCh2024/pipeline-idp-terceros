@@ -293,7 +293,7 @@ def test_certificacion_bancaria_de_otro_tercero_se_rechaza_tambien_en_gestion_in
     codigo = _nuevo_tramite("natural")
     _cargar_rut(monkeypatch, codigo, tipo="natural")
     modulo1.seleccionar_medio_pago(codigo, "transferencia")
-    mensaje, siguiente = _cargar_cb(monkeypatch, codigo, nit="000000000")
+    mensaje, siguiente = _cargar_cb(monkeypatch, codigo, nit="800150003")
     assert "no coincide" in mensaje and siguiente["visible"] is False
 
 

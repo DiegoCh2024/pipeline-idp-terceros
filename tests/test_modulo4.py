@@ -15,7 +15,7 @@ def _rut_juridica_completo():
         "tipo_persona": "juridica", "num_hojas": 4,
         "estado_actual": [], "representantes": [], "socios": [],
         "campos": {
-            "nit": _campo("000000000"),
+            "nit": _campo("900150015"),
             "razon_social": _campo("EMPRESA SINTETICA ALFA S.A.S."),
         },
     }
@@ -80,7 +80,7 @@ def test_completitud_certificacion_bancaria_solo_cuenta_con_transferencia():
 
 def test_completitud_rut_de_3_hojas_sin_socios_no_se_penaliza():
     """
-    Caso real confirmado (NIT 0000000000, ficha sección 7.2): un RUT de persona jurídica sin
+    Caso real confirmado (NIT 9001500086, ficha sección 7.2): un RUT de persona jurídica sin
     socios/accionistas que declarar simplemente no trae la hoja 4 -- el documento real tiene 3
     páginas, no 4 (confirmado contra el pie de página "Página 2 de 3"). Antes esto hacía bajar
     la completitud a 91.7% aunque el documento estuviera perfectamente completo para lo que
@@ -139,7 +139,7 @@ def test_score_nunca_negativo():
 # ---------------------------------------------------------------------
 
 def test_compliance_sin_coincidencia():
-    resultado = modulo4.evaluar_compliance_simulado("000000000", ["EMPRESA SINTETICA ALFA S.A.S."])
+    resultado = modulo4.evaluar_compliance_simulado("900150015", ["EMPRESA SINTETICA ALFA S.A.S."])
     assert resultado["coincidencia"] is False
 
 
@@ -208,7 +208,7 @@ def test_caso_de_referencia_el_umbral_es_alcanzable():
             "actividad_principal_codigo": _campo("5229", categoria="B", confianza=0.9),
             "direccion_principal": _campo("CALLE 93 N 11 30"),
             "ciudad": _campo("Bogotá, D.C."),
-            "correo_electronico": _campo("correo@ejemplo.test"),
+            "correo_electronico": _campo("contacto@solucionesandinas.ejemplo.test"),
             "telefono_1": _campo("6017431234"),
         },
     }

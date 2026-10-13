@@ -77,7 +77,7 @@ def test_no_confunde_el_nit_del_banco_en_el_membrete_con_el_del_cliente():
         "NIT 860.003.020-1\n\n"
         "CERTIFICA\n\n"
         "Que EMPRESA SINTETICA GAMMA SAS identificado(a) con número 800.123.123 se encuentra\n"
-        "vinculado(a) a nuestra entidad a través de la Cuenta Corriente No 00000000000000000000\n"
+        "vinculado(a) a nuestra entidad a través de la Cuenta Corriente No 00770141000100010123\n"
         "aperturada el 26 de junio de 2002, cuenta activa.\n"
     )
     nombre, tipo_doc, numero = cb._extraer_nombre_identificacion_cb(texto)
@@ -266,19 +266,19 @@ def test_numero_cuenta_largo_no_se_trunca():
     """
     Bug real encontrado con un cuarto documento de Davivienda: el tope máximo de dígitos del
     patrón (antes 15, elegido sin un caso real que lo necesitara más largo) truncaba en
-    silencio un número de cuenta real de 16 dígitos -- "0000000000000000" quedaba en
-    "000000000000000", sin ningún error ni advertencia. Peor que "no encontrado": un número
+    silencio un número de cuenta real de 16 dígitos -- "0771234509876543" quedaba en
+    "077123450987654", sin ningún error ni advertencia. Peor que "no encontrado": un número
     de cuenta incorrecto presentado con confianza alta es un dato dañado que parece válido.
     """
     texto = (
         "Por medio de la presente hacemos constar que nuestro cliente EMPRESA DE PRUEBA SAS "
         "con NIT 900000111 posee en el Banco Davivienda:\n"
         "CUENTA CORRIENTE\n"
-        "Número 0000000000000000\n"
+        "Número 0771234509876543\n"
         "Cordialmente,\nBANCO DAVIVIENDA"
     )
     _tipo, numero = cb._extraer_producto_bancario(texto)
-    assert numero == "0000000000000000"
+    assert numero == "0771234509876543"
 
 
 def test_banco_no_identificable_ni_en_texto_ni_en_ocr_mantiene_advertencia(monkeypatch):

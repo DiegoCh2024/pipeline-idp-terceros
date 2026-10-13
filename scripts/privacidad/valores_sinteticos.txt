@@ -1,0 +1,57 @@
+# Valores que el escáner de privacidad NO debe informar: identificadores inventados por el proyecto (pruebas, ejemplos,
+# generador de documentos sintéticos) o públicos por su naturaleza. Un valor por línea, solo dígitos.
+# Agregar aquí un valor es declarar que NO pertenece a ninguna persona ni empresa reales: ante la duda, no se agrega.
+
+# Secuencias evidentes y relleno
+0000000000
+000000000000
+000123456
+00123456789
+0123456789
+100000000
+10000002
+1012345678
+111222333
+123456789
+12345678901
+20000000001
+3000000000
+900000000
+999999999
+9999999999
+
+# NIT, cédulas y números de cuenta de prueba
+800111222
+800111333
+800123123
+800999888
+821885128      # NIT con DV 1, elegido a propósito para probar la colisión del módulo 11
+900000111
+900100999
+900111222
+900123456
+9001234567
+900123457
+900123458
+901234567
+52987654321
+
+# Teléfonos de prueba
+3001234567
+3101234567
+3101234568
+3145551234
+6017431234
+
+# Públicos por su naturaleza
+860003020      # NIT de BBVA Colombia (el banco, no un cliente), impreso en su membrete
+183309000      # 3.500 UVT de 2026: umbral del parágrafo 3 del art. 437 del Estatuto Tributario
+
+# Reemplazos sintéticos de identificadores que antes eran de documentos reales (ver docs/privacidad/)
+900150015
+800150003
+900150008
+0771234509876543
+077123450987654
+00770141000100010123
+000000000

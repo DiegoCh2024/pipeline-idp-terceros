@@ -14,12 +14,12 @@ Códigos de salida: 0 = sin hallazgos y todo verificable; 1 = hay hallazgos (no 
 hay partes que no se pudieron verificar (imágenes sin --ocr); 3 = error de uso.
 
 Formato de la lista (un identificador por línea; las líneas vacías y las que empiezan con # se ignoran):
-    000.000.000-8
+    900.150.015-8
     52.123.456
     ALBERTO CARLOS ACOSTA BERMUDEZ
     contacto@empresa-real.com
     3001234567
-También se acepta una etiqueta antes de dos puntos (`nit: 000.000.000-8`); la etiqueta no se usa para buscar.
+También se acepta una etiqueta antes de dos puntos (`nit: 900.150.015-8`); la etiqueta no se usa para buscar.
 
 Uso:
     python scripts/verificar_anonimizacion.py --identificadores ../privado/originales.txt documentos_anonimizados/

@@ -12,7 +12,7 @@ def _tramite_minimo(codigo="TRM-TEST01"):
         "rut_resultado": {
             "tipo_persona": "juridica",
             "campos": {
-                "nit": {"valor": "000000000"},
+                "nit": {"valor": "900150015"},
                 "dv": {"valor": "8"},
                 "razon_social": {"valor": "EMPRESA SINTETICA ALFA S.A.S."},
             },
@@ -61,7 +61,7 @@ def test_generar_invitacion_datos_incompletos():
 
 def test_construir_payload_tercero_campos_basicos():
     payload = modulo1.construir_payload_tercero(_tramite_minimo())
-    assert payload["erp"]["nit"] == "000000000"
+    assert payload["erp"]["nit"] == "900150015"
     assert payload["erp"]["tipo_persona"] == "juridica"
     assert payload["erp"]["medio_pago"] == "transferencia"
     assert payload["erp"]["certificacion_bancaria"] is None
@@ -106,14 +106,14 @@ def test_cargar_rut_archiva_el_documento_original(tmp_path, monkeypatch):
     modulo1.TRAMITES[codigo] = {"codigo": codigo, "tipo_persona_esperado": "juridica"}
     monkeypatch.setattr(
         modulo1, "extraer_rut",
-        lambda ruta: {"estado": "OK", "tipo_persona": "juridica", "campos": {"nit": {"valor": "000000000"}}},
+        lambda ruta: {"estado": "OK", "tipo_persona": "juridica", "campos": {"nit": {"valor": "900150015"}}},
     )
     llamadas = _preparar_repo_falso(monkeypatch, tmp_path)
 
     modulo1.cargar_rut(codigo, _ArchivoFalso(str(tmp_path / "original.pdf")))
 
     assert len(llamadas) == 1
-    assert llamadas[0]["nit"] == "000000000"
+    assert llamadas[0]["nit"] == "900150015"
     assert llamadas[0]["codigo"] == codigo
     assert llamadas[0]["tipo"] == "rut"
 
@@ -129,7 +129,7 @@ def test_cargar_rut_la_trazabilidad_apunta_al_repositorio_no_al_temporal(tmp_pat
     modulo1.TRAMITES[codigo] = {"codigo": codigo, "tipo_persona_esperado": "juridica"}
     monkeypatch.setattr(
         modulo1, "extraer_rut",
-        lambda ruta: {"estado": "OK", "tipo_persona": "juridica", "campos": {"nit": {"valor": "000000000"}}},
+        lambda ruta: {"estado": "OK", "tipo_persona": "juridica", "campos": {"nit": {"valor": "900150015"}}},
     )
     _preparar_repo_falso(monkeypatch, tmp_path)
     ruta_temporal = str(tmp_path / "7f3a9c_tmpupload.pdf")
@@ -138,7 +138,7 @@ def test_cargar_rut_la_trazabilidad_apunta_al_repositorio_no_al_temporal(tmp_pat
 
     ruta_final = modulo1.TRAMITES[codigo]["rut_archivo_ruta"]
     assert ruta_final != ruta_temporal
-    assert ruta_final == "000000000_rut_v1.pdf"
+    assert ruta_final == "900150015_rut_v1.pdf"
 
 
 def test_cargar_rut_sin_nit_mantiene_la_ruta_temporal_como_respaldo(tmp_path, monkeypatch):
@@ -176,36 +176,36 @@ def test_cargar_camara_comercio_usa_el_nit_del_rut_ya_cargado(tmp_path, monkeypa
     codigo = "TRM-ARCHIVO-CC"
     modulo1.TRAMITES[codigo] = {
         "codigo": codigo,
-        "rut_resultado": {"campos": {"nit": {"valor": "000000000"}}},
+        "rut_resultado": {"campos": {"nit": {"valor": "900150015"}}},
     }
     monkeypatch.setattr(
         modulo1, "extraer_camara_comercio",
-        lambda ruta: {"estado": "OK", "campos": {"nit": {"valor": "000000000"}}},
+        lambda ruta: {"estado": "OK", "campos": {"nit": {"valor": "900150015"}}},
     )
     monkeypatch.setattr(
         modulo1, "cruzar_rut_camara_comercio",
-        lambda rut, cc: {"aplica": True, "coincide": True, "nit_rut": "000000000"},
+        lambda rut, cc: {"aplica": True, "coincide": True, "nit_rut": "900150015"},
     )
     llamadas = _preparar_repo_falso(monkeypatch, tmp_path)
 
     modulo1.cargar_camara_comercio(codigo, _ArchivoFalso(str(tmp_path / "original.pdf")))
 
     assert len(llamadas) == 1
-    assert llamadas[0]["nit"] == "000000000"
+    assert llamadas[0]["nit"] == "900150015"
     assert llamadas[0]["tipo"] == "camara_comercio"
-    assert modulo1.TRAMITES[codigo]["cc_archivo_ruta"] == "000000000_camara_comercio_v1.pdf"
+    assert modulo1.TRAMITES[codigo]["cc_archivo_ruta"] == "900150015_camara_comercio_v1.pdf"
 
 
 def test_cargar_certificacion_bancaria_archiva_el_documento(tmp_path, monkeypatch):
     codigo = "TRM-ARCHIVO-CB"
     modulo1.TRAMITES[codigo] = {
         "codigo": codigo,
-        "rut_resultado": {"campos": {"nit": {"valor": "000000000"}, "dv": {"valor": "8"}}},
+        "rut_resultado": {"campos": {"nit": {"valor": "900150015"}, "dv": {"valor": "8"}}},
     }
     monkeypatch.setattr(
         modulo1, "extraer_certificacion_bancaria",
         lambda ruta: {"estado": "OK", "fuente": "nativo", "campos": {
-            "numero_identificacion_titular": {"valor": "000000000"},
+            "numero_identificacion_titular": {"valor": "900150015"},
         }, "advertencias": []},
     )
     llamadas = _preparar_repo_falso(monkeypatch, tmp_path)
@@ -214,7 +214,7 @@ def test_cargar_certificacion_bancaria_archiva_el_documento(tmp_path, monkeypatc
 
     assert len(llamadas) == 1
     assert llamadas[0]["tipo"] == "certificacion_bancaria"
-    assert modulo1.TRAMITES[codigo]["cb_archivo_ruta"] == "000000000_certificacion_bancaria_v1.pdf"
+    assert modulo1.TRAMITES[codigo]["cb_archivo_ruta"] == "900150015_certificacion_bancaria_v1.pdf"
 
 
 # ---------------------------------------------------------------------

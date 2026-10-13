@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # ARCHIVO GENERADO — no editar a mano.
-# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 58, 60, 62)
+# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 59, 61, 63)
 # Regenerar con: python scripts/build_src_from_notebook.py
 
 import re
@@ -18,7 +18,7 @@ from .modulo6 import guardar_documento, RUTA_BASE_REPOSITORIO
 # construido todavía; esto es un placeholder in-memory para este prototipo.
 # =====================================================================
 MAESTRO_TERCEROS_DEMO = {
-    "000000000": {"razon_social": "EMPRESA SINTETICA ALFA S.A.S.", "tipo_persona": "juridica"},
+    "900150015": {"razon_social": "EMPRESA SINTETICA ALFA S.A.S.", "tipo_persona": "juridica"},
 }
 
 
@@ -665,11 +665,11 @@ def cargar_certificacion_bancaria(codigo, archivo):
     # El dígito de verificación (DV) del NIT puede tratarse de 3 formas
     # distintas según el banco emisor — confirmado con los 3 documentos
     # reales de prueba y con casos sintéticos adicionales:
-    #   - OMITIRLO: solo el NIT ("000000000") — Bancolombia.
-    #   - INCLUIRLO concatenado sin separador ("0000000000" = NIT 000000000
+    #   - OMITIRLO: solo el NIT ("800150003") — Bancolombia.
+    #   - INCLUIRLO concatenado sin separador ("8001500037" = NIT 800150003
     #     + DV 7) — Itaú. Comparar solo contra el NIT sin DV habría
     #     rechazado por error este caso real y válido.
-    #   - SEPARARLO con un delimitador ("000000000-7", "000.000.000-7") —
+    #   - SEPARARLO con un delimitador ("800150003-7", "800.150.003-7") —
     #     no visto en las muestras reales todavía, pero ya queda cubierto:
     #     _extraer_nombre_identificacion_cb solo captura dígitos y puntos,
     #     así que el guión corta la captura antes del DV y el resultado

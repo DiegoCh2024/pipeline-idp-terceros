@@ -72,8 +72,8 @@ def test_no_detecta_falso_positivo_en_texto_vacio():
 # ---------------------------------------------------------------------
 
 def test_calcular_dv_nit_caso_conocido():
-    # 000000000 -> DV 8 (algoritmo oficial DIAN, módulo 11 con pesos primos)
-    assert rut.calcular_dv_nit("000000000") == 8
+    # 900150015 -> DV 8 (algoritmo oficial DIAN, módulo 11 con pesos primos)
+    assert rut.calcular_dv_nit("900150015") == 8
 
 
 # ---------------------------------------------------------------------

@@ -25,7 +25,7 @@ def _linea(texto, palabras, **kw):
 
 
 def test_los_digitos_pasan_a_nueve_y_las_letras_a_x(palabras):
-    assert _linea("EMPRESA Gómez 000000000 3001234567", palabras, conservadas=set()) == "EMPRESA Xxxxx 999999999 9999999999"
+    assert _linea("EMPRESA Gómez 900150015 3001234567", palabras, conservadas=set()) == "EMPRESA Xxxxx 999999999 9999999999"
     assert _linea("juan.perez@correo.com", palabras) == "xxxx.xxxxx@xxxxxx.xxx"
 
 

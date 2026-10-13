@@ -1,0 +1,80 @@
+# Inventario único de documentos y trámites (M2 del plan de cierre de brechas).
+#
+# Fuente única de las cifras del informe, del README y de la ficha: ninguna cifra de documentos o de trámites se escribe de
+# memoria en otro lado (CLAUDE.md, regla 5). Las tablas de conteo se generan con:
+#     python scripts/inventario_resumen.py
+#
+# Los documentos se registran con un código anónimo (D001, D002...). NUNCA aquí un NIT, una cédula, un nombre ni un número de
+# cuenta: el archivo que relaciona el código con el documento original no se guarda en el repositorio.
+#
+# El autor diligencia la sección `documentos` con los datos reales de su muestra. Las tres filas de abajo son ejemplos
+# sintéticos que solo muestran la estructura; se reemplazan o se borran al empezar.
+
+version: 1
+
+# Valores admitidos (el script rechaza cualquier otro, para que un error de digitación no quede como una categoría nueva)
+#   tipo:              rut | cc | cb              (cc = certificado de existencia y representación legal; cb = certificación bancaria)
+#   origen:            real | sintetico
+#   formato:           nativo | escaneado
+#   emisor:            banco (cb) o cámara de comercio (cc); vacío para el RUT
+#   tipo_persona:      natural | juridica
+#   vigencia_a_la_carga: vigente | vencido        (a la fecha de carga del documento)
+#   conjunto:          desarrollo | reservado     (reservado = nunca pasó por el pipeline antes de la evaluación; ver C4)
+#   motivo_regla_nueva: si | no                   (si el documento obligó a escribir o cambiar una regla del código)
+#   commit_regla:      hash corto del commit de esa regla, si motivó una; vacío si no
+
+documentos:
+  - id: D001
+    tipo: rut
+    origen: sintetico
+    formato: nativo
+    emisor: null
+    tipo_persona: juridica
+    vigencia_a_la_carga: vigente
+    conjunto: desarrollo
+    motivo_regla_nueva: no
+    commit_regla: null
+  - id: D002
+    tipo: cc
+    origen: sintetico
+    formato: nativo
+    emisor: Ejemplo de Cámara de Comercio
+    tipo_persona: juridica
+    vigencia_a_la_carga: vigente
+    conjunto: desarrollo
+    motivo_regla_nueva: no
+    commit_regla: null
+  - id: D003
+    tipo: cb
+    origen: sintetico
+    formato: escaneado
+    emisor: Banco de ejemplo
+    tipo_persona: juridica
+    vigencia_a_la_carga: vencido
+    conjunto: desarrollo
+    motivo_regla_nueva: si
+    commit_regla: "0000000"        # entre comillas: sin ellas YAML lo lee como el número 0
+
+# Cifras de la organización participante que usa el informe. Proceden de datos anonimizados que entregó la organización
+# (Organización participante, 2026a-d) y están en el Apéndice A y el Apéndice O de la tesis. Provisionales: el autor las
+# confirma contra los archivos originales, que no se guardan aquí.
+organizacion:
+  periodo_diagnostico: {desde: "2026-04-01", hasta: "2026-10-02"}
+  tramites_finalizados:
+    total: 3333
+    vinculacion_ordinaria: 509
+    gestion_interna_exentos: 2230
+    campana_renovacion_envio_abril: 396
+    campana_renovacion_reenvio_junio: 198
+  formularios_estimados_de_carga:
+    total: 3302                      # cuenta 563 proveedores únicos de la campaña; no coincide con 3 333 por esa razón
+    proveedores_unicos_de_campana: 563
+  mediciones_de_tiempo:
+    log_1_plataforma_exentos:
+      procesos_aprobados: 1545       # el libro fuente tenía 1 554: faltan 9 sin explicar
+      procesos_reprocesados: 324
+      mediana_aprobados_min: 6.3
+    log_2_muestra_cronometrada:
+      tramites: 37
+      gestores: 10
+      mediana_min: 6.6

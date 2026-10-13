@@ -18,8 +18,8 @@ from idp_terceros.paquetes import (
 )
 from idp_terceros.rut import calcular_dv_nit
 
-NIT = "000000000"        # sintético; DV 8
-NIT_SOCIO = "000000000"  # sintético; DV 7
+NIT = "900150015"        # sintético; DV 8
+NIT_SOCIO = "800150003"  # sintético; DV 7
 
 
 def _campo(valor, confianza=0.95):
@@ -167,12 +167,12 @@ def test_persona_sin_nombre_bloquea_el_paquete():
 
 
 def test_socio_con_nit_cuyo_digito_no_cuadra_no_se_da_por_identificado():
-    # 0000000000: el último dígito debería ser 7; podría ser un error de lectura.
-    t = _tramite(_rut(representantes=[_rep_rut()], socios=[_socio(raw="0000000000")]), _cc([_rep_cc()]))
+    # 8001500038: el último dígito debería ser 7; podría ser un error de lectura.
+    t = _tramite(_rut(representantes=[_rep_rut()], socios=[_socio(raw="8001500038")]), _cc([_rep_cc()]))
     p = construir_paquete_listas(t)
     assert p["estado"] == ESTADO_NO_LISTO and "IDENTIFICACION_NO_VERIFICABLE" in _codigos(p, "BLOQUEO")
     socio = p["personas_relacionadas"][-1]
-    assert socio["numero_identificacion"] is None and socio["identificacion_cruda"] == "0000000000"
+    assert socio["numero_identificacion"] is None and socio["identificacion_cruda"] == "8001500038"
     assert socio["estado_revision"] == "REQUIERE_REVISION"
 
 

@@ -14,12 +14,12 @@ def conn():
     return modulo5.conectar_erp(":memory:")
 
 
-def _payload(nit="000000000", **overrides):
+def _payload(nit="900150015", **overrides):
     base = {
         "nit": nit, "tipo_persona": "juridica",
         "razon_social_o_nombre": "EMPRESA SINTETICA ALFA S.A.S.",
         "direccion": "CALLE FALSA 123", "ciudad": "Bogotá",
-        "correo_electronico": "correo@ejemplo.test", "telefono": "3000000000",
+        "correo_electronico": "contacto@gruposas.ejemplo.test", "telefono": "3000000000",
         "actividad_economica_principal_ciiu": "6201",
         "banderas_tributarias": {"gran_contribuyente": False},
         "medio_pago": "transferencia", "tamano_empresa": "MICROEMPRESA",
@@ -76,7 +76,7 @@ def test_registrar_actualizacion_calcula_delta_correcto(conn):
 
 def test_registrar_persiste_banderas_tributarias_como_json_y_las_deserializa(conn):
     modulo5.registrar_en_erp(conn, _payload(), "TRM-001")
-    tercero = modulo5._obtener_tercero(conn, "000000000")
+    tercero = modulo5._obtener_tercero(conn, "900150015")
     assert tercero["banderas_tributarias"] == {"gran_contribuyente": False}
 
 
@@ -97,7 +97,7 @@ def test_correccion_tramite_no_toca_el_maestro(conn):
         datos_version_nueva={"correo_electronico": "nuevo@x.com"},
     )
     assert len(delta) == 1
-    assert modulo5._obtener_tercero(conn, "000000000") is None
+    assert modulo5._obtener_tercero(conn, "900150015") is None
 
 
 # ---------------------------------------------------------------------
@@ -115,8 +115,8 @@ def test_consultar_trazabilidad_filtra_por_codigo_tramite(conn):
 def test_consultar_trazabilidad_filtra_por_nit(conn):
     modulo5.registrar_en_erp(conn, _payload(), "TRM-001")
     modulo5.registrar_en_erp(conn, _payload(nit="111222333"), "TRM-002")
-    eventos = modulo5.consultar_trazabilidad(conn, nit="000000000")
-    assert all(e["nit"] == "000000000" for e in eventos)
+    eventos = modulo5.consultar_trazabilidad(conn, nit="900150015")
+    assert all(e["nit"] == "900150015" for e in eventos)
 
 
 # ---------------------------------------------------------------------
@@ -127,11 +127,11 @@ def test_aprobacion_automatica_si_escribe_en_erp(conn):
     resultado_m4 = {"enrutamiento": {"decision": "aprobacion_automatica", "motivo": "score alto"}}
     resultado = modulo5.procesar_decision_modulo4(conn, _payload(), "TRM-001", resultado_m4)
     assert resultado["registrado_en_erp"] is True
-    assert modulo5._obtener_tercero(conn, "000000000") is not None
+    assert modulo5._obtener_tercero(conn, "900150015") is not None
 
 
 def test_revision_humana_no_toca_el_erp(conn):
     resultado_m4 = {"enrutamiento": {"decision": "revision_humana", "motivo": "score bajo"}}
     resultado = modulo5.procesar_decision_modulo4(conn, _payload(), "TRM-001", resultado_m4)
     assert resultado["registrado_en_erp"] is False
-    assert modulo5._obtener_tercero(conn, "000000000") is None
+    assert modulo5._obtener_tercero(conn, "900150015") is None

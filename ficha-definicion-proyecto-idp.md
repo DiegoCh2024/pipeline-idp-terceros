@@ -560,7 +560,7 @@ afecta a una sección específica, se referencia desde ahí también.
   15.** `_extraer_producto_bancario` exigía entre 6 y 15 dígitos contiguos después de "Corriente"/
   "Ahorros" (tope elegido para no confundir una fecha de apertura con el número de cuenta, pero
   sin ningún documento real que necesitara más de 15 dígitos al momento de fijarlo). El número
-  real, `0000000000000000` (16 dígitos), quedaba como `000000000000000` — sin ningún error ni
+  real, `0771234509876543` (16 dígitos), quedaba como `077123450987654` — sin ningún error ni
   advertencia que lo señalara. Es un hallazgo más serio que "no encontrado": un número de cuenta
   incorrecto presentado con confianza 0.65 es un dato dañado que aparenta ser válido, justo el
   tipo de error que este proyecto busca evitar (ver principio de "degradación honesta").

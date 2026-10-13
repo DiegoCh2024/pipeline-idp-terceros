@@ -1,0 +1,19 @@
+# Versiones exactas con las que se corrieron y probaron los resultados del proyecto (T8 del plan de cierre de brechas).
+# Generado con `pip freeze` filtrado a las dependencias directas y a las que cambian el texto que se extrae del PDF
+# (pdfminer.six, pypdfium2, pillow). Fuera de pip: Tesseract y poppler, cuyas versiones registra
+# `python scripts/registrar_entorno.py` en resultados/entorno.json.
+# Instalar: pip install -r requirements.lock
+et_xmlfile==2.0.0
+gradio==6.28.0
+gradio_client==2.7.1
+jsonschema==4.23.0
+openpyxl==3.1.5
+pdf2image==1.17.0
+pdfminer.six==20260107
+pdfplumber==0.11.10
+pillow==12.3.0
+pypdfium2==5.13.0
+pytesseract==0.3.13
+pytest==9.1.1
+PyYAML==6.0.3
+RapidFuzz==3.14.6

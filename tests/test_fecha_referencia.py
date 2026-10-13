@@ -88,7 +88,7 @@ def test_el_portal_pasa_la_fecha_de_carga_del_tramite_a_los_extractores(monkeypa
 
     def falso(ruta, fecha_referencia=None):
         visto["fecha_referencia"] = fecha_referencia
-        return {"estado": "OK", "tipo_persona": "juridica", "campos": {"nit": {"valor": "000000000"}}}
+        return {"estado": "OK", "tipo_persona": "juridica", "campos": {"nit": {"valor": "900150015"}}}
 
     monkeypatch.setattr(modulo1, "extraer_rut", falso)
     monkeypatch.setattr(modulo1, "guardar_documento",
@@ -101,7 +101,7 @@ def test_el_portal_pasa_la_fecha_de_carga_del_tramite_a_los_extractores(monkeypa
 
 def test_un_extractor_que_no_acepta_la_fecha_se_llama_como_antes(monkeypatch, tmp_path):
     monkeypatch.setattr(modulo1, "extraer_rut",
-                        lambda ruta: {"estado": "OK", "tipo_persona": "juridica", "campos": {"nit": {"valor": "000000000"}}})
+                        lambda ruta: {"estado": "OK", "tipo_persona": "juridica", "campos": {"nit": {"valor": "900150015"}}})
     monkeypatch.setattr(modulo1, "guardar_documento",
                         lambda *a, **k: {"ruta_archivo": str(tmp_path / "x.pdf"), "version": 1})
     modulo1.TRAMITES["TRM-FECHA2"] = {"codigo": "TRM-FECHA2", "tipo_persona_esperado": "juridica"}

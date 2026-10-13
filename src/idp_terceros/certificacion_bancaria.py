@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # ARCHIVO GENERADO — no editar a mano.
-# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 46, 48, 50, 52)
+# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 47, 49, 51, 53)
 # Regenerar con: python scripts/build_src_from_notebook.py
 
 import re
@@ -211,7 +211,7 @@ def _extraer_banco(texto):
     se permite informar..."), devolviendo lo que haya capturado tal cual.
 
     Bug real encontrado con 2 certificaciones Bancolombia reales (NIT
-    000000000 y una segunda persona natural): el documento dice literalmente
+    900150015 y una segunda persona natural): el documento dice literalmente
     "Bancolombia S.A. se permite informar...", así que probar la plantilla
     primero devolvía el texto crudo "BANCOLOMBIA S.A." en vez del nombre
     canónico "BANCOLOMBIA" que sí devuelve el catálogo -- dos certificaciones
@@ -332,7 +332,7 @@ def _extraer_producto_bancario(texto):
     Bug real encontrado con un cuarto documento de Davivienda: el tope
     máximo de dígitos (15, elegido sin un caso real que lo necesitara más
     largo) truncaba en silencio un número de cuenta real de 16 dígitos
-    ("0000000000000000" quedaba en "000000000000000", sin ningún error ni
+    ("0771234509876543" quedaba en "077123450987654", sin ningún error ni
     advertencia) — peor que "no encontrado", porque un número de cuenta
     incorrecto presentado con confianza alta es un dato dañado que parece
     válido. Se subió el tope a 20 dígitos (cubre los formatos largos
@@ -489,7 +489,7 @@ def extraer_certificacion_bancaria(pdf_path, dpi=300, fecha_referencia=None):
         resultado = {"archivo": pdf_path, "estado": "OK", "fuente": "nativo"}
         resultado.update(parsear_certificacion_bancaria(paginas[0], fuente="nativo", fecha_referencia=fecha_referencia))
 
-        # Hallazgo con un documento real (Banco Caja Social, NIT 000000000-6): el nombre
+        # Hallazgo con un documento real (Banco Caja Social, NIT 900150008-6): el nombre
         # del banco a veces solo aparece en el logo del membrete -- una imagen, no texto
         # -- aunque el resto de la carta tenga texto nativo completo y nunca mencione el
         # nombre del banco en ningún otro lugar del cuerpo. El camino nativo no ve

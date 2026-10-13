@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # ARCHIVO GENERADO — no editar a mano.
-# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 77, 79, 81)
+# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 78, 80, 82)
 # Regenerar con: python scripts/build_src_from_notebook.py
 
 from .modulo3 import normalizar_texto_comparacion
@@ -65,7 +65,7 @@ def completitud_documental(resultado_rut, resultado_cc=None, resultado_cb=None, 
     siempre, aunque no haya hecho nada mal. Certificación bancaria solo cuenta cuando el
     medio de pago es transferencia (con tarjeta de crédito no aplica).
 
-    Caso real confirmado (ficha, sección 7.2, trámite 0000000000): un RUT de persona
+    Caso real confirmado (ficha, sección 7.2, trámite 9001500086): un RUT de persona
     jurídica sin socios/accionistas que declarar simplemente no trae la hoja 4 en el PDF —
     el pie de página del documento real dice "Página 2 de 3", es decir, el documento tiene
     3 hojas, no 4. Contar la hoja 4 como "faltante" en ese caso penalizaría un documento

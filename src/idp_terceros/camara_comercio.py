@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # ARCHIVO GENERADO — no editar a mano.
-# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 29, 31, 33, 35, 37)
+# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 30, 32, 34, 36, 38)
 # Regenerar con: python scripts/build_src_from_notebook.py
 
 import re
@@ -159,7 +159,7 @@ def parsear_camara_comercio(texto_completo, fecha_referencia=None):
     else:
         r["advertencias"].append("No se pudo extraer la razón social")
 
-    # --- NIT + DV: dos formatos vistos ("000000000-8" y "000000000 7") ---
+    # --- NIT + DV: dos formatos vistos ("900150015-8" y "800150003 7") ---
     m = re.search(r"\bNit\s*:\s*(\d[\d\s]*\d)[-\s](\d)\b", texto_completo)
     if m:
         campo("nit", _solo_digitos(m.group(1)), "A", 0.95, "identificacion")

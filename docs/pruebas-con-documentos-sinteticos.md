@@ -86,7 +86,7 @@ python scripts/verificar_anonimizacion.py --identificadores ../privado/originale
 
 Busca cada identificador en el nombre del archivo y de sus carpetas, en el texto de cada página, en los metadatos, las
 anotaciones y los campos de formulario, en los bytes sin comprimir del archivo y, con `--ocr`, en el texto que se lee de
-las imágenes. Los números se encuentran con cualquier separador (`000.000.000-8`, `000 000 000`, `0000000000`) y el NIT
+las imágenes. Los números se encuentran con cualquier separador (`900.150.015-8`, `900 150 015`, `9001500158`) y el NIT
 también sin dígito de verificación; los nombres, en cualquier orden de las palabras (el RUT los escribe «apellidos
 nombres» y la cámara «nombres apellidos»).
 

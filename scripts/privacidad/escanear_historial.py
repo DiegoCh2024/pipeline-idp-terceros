@@ -1,0 +1,216 @@
+# -*- coding: utf-8 -*-
+"""
+Busca datos personales en el historial de git y en el árbol de trabajo, SIN imprimir nunca el valor encontrado.
+
+Qué busca (en las líneas que cada commit agrega):
+  nit      9 o 10 dígitos, con o sin puntos y con o sin dígito de verificación;
+  cedula   un número de 6 a 10 dígitos pegado a «C.C.», «CC» o «cédula»;
+  cuenta   cualquier secuencia de 10 a 20 dígitos (número de cuenta, o NIT con DV pegado);
+  correo   direcciones de correo que no sean de dominios reservados para pruebas;
+  binario  archivos binarios que suelen contener datos personales (PDF, imágenes, Excel, Word, bases de datos).
+
+Informa SOLO commit, archivo y tipo de patrón, con el número de coincidencias. Los valores sintéticos conocidos (NIT de
+pruebas, por ejemplo) se declaran en scripts/privacidad/valores_sinteticos.txt, un valor por línea y solo dígitos; una
+coincidencia cuyo valor esté ahí no se informa.
+
+Uso:
+    python scripts/privacidad/escanear_historial.py                 # historial completo (git log -p --all)
+    python scripts/privacidad/escanear_historial.py --arbol         # archivos versionados hoy
+    python scripts/privacidad/escanear_historial.py --arbol --ruta ruta/del/repositorio
+
+Termina con código 1 si encuentra algo fuera de la lista blanca, 0 si no.
+"""
+import argparse
+import os
+import re
+import subprocess
+import sys
+from collections import Counter, defaultdict
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+RAIZ_PROYECTO = os.path.dirname(os.path.dirname(AQUI))
+LISTA_BLANCA = os.path.join(AQUI, "valores_sinteticos.txt")
+
+PATRON_NIT = re.compile(r"(?<![\d.])(\d{3}\.?\d{3}\.?\d{3,4})(?:-\d)?(?![\d.])")
+PATRON_CEDULA = re.compile(r"(?:\bc\.?\s?c\.?\b|\bc[eé]dula\b)[^\d\n]{0,25}(\d[\d.]{4,12}\d)", re.IGNORECASE)
+PATRON_CUENTA = re.compile(r"(?<![\d.])(\d{10,20})(?![\d.])")
+PATRON_CORREO = re.compile(r"[\w.+-]+@([\w-]+(?:\.[\w-]+)+)")
+
+DOMINIOS_DE_PRUEBA = {"ejemplo.test", "example.com", "example.org", "example.net", "anthropic.com", "prueba.com",
+                      "test.com", "localhost", "b.co", "b.com", "x.com", "correo.com", "proveedor.com",
+                      "empresa-real.com"}  # marcadores evidentes de las pruebas y de la documentación
+SUFIJOS_DE_PRUEBA = (".test", ".example", ".invalid", ".localhost")
+EXTENSIONES_BINARIAS_SENSIBLES = {".pdf", ".png", ".jpg", ".jpeg", ".tif", ".tiff", ".xlsx", ".xls", ".docx", ".doc",
+                                  ".db", ".sqlite", ".zip"}
+# Binarios que el proyecto versiona a propósito (plantilla de consentimiento sin datos de nadie).
+BINARIOS_PERMITIDOS = {"docs/consentimiento-informado-prueba-real.docx"}
+
+
+def cargar_lista_blanca(ruta=LISTA_BLANCA):
+    valores = set()
+    if os.path.exists(ruta):
+        with open(ruta, encoding="utf-8") as f:
+            for linea in f:
+                linea = linea.split("#")[0].strip()
+                if linea:
+                    valores.add(re.sub(r"\D", "", linea))
+    return valores
+
+
+def _digitos(texto):
+    return re.sub(r"\D", "", texto)
+
+
+def _correo_de_prueba(dominio):
+    dominio = dominio.lower()
+    enmascarado = re.fullmatch(r"[x9.]+", dominio) is not None  # xxxxxxx.xxx: salida de estructura_sin_datos.py
+    return enmascarado or dominio in DOMINIOS_DE_PRUEBA or dominio.endswith(SUFIJOS_DE_PRUEBA)
+
+
+def valores_en_linea(linea, lista_blanca):
+    """Pares (tipo, valor) de lo que parece dato personal en la línea. Solo para exportar los reemplazos: el informe nunca
+    imprime el valor."""
+    pares = []
+    for m in PATRON_CEDULA.finditer(linea):
+        valor = _digitos(m.group(1))
+        if valor not in lista_blanca:
+            pares.append(("cedula", valor))
+    for m in PATRON_CUENTA.finditer(linea):
+        valor = m.group(1)
+        # Un NIT de 9 dígitos con el DV pegado (10 dígitos) se acepta si el NIT está en la lista blanca.
+        if valor not in lista_blanca and not (len(valor) == 10 and valor[:9] in lista_blanca):
+            pares.append(("cuenta", valor))
+    for m in PATRON_NIT.finditer(linea):
+        valor = _digitos(m.group(1))
+        if valor not in lista_blanca and valor[:9] not in lista_blanca:
+            pares.append(("nit", valor))
+    for m in PATRON_CORREO.finditer(linea):
+        if not _correo_de_prueba(m.group(1)):
+            pares.append(("correo", m.group(0)))
+    return pares
+
+
+def tipos_en_linea(linea, lista_blanca):
+    """Tipos de dato personal que parece haber en la línea (sin devolver los valores)."""
+    return sorted({tipo for tipo, _ in valores_en_linea(linea, lista_blanca)})
+
+
+def _ruta_binaria_sensible(archivo):
+    extension = os.path.splitext(archivo)[1].lower()
+    return extension in EXTENSIONES_BINARIAS_SENSIBLES and archivo.replace("\\", "/") not in BINARIOS_PERMITIDOS
+
+
+def escanear_historial(ruta_repo, lista_blanca, valores=None):
+    """Recorre TODOS los commits (git log -p --all) y devuelve {(commit, archivo, tipo): coincidencias}."""
+    comando = ["git", "-C", ruta_repo, "log", "-p", "--all", "--no-color", "-U0", "--format=@@commit %H"]
+    proceso = subprocess.Popen(comando, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    hallazgos = Counter()
+    commit, archivo = None, None
+    for bruta in proceso.stdout:
+        linea = bruta.decode("utf-8", errors="replace").rstrip("\r\n")
+        if linea.startswith("@@commit "):
+            commit, archivo = linea.split(" ", 1)[1][:10], None
+        elif linea.startswith("diff --git "):
+            archivo = linea.rsplit(" b/", 1)[-1]
+            # Por extensión y no por cómo git muestre el diff: un PDF puede salir como texto según la configuración.
+            if _ruta_binaria_sensible(archivo):
+                hallazgos[(commit, archivo, "binario")] += 1
+        elif linea.startswith("+") and not linea.startswith("+++"):
+            for tipo, valor in valores_en_linea(linea[1:], lista_blanca):
+                hallazgos[(commit, archivo or "?", tipo)] += 1
+                if valores is not None:
+                    valores.add((tipo, valor))
+    proceso.wait()
+    if proceso.returncode != 0:
+        raise RuntimeError("git log falló: " + proceso.stderr.read().decode("utf-8", errors="replace"))
+    return hallazgos
+
+
+def escanear_arbol(ruta_repo, lista_blanca):
+    """Recorre los archivos versionados hoy y devuelve {("ARBOL", archivo, tipo): coincidencias}."""
+    salida = subprocess.run(["git", "-C", ruta_repo, "ls-files", "-z"], capture_output=True, check=True).stdout
+    hallazgos = Counter()
+    for nombre in salida.decode("utf-8", errors="replace").split("\0"):
+        if not nombre:
+            continue
+        ruta = os.path.join(ruta_repo, nombre)
+        if not os.path.isfile(ruta):
+            continue
+        if _ruta_binaria_sensible(nombre):
+            hallazgos[("ARBOL", nombre, "binario")] += 1
+            continue
+        try:
+            with open(ruta, encoding="utf-8", errors="strict") as f:
+                for linea in f:
+                    for tipo in tipos_en_linea(linea, lista_blanca):
+                        hallazgos[("ARBOL", nombre, tipo)] += 1
+        except (UnicodeDecodeError, OSError):
+            continue  # binario no sensible o ilegible: no hay texto que revisar
+    return hallazgos
+
+
+def informar(hallazgos, salida=None):
+    """Imprime commit, archivo y tipo; nunca un valor."""
+    salida = salida or sys.stdout
+    if not hallazgos:
+        print("Sin hallazgos: ningún dato personal fuera de la lista blanca.", file=salida)
+        return
+    por_commit = defaultdict(list)
+    for (commit, archivo, tipo), cuantos in sorted(hallazgos.items()):
+        por_commit[commit].append((archivo, tipo, cuantos))
+    for commit, filas in por_commit.items():
+        print(f"commit {commit}", file=salida)
+        for archivo, tipo, cuantos in filas:
+            print(f"    {tipo:8s} x{cuantos:<4d} {archivo}", file=salida)
+    print(f"\n{len(hallazgos)} combinaciones commit/archivo/tipo en {len(por_commit)} commits o en el árbol.", file=salida)
+
+
+def _formas_de_escritura(tipo, valor):
+    """Formas en que un valor pudo quedar escrito en el historial."""
+    if tipo in ("nit", "cedula") and len(valor) >= 7:
+        punto = ".".join([valor[:-6] or "", valor[-6:-3], valor[-3:]]).lstrip(".")
+        return [valor, punto, punto.replace(".", " ")]
+    return [valor]
+
+
+def exportar_reemplazos(valores, ruta, ruta_repo):
+    """Escribe el archivo de reemplazos de git filter-repo (--replace-text): una línea «valor==>reemplazo» por forma de
+    escritura. Contiene los datos reales que se van a borrar, así que se niega a escribirlo dentro del repositorio."""
+    raiz = os.path.realpath(ruta_repo)
+    destino = os.path.realpath(ruta)
+    if destino == raiz or destino.startswith(raiz + os.sep):
+        raise ValueError("El archivo de reemplazos contiene datos reales: guárdelo FUERA del repositorio.")
+    lineas = []
+    for tipo, valor in sorted(valores):
+        for forma in _formas_de_escritura(tipo, valor):
+            # Cada dígito pasa a 0 y se conservan los separadores, de modo que el reemplazo tiene la forma del original.
+            reemplazo = "correo@ejemplo.test" if tipo == "correo" else re.sub(r"\d", "0", forma)
+            lineas.append(f"{forma}==>{reemplazo}")
+    with open(destino, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(dict.fromkeys(lineas)) + "\n")
+    return len(lineas)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--arbol", action="store_true", help="revisar los archivos versionados hoy en vez del historial")
+    parser.add_argument("--ruta", default=RAIZ_PROYECTO, help="raíz del repositorio (por defecto, este proyecto)")
+    parser.add_argument("--lista-blanca", default=LISTA_BLANCA)
+    parser.add_argument("--exportar-reemplazos", metavar="ARCHIVO",
+                        help="con el historial: escribe fuera del repositorio el archivo de reemplazos de git filter-repo")
+    args = parser.parse_args(argv)
+    lista_blanca = cargar_lista_blanca(args.lista_blanca)
+    if args.exportar_reemplazos and args.arbol:
+        parser.error("--exportar-reemplazos solo aplica al historial")
+    valores = set() if args.exportar_reemplazos else None
+    hallazgos = (escanear_arbol(args.ruta, lista_blanca) if args.arbol
+                 else escanear_historial(args.ruta, lista_blanca, valores))
+    informar(hallazgos)
+    if valores:
+        cuantas = exportar_reemplazos(valores, args.exportar_reemplazos, args.ruta)
+        print(f"Reemplazos escritos: {cuantas} líneas en el archivo indicado (fuera del repositorio).")
+    return 1 if hallazgos else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

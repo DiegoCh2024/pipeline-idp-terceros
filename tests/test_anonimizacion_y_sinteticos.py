@@ -152,12 +152,12 @@ def test_nunca_imprime_los_identificadores(tmp_path, terceros, capsys):
 def test_el_nombre_del_archivo_con_un_dato_real_se_marca_y_no_se_imprime(tmp_path, capsys):
     carpeta = tmp_path / "docs"
     carpeta.mkdir()
-    gen.escribir_pdf([["Documento limpio sin datos"]], str(carpeta / "RUT_000000000.pdf"))
-    ids = ver.cargar_identificadores(_escribir_lista(tmp_path / "i.txt", ["000.000.000-8"]))
+    gen.escribir_pdf([["Documento limpio sin datos"]], str(carpeta / "RUT_900150015.pdf"))
+    ids = ver.cargar_identificadores(_escribir_lista(tmp_path / "i.txt", ["900.150.015-8"]))
     codigo, _ = ver.revisar([str(carpeta)], ids)
     salida = capsys.readouterr().out
     assert codigo == 1 and "nombre del archivo" in salida
-    assert "000000000" not in salida and "RUT_000000000" not in salida
+    assert "900150015" not in salida and "RUT_900150015" not in salida
 
 
 def test_los_metadatos_con_un_dato_real_se_marcan(tmp_path):
@@ -198,7 +198,7 @@ def test_la_lista_dentro_del_repositorio_sin_ignorar_se_rechaza():
     ruta = os.path.join(os.path.dirname(AQUI), "lista_temporal_de_prueba.txt")
     try:
         with open(ruta, "w", encoding="utf-8") as f:
-            f.write("000000000")
+            f.write("900150015")
         assert ver._dentro_del_repositorio_sin_ignorar(ruta) is True
         assert ver.main(["--identificadores", ruta, ruta]) == 3
     finally:
@@ -207,7 +207,7 @@ def test_la_lista_dentro_del_repositorio_sin_ignorar_se_rechaza():
 
 def test_la_lista_fuera_del_repositorio_se_acepta(tmp_path):
     ruta = tmp_path / "ids.txt"
-    ruta.write_text("000000000", encoding="utf-8")
+    ruta.write_text("900150015", encoding="utf-8")
     assert ver._dentro_del_repositorio_sin_ignorar(str(ruta)) is False
 
 

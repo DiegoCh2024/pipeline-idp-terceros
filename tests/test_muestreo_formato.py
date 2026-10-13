@@ -13,7 +13,7 @@ mf = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mf)
 
 
-def _pdf_con_texto(ruta, texto="EMPRESA SINTETICA ALFA S.A.S. NIT 000000000-8 documento de prueba"):
+def _pdf_con_texto(ruta, texto="EMPRESA SINTETICA ALFA S.A.S. NIT 900150015-8 documento de prueba"):
     """PDF mínimo válido con una capa de texto (Helvetica)."""
     contenido = f"BT /F1 12 Tf 50 700 Td ({texto}) Tj ET".encode("latin-1")
     objetos = [
