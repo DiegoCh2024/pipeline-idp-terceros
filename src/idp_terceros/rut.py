@@ -295,7 +295,45 @@ PAISES_NO_SOPORTADOS_PATRONES = {
 }
 
 
-def detectar_pais_extranjero(texto):
+# Zonas que identifican al titular del documento. Un país extranjero mencionado en otra parte (por ejemplo la
+# matriz de una sociedad colombiana, en su situación de control) no vuelve extranjero al titular: antes la detección
+# se aplicaba al texto completo y rechazaba como PAIS_NO_SOPORTADO a una sociedad colombiana con matriz en Panamá.
+_FIN_ZONA_TITULAR_CAMARA = re.compile(
+    r"objeto\s+social|situaci[oó]n\s+de\s+control|grupo\s+empresarial|actividad\s+econ[oó]mica|"
+    r"reformas\s+de\s+estatutos|representantes?\s+legales?|capital\s+autorizado",
+    re.IGNORECASE,
+)
+_LINEA_DE_CONTROL = re.compile(r"matriz|controlante|subordinad|situaci[oó]n\s+de\s+control", re.IGNORECASE)
+_LARGO_ZONA_CERTIFICACION = 1500
+
+
+def _zona_titular(texto, zona):
+    """Recorta el texto a la parte que identifica al titular según el tipo de documento."""
+    if zona == "camara":
+        # Encabezado, razón social, NIT y domicilio principal: todo lo anterior al objeto social y a la situación
+        # de control, que es donde una sociedad colombiana nombra a su matriz extranjera.
+        m = _FIN_ZONA_TITULAR_CAMARA.search(texto)
+        return texto[:m.start()] if m else texto[:3000]
+    if zona == "rut":
+        # Hoja 1 sin las líneas de matriz o controlante (casilla 97) ni el valor que las sigue.
+        lineas = texto.splitlines()
+        conservadas, saltar = [], False
+        for linea in lineas:
+            if saltar:
+                saltar = False
+                continue
+            if _LINEA_DE_CONTROL.search(linea):
+                saltar = True
+                continue
+            conservadas.append(linea)
+        return "\n".join(conservadas)
+    if zona == "certificacion":
+        # Membrete y arranque de la carta del banco.
+        return texto[:_LARGO_ZONA_CERTIFICACION]
+    raise ValueError(f"zona desconocida: {zona!r} (use 'camara', 'rut' o 'certificacion')")
+
+
+def detectar_pais_extranjero(texto, zona=None):
     """
     Devuelve el nombre del país detectado si el documento menciona
     explícitamente un país distinto a Colombia (catálogo best-effort), o
@@ -303,7 +341,13 @@ def detectar_pais_extranjero(texto):
     implica que el documento sea colombiano, solo que no se encontró
     evidencia explícita de lo contrario (se prefiere no rechazar por
     falsos positivos sobre rechazar de más).
+
+    Con `zona` ('camara', 'rut' o 'certificacion') solo se mira la parte del
+    documento que identifica al titular (ver _zona_titular); sin ella se
+    revisa el texto completo, como antes.
     """
+    if zona is not None:
+        texto = _zona_titular(texto, zona)
     for pais, patron in PAISES_NO_SOPORTADOS_PATRONES.items():
         if re.search(patron, texto, re.IGNORECASE):
             return pais
@@ -348,7 +392,9 @@ def validar_vigencia_rut(fecha_generacion_str, fecha_referencia=None):
         return {"vigente": None, "dias_transcurridos": None,
                 "motivo": "No se encontró la fecha de generación del documento"}
     fecha_gen = datetime.strptime(fecha_generacion_str, "%d-%m-%Y")
-    fecha_ref = fecha_referencia or datetime.now()
+    fecha_ref = fecha_referencia if fecha_referencia is not None else datetime.now()
+    if not hasattr(fecha_ref, "hour"):  # una fecha sin hora (date) se toma a medianoche
+        fecha_ref = datetime(fecha_ref.year, fecha_ref.month, fecha_ref.day)
     dias = (fecha_ref - fecha_gen).days
     if dias < 0:
         # Fecha de generación posterior a hoy: no es un caso de vigencia normal,
@@ -445,7 +491,7 @@ def validar_tipo_documento(codigo, contexto=None):
 # HOJA 1 — Identificación, Ubicación, Clasificación
 # =====================================================================
 
-def parsear_hoja1(texto):
+def parsear_hoja1(texto, fecha_referencia=None):
     lineas = [l.rstrip() for l in texto.split("\n") if l.strip()]
     r = {"campos": {}, "advertencias": []}
 
@@ -630,7 +676,7 @@ def parsear_hoja1(texto):
     # --- Fecha de generación del documento + validación de vigencia (bloqueante) ---
     fecha_gen = extraer_fecha_generacion(texto)
     campo("fecha_generacion_documento", fecha_gen, "A", 0.98 if fecha_gen else 0.0, "-")
-    r["vigencia"] = validar_vigencia_rut(fecha_gen)
+    r["vigencia"] = validar_vigencia_rut(fecha_gen, fecha_referencia)
 
     r["tipo_persona"] = tipo_persona
     return r
@@ -1081,7 +1127,7 @@ def aplicar_politica_vigencia(resultado, motivo_bloqueo, mensaje_rechazo, advert
     return True
 
 
-def extraer_rut_ocr(pdf_path, dpi=300, politica_vigencia=POLITICA_VIGENCIA_RECHAZAR):
+def extraer_rut_ocr(pdf_path, dpi=300, politica_vigencia=POLITICA_VIGENCIA_RECHAZAR, fecha_referencia=None):
     import pytesseract
     from pdf2image import convert_from_path
 
@@ -1111,7 +1157,7 @@ def extraer_rut_ocr(pdf_path, dpi=300, politica_vigencia=POLITICA_VIGENCIA_RECHA
 
     texto = pytesseract.image_to_string(imagen, lang="spa", config="--psm 6")
 
-    pais_extranjero = detectar_pais_extranjero(texto)
+    pais_extranjero = detectar_pais_extranjero(texto, zona="rut")
     if pais_extranjero:
         return {
             "archivo": pdf_path,
@@ -1186,7 +1232,7 @@ def extraer_rut_ocr(pdf_path, dpi=300, politica_vigencia=POLITICA_VIGENCIA_RECHA
     campo("fecha_generacion_documento", fecha_gen, "A", 0.75 if fecha_gen else 0.0, "-")
     # validar_vigencia_rut espera solo "dd-mm-yyyy"; el valor OCR trae fecha+hora.
     fecha_gen_solo_fecha = fecha_gen.split()[0] if fecha_gen else None
-    resultado["vigencia"] = validar_vigencia_rut(fecha_gen_solo_fecha)
+    resultado["vigencia"] = validar_vigencia_rut(fecha_gen_solo_fecha, fecha_referencia)
 
     # Misma regla BLOQUEANTE que el camino nativo (ver extraer_rut) -- hueco real
     # encontrado al construir la matriz de cobertura: este camino calculaba la
@@ -1219,7 +1265,7 @@ def extraer_rut_ocr(pdf_path, dpi=300, politica_vigencia=POLITICA_VIGENCIA_RECHA
 # ORQUESTADOR
 # =====================================================================
 
-def extraer_rut(pdf_path, politica_vigencia=POLITICA_VIGENCIA_RECHAZAR):
+def extraer_rut(pdf_path, politica_vigencia=POLITICA_VIGENCIA_RECHAZAR, fecha_referencia=None):
     import pdfplumber
     from pdfplumber.utils.exceptions import PdfminerException
 
@@ -1255,10 +1301,10 @@ def extraer_rut(pdf_path, politica_vigencia=POLITICA_VIGENCIA_RECHAZAR):
     if not paginas or len(paginas[0].strip()) < 200:
         # Escenario "PDF escaneado" (ficha 2.2): enrutar a OCR en vez de
         # limitarse a señalarlo como fuera de alcance.
-        return extraer_rut_ocr(pdf_path, politica_vigencia=politica_vigencia)
+        return extraer_rut_ocr(pdf_path, politica_vigencia=politica_vigencia, fecha_referencia=fecha_referencia)
 
     texto_pagina1 = paginas[0]
-    pais_extranjero = detectar_pais_extranjero(texto_pagina1)
+    pais_extranjero = detectar_pais_extranjero(texto_pagina1, zona="rut")
     if pais_extranjero:
         return {
             "archivo": pdf_path,
@@ -1282,7 +1328,7 @@ def extraer_rut(pdf_path, politica_vigencia=POLITICA_VIGENCIA_RECHAZAR):
 
 
     resultado = {"archivo": pdf_path, "estado": "OK", "num_hojas": len(paginas)}
-    hoja1 = parsear_hoja1(paginas[0])
+    hoja1 = parsear_hoja1(paginas[0], fecha_referencia)
     resultado.update(hoja1)
 
     pais_domicilio = (hoja1.get("campos", {}).get("pais") or {}).get("valor")

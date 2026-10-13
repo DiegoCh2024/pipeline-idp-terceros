@@ -128,8 +128,9 @@ def procesar_cierre_completo(codigo, nombre_diligencia, cargo_diligencia, veraci
         tramite.get("rut_resultado") or {}, tramite.get("cc_resultado"), tramite.get("cert_bancaria_resultado"),
     )
     # Los paquetes de salida se construyen ANTES de decidir: la aprobación automática exige que estén en un estado
-    # permitido. En el cuaderno ese módulo se define después de esta celda, así que solo se usan si ya existe.
-    paquetes = construir_paquetes(tramite) if "construir_paquetes" in globals() else None
+    # permitido. Si construir_paquetes no está disponible (en el cuaderno, la celda de paquetes sin ejecutar), el cierre
+    # falla con NameError en vez de seguir sin paquetes y aprobar sin verificarlos.
+    paquetes = construir_paquetes(tramite)
     resultado_modulo4 = evaluar_modulo4(
         tramite.get("rut_resultado") or {}, tramite.get("cc_resultado"), tramite.get("cert_bancaria_resultado"),
         reporte_cruce, medio_pago=tramite.get("medio_pago"),

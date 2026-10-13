@@ -58,7 +58,9 @@ def validar_vigencia_cc(fecha_expedicion, fecha_referencia=None):
     if not fecha_expedicion:
         return {"vigente": None, "dias_transcurridos": None,
                 "motivo": "No se encontró la fecha de expedición del certificado"}
-    fecha_ref = fecha_referencia or datetime.now()
+    fecha_ref = fecha_referencia if fecha_referencia is not None else datetime.now()
+    if not hasattr(fecha_ref, "hour"):  # una fecha sin hora (date) se toma a medianoche
+        fecha_ref = datetime(fecha_ref.year, fecha_ref.month, fecha_ref.day)
     dias = (fecha_ref - fecha_expedicion).days
     if dias < 0:
         return {
@@ -88,7 +90,9 @@ def validar_ultimo_ano_renovado(anio_renovado, fecha_referencia=None):
     if not anio_renovado:
         return {"al_dia": None, "motivo": "No se encontró el último año renovado"}
     anio_renovado = int(anio_renovado)
-    fecha_ref = fecha_referencia or datetime.now()
+    fecha_ref = fecha_referencia if fecha_referencia is not None else datetime.now()
+    if not hasattr(fecha_ref, "hour"):  # una fecha sin hora (date) se toma a medianoche
+        fecha_ref = datetime(fecha_ref.year, fecha_ref.month, fecha_ref.day)
     plazo_maximo_renovacion = datetime(fecha_ref.year, 3, 31)
     dentro_de_plazo_de_renovacion = fecha_ref <= plazo_maximo_renovacion
     anios_validos = {fecha_ref.year, fecha_ref.year - 1} if dentro_de_plazo_de_renovacion \
@@ -115,7 +119,7 @@ def validar_ultimo_ano_renovado(anio_renovado, fecha_referencia=None):
         "motivo": motivo,
     }
 
-def parsear_camara_comercio(texto_completo):
+def parsear_camara_comercio(texto_completo, fecha_referencia=None):
     """
     Parser calibrado contra 2 Certificados de Existencia y Representación
     Legal reales (Cámara de Comercio de Montería y de Bogotá), ambos de
@@ -139,7 +143,7 @@ def parsear_camara_comercio(texto_completo):
     fecha_exp = _parsear_fecha_expedicion(texto_completo)
     campo("fecha_expedicion", fecha_exp.strftime("%d-%m-%Y") if fecha_exp else None,
           "A", 0.95 if fecha_exp else 0.0, "encabezado")
-    r["vigencia"] = validar_vigencia_cc(fecha_exp)
+    r["vigencia"] = validar_vigencia_cc(fecha_exp, fecha_referencia)
     if not fecha_exp:
         r["advertencias"].append("No se pudo extraer la fecha de expedición del certificado")
 
@@ -183,7 +187,7 @@ def parsear_camara_comercio(texto_completo):
     m = re.search(r"[UÚ]ltimo a[ñn]o renovado\s*:\s*(\d{4})", texto_completo)
     if m:
         campo("ultimo_ano_renovado", m.group(1), "A", 0.95, "matricula")
-        r["ultimo_ano_renovado_vigente"] = validar_ultimo_ano_renovado(m.group(1))
+        r["ultimo_ano_renovado_vigente"] = validar_ultimo_ano_renovado(m.group(1), fecha_referencia)
     else:
         r["advertencias"].append("No se pudo extraer el último año renovado")
 
@@ -451,7 +455,7 @@ def _parsear_revisores_fiscales(texto_completo):
 # ORQUESTADOR
 # =====================================================================
 
-def extraer_camara_comercio(pdf_path, politica_vigencia=POLITICA_VIGENCIA_RECHAZAR):
+def extraer_camara_comercio(pdf_path, politica_vigencia=POLITICA_VIGENCIA_RECHAZAR, fecha_referencia=None):
     """
     Igual que extraer_rut: distingue archivo protegido con contraseña
     (bloqueo inmediato) de archivo corrupto (error técnico). El escenario
@@ -498,7 +502,7 @@ def extraer_camara_comercio(pdf_path, politica_vigencia=POLITICA_VIGENCIA_RECHAZ
 
     texto_completo = "\n".join(paginas)
 
-    pais_extranjero = detectar_pais_extranjero(texto_completo)
+    pais_extranjero = detectar_pais_extranjero(texto_completo, zona="camara")
     if pais_extranjero:
         return {
             "archivo": pdf_path,
@@ -532,7 +536,8 @@ def extraer_camara_comercio(pdf_path, politica_vigencia=POLITICA_VIGENCIA_RECHAZ
             ),
         }
     resultado = {"archivo": pdf_path, "estado": "OK", "num_paginas": len(paginas)}
-    resultado.update(parsear_camara_comercio(texto_completo))
+    resultado.update(parsear_camara_comercio(texto_completo) if fecha_referencia is None
+                     else parsear_camara_comercio(texto_completo, fecha_referencia))
 
     # Reglas BLOQUEANTES (ficha 1.1 y 2.1.2): a diferencia del RUT, donde la
     # vigencia queda embebida en el resultado para que el Módulo 1 decida, el

@@ -26,40 +26,40 @@ VIGENCIA_MAXIMA_DIAS_CB = 30
 # una fuente oficial, no de un documento real propio -- quedan pendientes de
 # confirmar contra una certificación bancaria real de cada uno.
 BANCOS_CONOCIDOS_PATRONES = {
-    "BANCOLOMBIA": r"Bancolombia",
-    "ITAÚ": r"[lI]ta[uú]",
-    "DAVIVIENDA": r"Davivienda",
-    "BBVA": r"BBVA",
-    "BANCO DE BOGOTÁ": r"Banco\s+de\s+Bogot[aá]",
-    "BANCO POPULAR": r"Banco\s+Popular",
-    "BANCO AGRARIO": r"Banco\s+Agrario|Banagrario",
-    "AV VILLAS": r"AV\s*Villas",
-    "BANCO CAJA SOCIAL": r"Caja\s+Social",
-    "SCOTIABANK COLPATRIA": r"Colpatria|Scotiabank",
-    "GNB SUDAMERIS": r"GNB\s+Sudameris",
-    "BANCO FALABELLA": r"Falabella",
-    "BANCO PICHINCHA": r"Pichincha",
-    "BANCOOMEVA": r"Bancoomeva",
-    "BANCO W": r"\bBanco\s+W\b",
-    "CONFIAR": r"Confiar",
+    "BANCOLOMBIA": r"\b(?:Bancolombia)\b",
+    "ITAÚ": r"\b(?:[lI]ta[uú])\b",
+    "DAVIVIENDA": r"\b(?:Davivienda)\b",
+    "BBVA": r"\b(?:BBVA)\b",
+    "BANCO DE BOGOTÁ": r"\b(?:Banco\s+de\s+Bogot[aá])\b",
+    "BANCO POPULAR": r"\b(?:Banco\s+Popular)\b",
+    "BANCO AGRARIO": r"\b(?:Banco\s+Agrario|Banagrario)\b",
+    "AV VILLAS": r"\b(?:AV\s*Villas)\b",
+    "BANCO CAJA SOCIAL": r"\b(?:Caja\s+Social)\b",
+    "SCOTIABANK COLPATRIA": r"\b(?:Colpatria|Scotiabank)\b",
+    "GNB SUDAMERIS": r"\b(?:GNB\s+Sudameris)\b",
+    "BANCO FALABELLA": r"\b(?:Falabella)\b",
+    "BANCO PICHINCHA": r"\b(?:Pichincha)\b",
+    "BANCOOMEVA": r"\b(?:Bancoomeva)\b",
+    "BANCO W": r"\b(?:\bBanco\s+W\b)\b",
+    "CONFIAR": r"(?-i:\bCONFIAR\b)|\bConfiar\s+(?:Cooperativa|Coop)\b",
     # --- resto del registro oficial Superfinanciera (sin documento real de prueba aún) ---
-    "CITIBANK": r"Citibank",
-    "BANCO DE OCCIDENTE": r"Banco\s+de\s+Occidente",
-    "DAVIBANK": r"Davibank",
-    "BAN100": r"Ban\s*100",
-    "BANCAMÍA": r"Bancam[ií]a",
-    "FINANDINA": r"Finandina",
-    "COOPCENTRAL": r"Coopcentral",
-    "BANCO SANTANDER": r"Banco\s+Santander",
-    "BANCO MUNDO MUJER": r"Mundo\s+Mujer",
-    "MIBANCO": r"\bMibanco\b",
-    "BANCO SERFINANZA": r"Serfinanza",
-    "BANCO JP MORGAN": r"J\.?P\.?\s*Morgan",
-    "LULO BANK": r"Lulo\s*Bank",
-    "BANCO BTG PACTUAL": r"BTG\s*Pactual",
-    "BANCO UNIÓN": r"Banco\s+Uni[oó]n",
-    "BANCO CONTACTAR": r"Banco\s+Contactar",
-    "REVOLUT": r"Revolut",
+    "CITIBANK": r"\b(?:Citibank)\b",
+    "BANCO DE OCCIDENTE": r"\b(?:Banco\s+de\s+Occidente)\b",
+    "DAVIBANK": r"\b(?:Davibank)\b",
+    "BAN100": r"\b(?:Ban\s*100)\b",
+    "BANCAMÍA": r"\b(?:Bancam[ií]a)\b",
+    "FINANDINA": r"\b(?:Finandina)\b",
+    "COOPCENTRAL": r"\b(?:Coopcentral)\b",
+    "BANCO SANTANDER": r"\b(?:Banco\s+Santander)\b",
+    "BANCO MUNDO MUJER": r"\b(?:Mundo\s+Mujer)\b",
+    "MIBANCO": r"\b(?:\bMibanco\b)\b",
+    "BANCO SERFINANZA": r"\b(?:Serfinanza)\b",
+    "BANCO JP MORGAN": r"\b(?:J\.?P\.?\s*Morgan)\b",
+    "LULO BANK": r"\b(?:Lulo\s*Bank)\b",
+    "BANCO BTG PACTUAL": r"\b(?:BTG\s*Pactual)\b",
+    "BANCO UNIÓN": r"\b(?:Banco\s+Uni[oó]n)\b",
+    "BANCO CONTACTAR": r"\b(?:Banco\s+Contactar)\b",
+    "REVOLUT": r"\b(?:Revolut)\b",
 }
 
 # Umbral de confianza de OCR a nivel de documento completo — mismo patrón
@@ -132,6 +132,31 @@ def _normalizar_tipo_doc_cb(texto_tipo):
     return "CC"
 
 
+# Palabras que, en la razón social del titular, indican una persona jurídica. Con «número» a secas como tipo de
+# identificación, solo con una de ellas se asume NIT; si no, el tipo queda AMBIGUO (una persona natural también
+# podría estar «identificada con número ...»).
+_PALABRAS_PERSONA_JURIDICA_CB = {
+    "SAS", "SA", "LTDA", "LIMITADA", "SCA", "SCS", "EU", "CIA", "FUNDACION", "CORPORACION", "COOPERATIVA",
+    "ASOCIACION", "SOCIEDAD", "CONSORCIO",
+}
+
+
+def _parece_persona_juridica_cb(nombre):
+    normal = (nombre or "").upper().replace("Ó", "O").replace(".", "").replace(",", " ")
+    palabras = set(normal.split())
+    return bool(palabras & _PALABRAS_PERSONA_JURIDICA_CB) or " S EN C" in f" {normal} "
+
+
+def _es_numero_de_cuenta_cb(texto, m):
+    """True si el «número» que captó el patrón de identificación en realidad acompaña a la palabra cuenta o producto."""
+    if not re.match(r"n[uú]mero", m.group(1), re.IGNORECASE):
+        return False
+    antes = texto[max(0, m.start() - 60):m.start()]
+    despues = texto[m.end():m.end() + 40]
+    return bool(re.search(r"(?:cuenta|producto)[^.\n]{0,40}$", antes, re.IGNORECASE)
+                or re.match(r"\s*(?:de\s+(?:la\s+|su\s+)?)?(?:cuenta|producto)", despues, re.IGNORECASE))
+
+
 def _extraer_nombre_identificacion_cb(texto):
     """
     Calibrado contra 7 certificaciones bancarias reales de 4 bancos con
@@ -154,7 +179,12 @@ def _extraer_nombre_identificacion_cb(texto):
     conectores = list(re.finditer(patron_conectores, texto, re.IGNORECASE))
     inicio = conectores[-1].end() if conectores else 0
 
-    m = _PATRON_ID_CB.search(texto, inicio)
+    m = None
+    for candidato in _PATRON_ID_CB.finditer(texto, inicio):
+        if _es_numero_de_cuenta_cb(texto, candidato):
+            continue
+        m = candidato
+        break
     if not m:
         return None, None, None
     tipo_doc = _normalizar_tipo_doc_cb(m.group(1))
@@ -169,6 +199,8 @@ def _extraer_nombre_identificacion_cb(texto):
     nombre_candidato = re.sub(r"\s+con\s*$", "", nombre_candidato, flags=re.IGNORECASE)
     nombre_candidato = " ".join(nombre_candidato.split()).strip(" ,.")
 
+    if re.match(r"n[uú]mero", m.group(1), re.IGNORECASE) and not _parece_persona_juridica_cb(nombre_candidato):
+        tipo_doc = "AMBIGUO"
     return (nombre_candidato or None), tipo_doc, numero
 
 
@@ -196,9 +228,15 @@ def _extraer_banco(texto):
     está en la línea anterior) — se usa un espacio literal, no \\s, para que
     la captura no cruce el salto de línea y arrastre el saludo previo.
     """
+    # Gana el banco que aparece primero en el documento (el membrete o el encabezado), no el primero del
+    # diccionario: un banco nombrado en un pie legal no debe ganarle al del encabezado.
+    coincidencias = []
     for nombre_canonico, patron in BANCOS_CONOCIDOS_PATRONES.items():
-        if re.search(patron, texto, re.IGNORECASE):
-            return nombre_canonico
+        m = re.search(patron, texto, re.IGNORECASE)
+        if m:
+            coincidencias.append((m.start(), nombre_canonico))
+    if coincidencias:
+        return min(coincidencias)[1]
     m = re.search(r"([A-ZÁÉÍÓÚÑa-z\. ]{2,40}?) se permite informar", texto)
     if m:
         return " ".join(m.group(1).split()).upper()
@@ -329,7 +367,9 @@ def validar_vigencia_certificacion_bancaria(fecha_expedicion, fecha_referencia=N
     if not fecha_expedicion:
         return {"vigente": None, "dias_transcurridos": None,
                 "motivo": "No se encontró la fecha de expedición del certificado"}
-    fecha_ref = fecha_referencia or datetime.now()
+    fecha_ref = fecha_referencia if fecha_referencia is not None else datetime.now()
+    if not hasattr(fecha_ref, "hour"):  # una fecha sin hora (date) se toma a medianoche
+        fecha_ref = datetime(fecha_ref.year, fecha_ref.month, fecha_ref.day)
     dias = (fecha_ref - fecha_expedicion).days
     if dias < 0:
         return {
@@ -344,7 +384,7 @@ def validar_vigencia_certificacion_bancaria(fecha_expedicion, fecha_referencia=N
         "limite_dias": VIGENCIA_MAXIMA_DIAS_CB,
     }
 
-def parsear_certificacion_bancaria(texto, fuente="nativo"):
+def parsear_certificacion_bancaria(texto, fuente="nativo", fecha_referencia=None):
     """
     Calibrado contra 6 certificaciones bancarias reales de 4 bancos
     distintos: Bancolombia (3, escaneadas y nativa), Itaú (1, escaneada),
@@ -363,7 +403,8 @@ def parsear_certificacion_bancaria(texto, fuente="nativo"):
     nombre, tipo_doc, numero_doc = _extraer_nombre_identificacion_cb(texto)
     conf_base = 0.85 if fuente == "nativo" else 0.6
     campo("nombre_titular", nombre, "A", conf_base if nombre else 0.0)
-    campo("tipo_identificacion_titular", tipo_doc, "A", conf_base if tipo_doc else 0.0)
+    campo("tipo_identificacion_titular", tipo_doc, "A",
+          0.0 if not tipo_doc else (round(conf_base * 0.5, 2) if tipo_doc == "AMBIGUO" else conf_base))
     campo("numero_identificacion_titular", numero_doc, "A", conf_base if numero_doc else 0.0)
     if not nombre:
         r["advertencias"].append("No se pudo extraer nombre/identificación del titular del texto reconocido.")
@@ -376,7 +417,7 @@ def parsear_certificacion_bancaria(texto, fuente="nativo"):
     fecha_exp = _extraer_fecha_expedicion_cb(texto)
     campo("fecha_expedicion", fecha_exp.strftime("%d-%m-%Y") if fecha_exp else None,
           "A", conf_base if fecha_exp else 0.0)
-    r["vigencia"] = validar_vigencia_certificacion_bancaria(fecha_exp)
+    r["vigencia"] = validar_vigencia_certificacion_bancaria(fecha_exp, fecha_referencia)
     if not fecha_exp:
         r["advertencias"].append("No se pudo extraer la fecha de expedición.")
 
@@ -396,7 +437,7 @@ def parsear_certificacion_bancaria(texto, fuente="nativo"):
 # ORQUESTADOR
 # =====================================================================
 
-def extraer_certificacion_bancaria(pdf_path, dpi=300):
+def extraer_certificacion_bancaria(pdf_path, dpi=300, fecha_referencia=None):
     """
     Igual patrón que extraer_rut/extraer_camara_comercio: distingue archivo
     protegido con contraseña de archivo corrupto. A diferencia de RUT y
@@ -432,7 +473,7 @@ def extraer_certificacion_bancaria(pdf_path, dpi=300):
             "detalle_tecnico": str(causa_original),
         }
 
-    pais_extranjero = detectar_pais_extranjero(paginas[0] if paginas else "")
+    pais_extranjero = detectar_pais_extranjero(paginas[0] if paginas else "", zona="certificacion")
     if pais_extranjero:
         return {
             "archivo": pdf_path,
@@ -446,7 +487,7 @@ def extraer_certificacion_bancaria(pdf_path, dpi=300):
 
     if paginas and len(paginas[0].strip()) >= 200:
         resultado = {"archivo": pdf_path, "estado": "OK", "fuente": "nativo"}
-        resultado.update(parsear_certificacion_bancaria(paginas[0], fuente="nativo"))
+        resultado.update(parsear_certificacion_bancaria(paginas[0], fuente="nativo", fecha_referencia=fecha_referencia))
 
         # Hallazgo con un documento real (Banco Caja Social, NIT 000000000-6): el nombre
         # del banco a veces solo aparece en el logo del membrete -- una imagen, no texto
@@ -499,7 +540,7 @@ def extraer_certificacion_bancaria(pdf_path, dpi=300):
 
         texto = pytesseract.image_to_string(imagen, lang="spa", config="--psm 6")
 
-        pais_extranjero = detectar_pais_extranjero(texto)
+        pais_extranjero = detectar_pais_extranjero(texto, zona="certificacion")
         if pais_extranjero:
             return {
                 "archivo": pdf_path,
@@ -515,7 +556,7 @@ def extraer_certificacion_bancaria(pdf_path, dpi=300):
             "archivo": pdf_path, "estado": "OK", "fuente": "ocr",
             "confianza_ocr_documento": round(confianza_doc, 1),
         }
-        resultado.update(parsear_certificacion_bancaria(texto, fuente="ocr"))
+        resultado.update(parsear_certificacion_bancaria(texto, fuente="ocr", fecha_referencia=fecha_referencia))
         resultado["advertencias"].append(
             "Extracción vía OCR (documento escaneado): todos los campos tienen confianza reducida "
             "y deben confirmarse manualmente antes de actualizar el ERP."

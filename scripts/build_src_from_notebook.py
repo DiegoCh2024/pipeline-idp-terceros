@@ -90,6 +90,7 @@ MODULOS = {
             "from .rut import extraer_rut, POLITICA_VIGENCIA_RECHAZAR, POLITICA_VIGENCIA_REVISION_OBLIGATORIA\n"
             "from .camara_comercio import extraer_camara_comercio, cruzar_rut_camara_comercio\n"
             "from .certificacion_bancaria import extraer_certificacion_bancaria\n"
+            "from .modulo5 import siguiente_codigo_tramite\n"
             "from .modulo6 import guardar_documento, RUTA_BASE_REPOSITORIO\n\n"
         ),
     },

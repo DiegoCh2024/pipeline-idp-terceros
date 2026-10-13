@@ -162,6 +162,7 @@ HOJAS = {
     "Personas_manual": ["doc_id", "numero_identificacion"],
     "Tiempos": ["tramite_id", "via", "minutos", "flujo", "tipo_persona", "observaciones"],
     "SUS": ["respondiente", "rol"] + [f"p{i}" for i in range(1, 11)] + ["prefiere_cargar_archivos"],
+    "Parametros": ["parametro", "valor"],
 }
 
 
@@ -181,6 +182,7 @@ def crear_plantilla(ruta):
         ["5. Personas_verificadas: números de identificación de TODOS los representantes y socios que trae el documento."],
         ["6. Tiempos: minutos cronometrados por trámite, vía manual y vía asistida (use el mismo tramite_id en ambas para la comparación pareada)."],
         ["7. SUS: 10 respuestas de 1 (totalmente en desacuerdo) a 5 (totalmente de acuerdo), en el orden estándar de la escala."],
+        ["8. Parametros: fecha_referencia (AAAA-MM-DD) es la fecha contra la que se evalúa la vigencia de los documentos; sin ella la extracción no corre, para que el resultado no dependa del día de ejecución."],
         [],
         ["Campos críticos por tipo de documento:"],
     ):
@@ -191,6 +193,8 @@ def crear_plantilla(ruta):
     for nombre, columnas in HOJAS.items():
         hoja = wb.create_sheet(nombre)
         hoja.append(columnas)
+        if nombre == "Parametros":
+            hoja.append(["fecha_referencia", None])
         for i, _ in enumerate(columnas, 1):
             hoja.column_dimensions[chr(64 + i)].width = 24
     validaciones = (
@@ -219,6 +223,31 @@ def cargar_verificacion(ruta):
     from openpyxl import load_workbook
     wb = load_workbook(ruta, data_only=True)
     return {nombre: leer_hoja(wb, nombre) for nombre in HOJAS}
+
+
+def fecha_referencia_de(datos):
+    """Fecha de referencia de la hoja Parametros (None si no está diligenciada).
+
+    Admite una fecha de Excel, AAAA-MM-DD o DD-MM-AAAA. Un valor ilegible falla con claridad en vez de caer al reloj."""
+    from datetime import date, datetime
+    for fila in datos.get("Parametros", []):
+        if str(fila.get("parametro", "")).strip() != "fecha_referencia":
+            continue
+        valor = fila.get("valor")
+        if valor is None or str(valor).strip() == "":
+            return None
+        if isinstance(valor, datetime):
+            return valor
+        if isinstance(valor, date):
+            return datetime(valor.year, valor.month, valor.day)
+        texto = str(valor).strip()
+        for formato in ("%Y-%m-%d", "%d-%m-%Y", "%d/%m/%Y"):
+            try:
+                return datetime.strptime(texto, formato)
+            except ValueError:
+                continue
+        raise ValueError(f"fecha_referencia ilegible en la hoja Parametros: {texto!r} (use AAAA-MM-DD)")
+    return None
 
 
 def _par(filas, col_valor):
@@ -256,8 +285,10 @@ def predicciones_desde_json(carpeta, documentos):
     return campos, personas
 
 
-def extraer_pdfs(documentos, carpeta_pdfs, carpeta_json):
-    """Corre el extractor real sobre <carpeta_pdfs>/<doc_id>.pdf y guarda <carpeta_json>/<doc_id>.json."""
+def extraer_pdfs(documentos, carpeta_pdfs, carpeta_json, fecha_referencia):
+    """Corre el extractor real sobre <carpeta_pdfs>/<doc_id>.pdf y guarda <carpeta_json>/<doc_id>.json.
+
+    La vigencia se evalúa contra fecha_referencia (hoja Parametros del archivo de verificación), no contra el reloj."""
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
     from idp_terceros.camara_comercio import extraer_camara_comercio
     from idp_terceros.certificacion_bancaria import extraer_certificacion_bancaria
@@ -270,8 +301,9 @@ def extraer_pdfs(documentos, carpeta_pdfs, carpeta_json):
         if not os.path.exists(pdf):
             print(f"  sin PDF para {d['doc_id']}")
             continue
-        resultado = extractores[d["tipo_documento"]](pdf)
+        resultado = extractores[d["tipo_documento"]](pdf, fecha_referencia=fecha_referencia)
         resultado.pop("archivo", None)
+        resultado["fecha_referencia"] = fecha_referencia.isoformat()
         io.open(os.path.join(carpeta_json, f"{d['doc_id']}.json"), "w", encoding="utf-8").write(
             json.dumps(resultado, ensure_ascii=False, default=str, indent=1))
 
@@ -325,7 +357,13 @@ def main(argv):
         crear_plantilla(argv[2])
         print("Plantilla creada:", argv[2])
     elif len(argv) == 5 and argv[1] == "extraer":
-        extraer_pdfs(cargar_verificacion(argv[2])["Documentos"], argv[3], argv[4])
+        datos = cargar_verificacion(argv[2])
+        fecha = fecha_referencia_de(datos)
+        if fecha is None:
+            print("Falta fecha_referencia en la hoja Parametros del archivo de verificación: sin ella la vigencia "
+                  "dependería del día de ejecución y la evaluación no se podría repetir.")
+            return 2
+        extraer_pdfs(datos["Documentos"], argv[3], argv[4], fecha)
     elif len(argv) >= 4 and argv[1] == "evaluar":
         imprimir(evaluar(cargar_verificacion(argv[2]), argv[3]))
     else:

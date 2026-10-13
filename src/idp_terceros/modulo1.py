@@ -9,6 +9,7 @@ from datetime import datetime, timedelta
 from .rut import extraer_rut, POLITICA_VIGENCIA_RECHAZAR, POLITICA_VIGENCIA_REVISION_OBLIGATORIA
 from .camara_comercio import extraer_camara_comercio, cruzar_rut_camara_comercio
 from .certificacion_bancaria import extraer_certificacion_bancaria
+from .modulo5 import siguiente_codigo_tramite
 from .modulo6 import guardar_documento, RUTA_BASE_REPOSITORIO
 
 # =====================================================================
@@ -52,7 +53,6 @@ CATEGORIAS_EXENCION_CC = [
 ]
 TRAMITES = {}
 VIGENCIA_ENLACE_DIAS = 15
-_contador_tramites = [0]
 
 # =====================================================================
 # FLUJOS DE TRÁMITE (ficha 1.8) -- todo valor de negocio por flujo vive aquí, en catálogos, no
@@ -243,6 +243,21 @@ def politica_vigencia_del_tramite(tramite):
     return POLITICA_VIGENCIA_POR_FLUJO.get(tramite.get("flujo", FLUJO_VINCULACION), POLITICA_VIGENCIA_RECHAZAR)
 
 
+def _llamar_extractor(extractor, ruta, tramite):
+    """Llama al extractor con la política de vigencia del flujo y la fecha de carga registrada en el trámite.
+
+    La vigencia se evalúa contra esa fecha y no contra el reloj, para que el mismo trámite dé el mismo resultado
+    el día que se vuelva a evaluar. Un extractor que no acepta fecha_referencia se llama como antes."""
+    import inspect
+    kwargs = dict(_kwargs_politica_vigencia(tramite))
+    fecha = tramite.get("t_primer_documento")
+    if fecha is not None:
+        parametros = inspect.signature(extractor).parameters
+        if "fecha_referencia" in parametros:
+            kwargs["fecha_referencia"] = fecha
+    return extractor(ruta, **kwargs)
+
+
 def _kwargs_politica_vigencia(tramite):
     # En vinculación (política por defecto) los extractores se llaman exactamente como antes.
     politica = politica_vigencia_del_tramite(tramite)
@@ -250,8 +265,8 @@ def _kwargs_politica_vigencia(tramite):
 
 
 def _nuevo_codigo_tramite():
-    _contador_tramites[0] += 1
-    return f"TRM-{_contador_tramites[0]:06d}"
+    # El consecutivo vive en SQLite (Módulo 5), no en memoria: ver siguiente_codigo_tramite.
+    return siguiente_codigo_tramite()
 
 
 # =====================================================================
@@ -427,7 +442,7 @@ def cargar_rut(codigo, archivo):
     ruta_archivo = archivo.name if hasattr(archivo, "name") else archivo
     # Para la medición del OE4: marca de tiempo de la carga del primer documento del trámite.
     tramite.setdefault("t_primer_documento", datetime.now())
-    resultado = extraer_rut(ruta_archivo, **_kwargs_politica_vigencia(tramite))
+    resultado = _llamar_extractor(extraer_rut, ruta_archivo, tramite)
     tramite["rut_resultado"] = resultado
     # Nombre provisional: el archivo temporal de Gradio, con un nombre arbitrario que no
     # sobrevive más allá de esta sesión. Se reemplaza abajo por la copia en el repositorio
@@ -509,7 +524,7 @@ def cargar_camara_comercio(codigo, archivo):
 
     ruta_archivo = archivo.name if hasattr(archivo, "name") else archivo
     tramite.setdefault("t_primer_documento", datetime.now())
-    resultado = extraer_camara_comercio(ruta_archivo, **_kwargs_politica_vigencia(tramite))
+    resultado = _llamar_extractor(extraer_camara_comercio, ruta_archivo, tramite)
     tramite["cc_resultado"] = resultado
     tramite["cc_archivo_ruta"] = ruta_archivo  # provisional -- ver nota en cargar_rut
 
@@ -626,7 +641,8 @@ def cargar_certificacion_bancaria(codigo, archivo):
                 "por transferencia: con tarjeta o link de pago no se solicita.", gr.update(visible=False))
 
     ruta = archivo.name if hasattr(archivo, "name") else archivo
-    resultado = extraer_certificacion_bancaria(ruta)
+    tramite.setdefault("t_primer_documento", datetime.now())
+    resultado = _llamar_extractor(extraer_certificacion_bancaria, ruta, tramite)
     tramite["cert_bancaria_resultado"] = resultado
     tramite["cb_archivo_ruta"] = ruta  # provisional -- ver nota en cargar_rut
 

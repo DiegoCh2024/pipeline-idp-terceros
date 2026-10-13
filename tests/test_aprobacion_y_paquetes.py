@@ -132,3 +132,25 @@ def test_relajando_los_estados_permitidos_la_transferencia_se_aprueba_por_el_sco
     monkeypatch.setattr(modulo4, "ESTADOS_PAQUETE_QUE_PERMITEN_APROBACION_AUTOMATICA", ("LISTO", "LISTO_CON_ALERTAS"))
     _, r = cierre("transferencia")
     assert r["revision"]["decision"] == "aprobacion_automatica"
+
+
+# ---------------------------------------------------------------------
+# T5 del plan de cierre de brechas: la verificación de paquetes no depende de globals()
+# ---------------------------------------------------------------------
+def test_un_paquete_no_listo_nunca_se_aprueba_solo_aunque_el_score_alcance(monkeypatch, cierre):
+    monkeypatch.setattr(modulo7, "construir_paquetes",
+                        lambda tramite: {"listas": _paquete("LISTO"), "erp": _paquete("NO_LISTO", "CAMPO_AUSENTE")})
+    codigo, r = cierre("tarjeta_credito")
+    assert r["revision"]["score_extraccion"]["score"] >= modulo4.UMBRAL_APROBACION_AUTOMATICA
+    assert r["revision"]["decision"] == "revision_humana"
+    assert TRAMITES[codigo]["estado"] == "pendiente_revision_humana" and "resultado_erp" not in TRAMITES[codigo]
+
+
+def test_si_falta_construir_paquetes_el_cierre_falla_en_voz_alta_y_no_aprueba(monkeypatch, cierre):
+    """Antes, sin ese nombre en globals() el cierre seguía sin paquetes y podía aprobar automáticamente."""
+    monkeypatch.delattr(modulo7, "construir_paquetes")
+    antes = set(TRAMITES)
+    with pytest.raises(NameError):
+        cierre("tarjeta_credito")
+    nuevos = set(TRAMITES) - antes
+    assert nuevos and all(TRAMITES[c]["estado"] != "aprobado_automatico" for c in nuevos)

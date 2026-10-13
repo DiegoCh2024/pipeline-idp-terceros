@@ -49,8 +49,31 @@ def conectar_erp(ruta=RUTA_BASE_DATOS_ERP):
             fecha TEXT
         )
     """)
+    # Consecutivo de trámites: el código TRM-NNNNNN se deriva del id autoincremental, de modo que sobrevive a los
+    # reinicios del runtime (antes vivía en un contador en memoria y se reutilizaba TRM-000001).
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS tramites (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            codigo TEXT UNIQUE,
+            fecha_creacion TEXT
+        )
+    """)
     conn.commit()
     return conn
+
+
+def siguiente_codigo_tramite(ruta=None):
+    """Reserva el siguiente consecutivo en la base del Módulo 5 y devuelve el código del trámite."""
+    conn = conectar_erp(ruta or RUTA_BASE_DATOS_ERP)
+    try:
+        cursor = conn.execute("INSERT INTO tramites (fecha_creacion) VALUES (?)",
+                              (datetime.now().isoformat(timespec="seconds"),))
+        codigo = f"TRM-{cursor.lastrowid:06d}"
+        conn.execute("UPDATE tramites SET codigo = ? WHERE id = ?", (codigo, cursor.lastrowid))
+        conn.commit()
+        return codigo
+    finally:
+        conn.close()
 
 
 # =====================================================================
