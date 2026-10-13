@@ -1,18 +1,19 @@
 # -*- coding: utf-8 -*-
 # ARCHIVO GENERADO — no editar a mano.
-# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 68, 70, 72)
+# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 69, 71, 73)
 # Regenerar con: python scripts/build_src_from_notebook.py
 
 import re
 from rapidfuzz import fuzz
+from .parametros import PARAMETROS
 
 # =====================================================================
 # MÓDULO 3 — UTILIDADES DE COMPARACIÓN DIFUSA
 # =====================================================================
 from rapidfuzz import fuzz
 
-UMBRAL_COINCIDENCIA_ALTA = 90    # por debajo de esto ya no se considera "mismo dato"
-UMBRAL_COINCIDENCIA_MEDIA = 70   # entre medio y alto: no es discrepancia clara, pero amerita
+UMBRAL_COINCIDENCIA_ALTA = PARAMETROS["cruce_modulo3"]["umbral_coincidencia_alta"]    # por debajo de esto ya no se considera "mismo dato"
+UMBRAL_COINCIDENCIA_MEDIA = PARAMETROS["cruce_modulo3"]["umbral_coincidencia_media"]   # entre medio y alto: no es discrepancia clara, pero amerita
                                   # revisión humana antes de darlo por bueno
 
 

@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 # ARCHIVO GENERADO — no editar a mano.
-# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 59, 61, 63)
+# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 60, 62, 64)
 # Regenerar con: python scripts/build_src_from_notebook.py
 
+from .parametros import PARAMETROS
 import re
 import gradio as gr
 from datetime import datetime, timedelta
@@ -52,7 +53,7 @@ CATEGORIAS_EXENCION_CC = [
     "Otra persona jurídica con régimen legal específico (especificar en justificación)",
 ]
 TRAMITES = {}
-VIGENCIA_ENLACE_DIAS = 15
+VIGENCIA_ENLACE_DIAS = PARAMETROS["enlace_invitacion_dias"]
 
 # =====================================================================
 # FLUJOS DE TRÁMITE (ficha 1.8) -- todo valor de negocio por flujo vive aquí, en catálogos, no

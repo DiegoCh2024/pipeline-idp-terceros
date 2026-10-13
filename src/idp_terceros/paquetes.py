@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 # ARCHIVO GENERADO — no editar a mano.
-# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 129)
+# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 130)
 # Regenerar con: python scripts/build_src_from_notebook.py
 
+from .parametros import PARAMETROS
 from .modulo1 import (
     tipo_persona_del_tramite, hallazgos_tributarios, interpretar_ica_bogota,
     ACCION_TRIBUTARIA_POR_SEVERIDAD, ACCION_REVISION, ACCION_RECHAZAR,
@@ -34,7 +35,7 @@ ESTADO_LISTO_CON_ALERTAS = "LISTO_CON_ALERTAS"
 ESTADO_NO_LISTO = "NO_LISTO"
 SEV_PAQ_BLOQUEO = "BLOQUEO"   # el paquete no se puede consumir tal cual: NO_LISTO
 SEV_PAQ_ALERTA = "ALERTA"     # se puede consumir, pero alguien debe mirar: LISTO_CON_ALERTAS
-UMBRAL_CONFIANZA_PERSONA = 0.8  # una persona o un campo crítico leído con menos confianza se revisa
+UMBRAL_CONFIANZA_PERSONA = PARAMETROS["paquetes"]["umbral_confianza_persona"]  # una persona o un campo crítico leído con menos confianza se revisa
 
 SEVERIDAD_ALERTAS_PAQUETE = {
     # Tercero

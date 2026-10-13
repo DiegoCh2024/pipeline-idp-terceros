@@ -33,6 +33,12 @@ CABECERA = (
 )
 
 MODULOS = {
+    "parametros.py": {
+        "celdas": [
+            (4, "# PARÁMETROS DEL PROYECTO"),
+        ],
+        "imports_extra": "",
+    },
     "entorno.py": {
         "celdas": [
             (3, "# REGISTRO DEL ENTORNO"),
@@ -41,27 +47,28 @@ MODULOS = {
     },
     "rut.py": {
         "celdas": [
-            (5, "import re"),
-            (7, "# CATÁLOGOS DE REFERENCIA"),
-            (9, "# UTILIDADES GENERALES"),
-            (11, "# HOJA 1"),
-            (13, "# HOJA 2"),
-            (15, "# HOJA 3"),
-            (17, "# HOJA 4"),
-            (19, '# ESCENARIO "PDF ESCANEADO"'),
-            (21, "# ORQUESTADOR"),
+            (6, "import re"),
+            (8, "# CATÁLOGOS DE REFERENCIA"),
+            (10, "# UTILIDADES GENERALES"),
+            (12, "# HOJA 1"),
+            (14, "# HOJA 2"),
+            (16, "# HOJA 3"),
+            (18, "# HOJA 4"),
+            (20, '# ESCENARIO "PDF ESCANEADO"'),
+            (22, "# ORQUESTADOR"),
         ],
-        "imports_extra": "",
+        "imports_extra": "from .parametros import PARAMETROS\n\n",
     },
     "camara_comercio.py": {
         "celdas": [
-            (30, "VIGENCIA_MAXIMA_DIAS_CC"),
-            (32, "def parsear_camara_comercio"),
-            (34, "# Cargos conocidos"),
-            (36, "# ORQUESTADOR"),
-            (38, "def cruzar_rut_camara_comercio"),
+            (31, "VIGENCIA_MAXIMA_DIAS_CC"),
+            (33, "def parsear_camara_comercio"),
+            (35, "# Cargos conocidos"),
+            (37, "# ORQUESTADOR"),
+            (39, "def cruzar_rut_camara_comercio"),
         ],
         "imports_extra": (
+            "from .parametros import PARAMETROS\n"
             "import re\n"
             "from datetime import datetime, timedelta\n"
             "from .rut import (\n"
@@ -71,12 +78,13 @@ MODULOS = {
     },
     "certificacion_bancaria.py": {
         "celdas": [
-            (47, "VIGENCIA_MAXIMA_DIAS_CB"),
-            (49, "# Frases conectoras"),
-            (51, 'def parsear_certificacion_bancaria'),
-            (53, "# ORQUESTADOR"),
+            (48, "VIGENCIA_MAXIMA_DIAS_CB"),
+            (50, "# Frases conectoras"),
+            (52, 'def parsear_certificacion_bancaria'),
+            (54, "# ORQUESTADOR"),
         ],
         "imports_extra": (
+            "from .parametros import PARAMETROS\n"
             "import re\n"
             "from datetime import datetime, timedelta\n"
             "from .rut import detectar_pais_extranjero\n"
@@ -85,11 +93,12 @@ MODULOS = {
     },
     "modulo1.py": {
         "celdas": [
-            (59, '# "ERP simulado"'),
-            (61, "# PORTAL DEL PROVEEDOR"),
-            (63, "def construir_payload_tercero"),
+            (60, '# "ERP simulado"'),
+            (62, "# PORTAL DEL PROVEEDOR"),
+            (64, "def construir_payload_tercero"),
         ],
         "imports_extra": (
+            "from .parametros import PARAMETROS\n"
             "import re\n"
             "import gradio as gr\n"
             "from datetime import datetime, timedelta\n"
@@ -102,46 +111,48 @@ MODULOS = {
     },
     "modulo3.py": {
         "celdas": [
-            (68, "# MÓDULO 3 — UTILIDADES DE COMPARACIÓN DIFUSA"),
-            (70, "# MÓDULO 3 — CONSOLIDACIÓN DE REPRESENTANTES Y SOCIOS"),
-            (72, "# MÓDULO 3 — ORQUESTADOR"),
+            (69, "# MÓDULO 3 — UTILIDADES DE COMPARACIÓN DIFUSA"),
+            (71, "# MÓDULO 3 — CONSOLIDACIÓN DE REPRESENTANTES Y SOCIOS"),
+            (73, "# MÓDULO 3 — ORQUESTADOR"),
         ],
-        "imports_extra": "import re\nfrom rapidfuzz import fuzz\n\n",
+        "imports_extra": "import re\nfrom rapidfuzz import fuzz\nfrom .parametros import PARAMETROS\n\n",
     },
     "modulo4.py": {
         "celdas": [
-            (78, "# MÓDULO 4 — SCORE DE CONFIABILIDAD DE LA EXTRACCIÓN"),
-            (80, "# MÓDULO 4 — COMPLIANCE SIMULADO"),
-            (82, "# MÓDULO 4 — ENRUTAMIENTO Y ORQUESTADOR"),
+            (79, "# MÓDULO 4 — SCORE DE CONFIABILIDAD DE LA EXTRACCIÓN"),
+            (81, "# MÓDULO 4 — COMPLIANCE SIMULADO"),
+            (83, "# MÓDULO 4 — ENRUTAMIENTO Y ORQUESTADOR"),
         ],
         "imports_extra": (
+            "from .parametros import PARAMETROS, PARAMETROS_ORIGEN\n"
             "from .modulo3 import normalizar_texto_comparacion\n"
             "from .modulo1 import FLUJO_VINCULACION, DOCUMENTOS_POR_FLUJO\n\n"
         ),
     },
     "modulo5.py": {
         "celdas": [
-            (90, "# MÓDULO 5 — ESQUEMA Y CONEXIÓN"),
-            (92, "# MÓDULO 5 — MOTOR DE DELTAS"),
-            (94, "# MÓDULO 5 — MAESTRO DE TERCEROS"),
-            (96, "# MÓDULO 5 — CICLO DE CORRECCIÓN DE TRÁMITES"),
-            (98, "# MÓDULO 5 — CONSULTA DE TRAZABILIDAD"),
-            (100, "# MÓDULO 5 — ORQUESTADOR (integración con el Módulo 4)"),
+            (91, "# MÓDULO 5 — ESQUEMA Y CONEXIÓN"),
+            (93, "# MÓDULO 5 — MOTOR DE DELTAS"),
+            (95, "# MÓDULO 5 — MAESTRO DE TERCEROS"),
+            (97, "# MÓDULO 5 — CICLO DE CORRECCIÓN DE TRÁMITES"),
+            (99, "# MÓDULO 5 — CONSULTA DE TRAZABILIDAD"),
+            (101, "# MÓDULO 5 — ORQUESTADOR (integración con el Módulo 4)"),
         ],
         "imports_extra": "",
     },
     "modulo6.py": {
         "celdas": [
-            (106, "# MÓDULO 6 — RESTRICCIÓN DE FORMATO DE CARGA"),
-            (108, "# MÓDULO 6 — NOMENCLATURA Y ALMACENAMIENTO"),
+            (107, "# MÓDULO 6 — RESTRICCIÓN DE FORMATO DE CARGA"),
+            (109, "# MÓDULO 6 — NOMENCLATURA Y ALMACENAMIENTO"),
         ],
         "imports_extra": "",
     },
     "paquetes.py": {
         "celdas": [
-            (129, "# PAQUETES DE SALIDA"),
+            (130, "# PAQUETES DE SALIDA"),
         ],
         "imports_extra": (
+            "from .parametros import PARAMETROS\n"
             "from .modulo1 import (\n"
             "    tipo_persona_del_tramite, hallazgos_tributarios, interpretar_ica_bogota,\n"
             "    ACCION_TRIBUTARIA_POR_SEVERIDAD, ACCION_REVISION, ACCION_RECHAZAR,\n"
@@ -154,11 +165,11 @@ MODULOS = {
     },
     "modulo7.py": {
         "celdas": [
-            (114, "# MÓDULO 1 (EXT.) — CATÁLOGO DE TIPIFICACIÓN Y DETECTORES DE CALIDAD"),
-            (116, "# MÓDULO 1 (EXT.) — CIERRE COMPLETO"),
-            (118, "# MÓDULO 1 (EXT.) — PERSISTENCIA DE REVISIÓN MANUAL"),
-            (120, "# MÓDULO 1 (EXT.) — DECISIÓN DE REVISIÓN MANUAL"),
-            (122, "# MÓDULO 1 (EXT.) — MÉTRICAS DE MEJORA CONTINUA"),
+            (115, "# MÓDULO 1 (EXT.) — CATÁLOGO DE TIPIFICACIÓN Y DETECTORES DE CALIDAD"),
+            (117, "# MÓDULO 1 (EXT.) — CIERRE COMPLETO"),
+            (119, "# MÓDULO 1 (EXT.) — PERSISTENCIA DE REVISIÓN MANUAL"),
+            (121, "# MÓDULO 1 (EXT.) — DECISIÓN DE REVISIÓN MANUAL"),
+            (123, "# MÓDULO 1 (EXT.) — MÉTRICAS DE MEJORA CONTINUA"),
         ],
         "imports_extra": (
             "from .modulo1 import (\n"

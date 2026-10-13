@@ -292,6 +292,7 @@ def extraer_pdfs(documentos, carpeta_pdfs, carpeta_json, fecha_referencia):
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
     from idp_terceros.camara_comercio import extraer_camara_comercio
     from idp_terceros.certificacion_bancaria import extraer_certificacion_bancaria
+    from idp_terceros.parametros import PARAMETROS_ORIGEN
     from idp_terceros.rut import extraer_rut
     extractores = {"rut": extraer_rut, "camara_comercio": extraer_camara_comercio,
                    "certificacion_bancaria": extraer_certificacion_bancaria}
@@ -304,6 +305,7 @@ def extraer_pdfs(documentos, carpeta_pdfs, carpeta_json, fecha_referencia):
         resultado = extractores[d["tipo_documento"]](pdf, fecha_referencia=fecha_referencia)
         resultado.pop("archivo", None)
         resultado["fecha_referencia"] = fecha_referencia.isoformat()
+        resultado["parametros"] = dict(PARAMETROS_ORIGEN)  # con qué configuración se obtuvo (T9)
         io.open(os.path.join(carpeta_json, f"{d['doc_id']}.json"), "w", encoding="utf-8").write(
             json.dumps(resultado, ensure_ascii=False, default=str, indent=1))
 

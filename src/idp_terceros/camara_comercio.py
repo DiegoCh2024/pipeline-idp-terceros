@@ -1,15 +1,16 @@
 # -*- coding: utf-8 -*-
 # ARCHIVO GENERADO — no editar a mano.
-# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 30, 32, 34, 36, 38)
+# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 31, 33, 35, 37, 39)
 # Regenerar con: python scripts/build_src_from_notebook.py
 
+from .parametros import PARAMETROS
 import re
 from datetime import datetime, timedelta
 from .rut import (
     detectar_pais_extranjero, aplicar_politica_vigencia, POLITICA_VIGENCIA_RECHAZAR,
 )
 
-VIGENCIA_MAXIMA_DIAS_CC = 30
+VIGENCIA_MAXIMA_DIAS_CC = PARAMETROS["vigencias_dias"]["camara_comercio"]
 
 _MESES = {
     "enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6,

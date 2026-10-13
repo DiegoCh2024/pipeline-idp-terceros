@@ -1,14 +1,15 @@
 # -*- coding: utf-8 -*-
 # ARCHIVO GENERADO — no editar a mano.
-# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 47, 49, 51, 53)
+# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 48, 50, 52, 54)
 # Regenerar con: python scripts/build_src_from_notebook.py
 
+from .parametros import PARAMETROS
 import re
 from datetime import datetime, timedelta
 from .rut import detectar_pais_extranjero
 from .camara_comercio import _MESES
 
-VIGENCIA_MAXIMA_DIAS_CB = 30
+VIGENCIA_MAXIMA_DIAS_CB = PARAMETROS["vigencias_dias"]["certificacion_bancaria"]
 
 # Catálogo de bancos conocidos — necesario porque no todos los formatos de
 # certificación bancaria nombran el banco de forma explícita y estandarizada
@@ -70,7 +71,7 @@ BANCOS_CONOCIDOS_PATRONES = {
 # se corrompe de forma localizada aunque el resto del texto salga limpio.
 # Este umbral queda como piso de seguridad general, no como el mecanismo que
 # resuelve el problema real de esta tabla — ver limitaciones.
-OCR_CONFIANZA_MINIMA_DOCUMENTO_CB = 60
+OCR_CONFIANZA_MINIMA_DOCUMENTO_CB = PARAMETROS["ocr"]["confianza_minima_certificacion"]
 
 # Frases conectoras conocidas entre el nombre del titular y la identificación
 # — 5 bancos reales de prueba, 5 verbos/fórmulas distintas ("informar",

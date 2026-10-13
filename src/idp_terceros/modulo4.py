@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 # ARCHIVO GENERADO — no editar a mano.
-# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 78, 80, 82)
+# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 79, 81, 83)
 # Regenerar con: python scripts/build_src_from_notebook.py
 
+from .parametros import PARAMETROS, PARAMETROS_ORIGEN
 from .modulo3 import normalizar_texto_comparacion
 from .modulo1 import FLUJO_VINCULACION, DOCUMENTOS_POR_FLUJO
 
@@ -10,12 +11,12 @@ from .modulo1 import FLUJO_VINCULACION, DOCUMENTOS_POR_FLUJO
 # MÓDULO 4 — SCORE DE CONFIABILIDAD DE LA EXTRACCIÓN
 # =====================================================================
 
-PESO_CATEGORIA = {"A": 2, "B": 1}  # los campos categoría A pesan más que los B (ficha 4.1)
+PESO_CATEGORIA = dict(PARAMETROS["score_modulo4"]["peso_categoria"])  # los campos categoría A pesan más que los B (ficha 4.1)
 
-PESO_CONFIANZA_OCR = 0.5
-PESO_COMPLETITUD = 0.3
-PESO_CRUCE_MODULO_3 = 0.2
-PENALIZACION_POR_CAMPO_AJUSTADO = 5  # puntos porcentuales restados por cada campo corregido a mano
+PESO_CONFIANZA_OCR = PARAMETROS["score_modulo4"]["peso_confianza_ocr"]
+PESO_COMPLETITUD = PARAMETROS["score_modulo4"]["peso_completitud"]
+PESO_CRUCE_MODULO_3 = PARAMETROS["score_modulo4"]["peso_cruce_modulo3"]
+PENALIZACION_POR_CAMPO_AJUSTADO = PARAMETROS["score_modulo4"]["penalizacion_por_campo_ajustado"]  # puntos porcentuales restados por cada campo corregido a mano
 
 
 def confianza_ocr_promedio_ponderada(*resultados):
@@ -183,13 +184,13 @@ def evaluar_compliance_simulado(nit, nombres_a_verificar):
 # tener presentes (docs/umbral-aprobacion-automatica.md): el puntaje se construye con confianzas fijas que asigna el
 # propio extractor, no con errores medidos, así que el umbral no está calibrado contra errores reales; y la decisión
 # no consulta el estado de los paquetes de salida.
-UMBRAL_APROBACION_AUTOMATICA = 92
+UMBRAL_APROBACION_AUTOMATICA = PARAMETROS["aprobacion_automatica"]["umbral"]
 
 
 # Estados de los paquetes de salida (listas y ERP) con los que se permite aprobar sin revisión humana. Por defecto, solo
 # LISTO: un paquete LISTO_CON_ALERTAS pide que alguien lo mire (por definición), y uno NO_LISTO tiene un bloqueo. Para
 # relajarlo, agregar "LISTO_CON_ALERTAS" a la tupla. Decisión del autor, 11 de octubre de 2026.
-ESTADOS_PAQUETE_QUE_PERMITEN_APROBACION_AUTOMATICA = ("LISTO",)
+ESTADOS_PAQUETE_QUE_PERMITEN_APROBACION_AUTOMATICA = tuple(PARAMETROS["aprobacion_automatica"]["estados_paquete_permitidos"])
 
 
 def motivos_por_paquetes(paquetes):
@@ -263,4 +264,6 @@ def evaluar_modulo4(resultado_rut, resultado_cc=None, resultado_cb=None, reporte
     enrutamiento = decidir_enrutamiento(detalle_score.get("score"), compliance, motivos_revision_obligatoria,
                                         motivos_paquetes)
 
-    return {"score_extraccion": detalle_score, "compliance": compliance, "enrutamiento": enrutamiento}
+    # La configuración con la que se obtuvo el resultado (T9): origen y hash de los valores efectivos.
+    return {"score_extraccion": detalle_score, "compliance": compliance, "enrutamiento": enrutamiento,
+            "parametros": dict(PARAMETROS_ORIGEN)}

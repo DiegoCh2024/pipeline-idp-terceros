@@ -1,0 +1,49 @@
+# Parámetros del proyecto (T9 del plan de cierre de brechas): umbrales, pesos y vigencias fuera del código.
+#
+# El cuaderno corre en Colab sin el repositorio y lleva una copia de estos valores (PARAMETROS_POR_DEFECTO); este archivo,
+# cuando existe, los reemplaza. Un nombre que no exista en el cuaderno se rechaza al cargar, y también una combinación
+# incoherente (pesos que no suman 1, un umbral de coincidencia media mayor que el de la alta). Cada resultado registra un
+# hash de los valores efectivos para saber con qué configuración se obtuvo.
+#
+# Si cambia un valor, la prueba tests/test_parametros.py compara este archivo con los valores por defecto del cuaderno y
+# avisa: actualice las dos copias y deje la razón del cambio en docs/umbral-aprobacion-automatica.md o en la ficha.
+
+version: 1
+
+# Política de la organización, no norma (M7): días máximos desde la expedición del documento. Propuestos en el diagnóstico y
+# pendientes de confirmar con la política de la organización.
+vigencias_dias:
+  rut: 90
+  camara_comercio: 30
+  certificacion_bancaria: 30
+
+# Días de validez del enlace de invitación al proveedor
+enlace_invitacion_dias: 15
+
+# Confianza media mínima del OCR para aceptar un documento escaneado. Calibrada con muy pocos documentos reales (el RUT con 3,
+# la certificación con 3): ver la distribución en el conjunto reservado antes de darla por buena (C1).
+ocr:
+  confianza_minima_rut: 60
+  confianza_minima_certificacion: 60
+
+# Cruce entre documentos (Módulo 3): similitud de texto (0 a 100) por encima de la cual dos valores son «el mismo dato»
+cruce_modulo3:
+  umbral_coincidencia_alta: 90
+  umbral_coincidencia_media: 70
+
+# Puntaje de extracción (Módulo 4). Los tres pesos suman 1. Son valores iniciales razonables, no un ajuste estadístico (C2).
+score_modulo4:
+  peso_categoria: {A: 2, B: 1}
+  peso_confianza_ocr: 0.5
+  peso_completitud: 0.3
+  peso_cruce_modulo3: 0.2
+  penalizacion_por_campo_ajustado: 5   # puntos porcentuales restados por cada campo corregido a mano
+
+# Aprobación automática. Umbral: 95 % hasta el 11 de octubre de 2026, 92 % desde esa fecha (docs/umbral-aprobacion-automatica.md).
+aprobacion_automatica:
+  umbral: 92
+  estados_paquete_permitidos: [LISTO]  # LISTO_CON_ALERTAS pide que alguien lo mire; NO_LISTO nunca se permite
+
+# Paquetes de salida: una persona o un campo crítico leído con menos confianza que esto se revisa
+paquetes:
+  umbral_confianza_persona: 0.8

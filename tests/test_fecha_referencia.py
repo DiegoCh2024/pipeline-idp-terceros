@@ -162,6 +162,7 @@ def test_extraer_pasa_la_fecha_a_los_extractores_y_la_deja_registrada(tmp_path, 
     resultado = json.load(open(salida / "D001.json", encoding="utf-8"))
     assert resultado["fecha_referencia"].startswith("2026-10-01")
     assert resultado["vigencia"]["vigente"] is True
+    assert len(resultado["parametros"]["hash"]) == 16  # configuración con la que se obtuvo (T9)
 
 
 def test_extraer_sin_fecha_de_referencia_aborta_en_vez_de_usar_el_reloj(tmp_path, capsys):

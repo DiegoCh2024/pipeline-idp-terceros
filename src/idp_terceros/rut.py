@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 # ARCHIVO GENERADO — no editar a mano.
-# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 5, 7, 9, 11, 13, 15, 17, 19, 21)
+# Fuente: Modulo2_Extraccion_RUT.ipynb (celdas 6, 8, 10, 12, 14, 16, 18, 20, 22)
 # Regenerar con: python scripts/build_src_from_notebook.py
+
+from .parametros import PARAMETROS
 
 import re
 import json
@@ -68,7 +70,7 @@ CATALOGO_RESPONSABILIDADES = {
     "66": "Intercambio automático de información DPI",
 }
 
-VIGENCIA_MAXIMA_DIAS = {"RUT": 90}
+VIGENCIA_MAXIMA_DIAS = {"RUT": PARAMETROS["vigencias_dias"]["rut"]}
 
 # Códigos de casilla 53 que representan CAMBIO DE TRATAMIENTO TRIBUTARIO
 # de alto impacto para el motor de deltas del ERP simulado (ver ficha Módulo 2,
@@ -951,7 +953,7 @@ def parsear_hoja4(texto):
 #      de generación): expresiones tolerantes al ruido sobre el texto OCR
 #      completo, con confianza siempre menor que su equivalente nativo.
 
-OCR_CONFIANZA_MINIMA_DOCUMENTO = 60  # umbral calibrado: separa limpiamente
+OCR_CONFIANZA_MINIMA_DOCUMENTO = PARAMETROS["ocr"]["confianza_minima_rut"]  # umbral calibrado: separa limpiamente
                                       # los 2 documentos utilizables (67, 73)
                                       # del ilegible (52.5) en las pruebas reales
 
