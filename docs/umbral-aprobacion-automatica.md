@@ -74,3 +74,43 @@ con la que se lee la cuenta, y lo primero reabre el riesgo del caso anterior.
 El umbral y la condición son decisiones del autor tomadas sobre datos de desarrollo y sintéticos, no una calibración.
 Con el conjunto de prueba debe reportarse: cuántos trámites aprobados automáticamente tenían errores (falsos casos sin
 conflicto), cuántos fueron a revisión solo por la condición de los paquetes y cuántos de esos tenían un error real.
+
+## Secuencia completa y calibración pendiente (C2 y C3)
+
+| Fecha | Umbral | Motivo |
+|---|---|---|
+| Propuesta inicial | 95 % | Valor esperado fijado en la propuesta, sin calibración |
+| 11 de octubre de 2026 | 92 % | Los trámites con transferencia daban 94,8 % y nunca llegaban a 95 %; el cambio se hizo **después de ver esos resultados** |
+| Pendiente | Derivado de los datos | Lo calcula `scripts/evaluacion/calibrar_umbral.py` en el conjunto de desarrollo; el autor lo aprueba |
+
+El 92 % se eligió mirando resultados, y eso es justamente lo que un jurado preguntaría («¿por qué bajó el umbral después de ver los
+resultados?»). La respuesta honesta tiene dos salidas, y el informe cuenta la secuencia completa en cualquiera de las dos:
+
+1. **Declarar el 95 % como umbral preregistrado** y reportar lo que pasó con él en el conjunto reservado: cuántos trámites
+   alcanzaron, cuántos de los aprobados tenían errores.
+2. **Declarar el 92 % como exploratorio** y reemplazarlo por el umbral derivado en desarrollo con un criterio de costo explícito.
+
+### Cómo se deriva
+
+`python scripts/evaluacion/calibrar_umbral.py tramites.csv` (ver el encabezado del script):
+
+1. Cada trámite es correcto si todos sus campos críticos coinciden con el valor verificado, e incorrecto si al menos uno no.
+2. En el **conjunto de desarrollo** (documentos reales de desarrollo y sintéticos con defectos sembrados, **reportados por separado**) se
+   analizan la curva de confiabilidad del puntaje (deciles), el Brier score, la curva ROC y la de precisión-recall.
+3. Para umbrales de 80 a 99 se calcula la tasa de falsas aprobaciones automáticas (trámites incorrectos entre los aprobados solos) y
+   la proporción de revisiones evitadas.
+4. El **umbral recomendado** es el menor que mantiene esa tasa por debajo de un máximo que fija el autor. Se propone **2 %**: de cada
+   50 trámites que se aprueban solos, a lo sumo uno con un error. El criterio de costo: una aprobación equivocada escribe un dato
+   malo en el maestro de terceros, que se propaga a pagos y reportes y se descubre tarde; una revisión de más cuesta unos minutos
+   de una persona. Con ese costo asimétrico se prefiere una tasa de falsas aprobaciones baja aunque se evite menos revisiones.
+5. Ese umbral se aplica **una sola vez** al conjunto reservado (`--aplicar-a-reservado`, que exige la etiqueta
+   `evaluacion-congelada` y deja constancia para que no se repita) y se reporta la matriz de confusión con intervalos.
+
+### Si el resultado es negativo
+
+Si el puntaje no discrimina entre trámites correctos e incorrectos (ningún umbral cumple el máximo, o el Brier es peor que el de
+«sin información»), se reporta tal cual: es un hallazgo legítimo, porque el puntaje se construye con confianzas fijas del extractor y
+no con errores medidos. El trabajo futuro es reemplazarlas por confianzas medidas, por ejemplo tasas de acierto por campo y fuente
+estimadas en desarrollo.
+
+`config/parametros.yaml` no cambia hasta que el autor apruebe el umbral derivado.

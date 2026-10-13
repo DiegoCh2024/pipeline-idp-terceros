@@ -389,7 +389,7 @@ def extraer_fecha_generacion(texto_pagina):
 
 
 def validar_vigencia_rut(fecha_generacion_str, fecha_referencia=None):
-    """Regla BLOQUEANTE de la ficha (2.1.1 y 2.3): RUT vencido si supera 90 días."""
+    """Regla BLOQUEANTE de la ficha (2.1.1 y 2.3), política de la organización: RUT vencido si supera 90 días."""
     if not fecha_generacion_str:
         return {"vigente": None, "dias_transcurridos": None,
                 "motivo": "No se encontró la fecha de generación del documento"}
@@ -1351,7 +1351,7 @@ def extraer_rut(pdf_path, politica_vigencia=POLITICA_VIGENCIA_RECHAZAR, fecha_re
         )
         return resultado
 
-    # Regla BLOQUEANTE (ficha 2.1.1 y 2.3): RUT vencido si supera 90 días. Ya se calculaba
+    # Regla BLOQUEANTE (ficha 2.1.1 y 2.3), política de la organización: RUT vencido si supera 90 días. Ya se calculaba
     # en r["vigencia"], pero el orquestador nunca lo usaba para rechazar el documento —
     # a diferencia de Cámara de Comercio y certificación bancaria, que sí bloquean aquí
     # mismo. Corregido tras detectar la inconsistencia: un documento vencido no debe dejar

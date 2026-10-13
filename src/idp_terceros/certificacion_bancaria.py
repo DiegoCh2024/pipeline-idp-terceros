@@ -364,7 +364,7 @@ def _extraer_producto_bancario(texto):
 
 
 def validar_vigencia_certificacion_bancaria(fecha_expedicion, fecha_referencia=None):
-    """Regla BLOQUEANTE (ficha 1.1): vigente si expedición <= 30 días — mismo límite que Cámara de Comercio."""
+    """Regla BLOQUEANTE (ficha 1.1), política de la organización: vigente si expedición <= 30 días — mismo límite que Cámara de Comercio."""
     if not fecha_expedicion:
         return {"vigente": None, "dias_transcurridos": None,
                 "motivo": "No se encontró la fecha de expedición del certificado"}

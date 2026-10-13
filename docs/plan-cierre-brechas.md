@@ -1,0 +1,129 @@
+# Plan de cierre de brechas
+
+Origen: el «Plan de cierre de brechas — Pipeline IDP Terceros» del 12 de octubre de 2026. Este documento es la copia de trabajo
+dentro del repositorio: dice qué es cada brecha, en qué estado está y dónde está la evidencia. `CLAUDE.md` manda leer aquí la
+brecha antes de tocarla.
+
+**Premisa.** El proyecto no necesita más funcionalidades: necesita evidencia, correcciones puntuales y coherencia documental. El
+orden importa: primero se corrige el código, después se congela y solo entonces se mide. Medir con código que sigue cambiando
+repetiría el sobreajuste señalado en C4.
+
+**Qué no se delega.** Etiquetar el valor verdadero de cada campo, cronometrar los trámites, conseguir los consentimientos,
+reescribir el historial de git del repositorio real, escribir la declaración de uso de IA y las conclusiones, y defender las
+decisiones ante el jurado. Si lo hace la herramienta, la evaluación pierde validez.
+
+## Alcance congelado (M6)
+
+Lo que existe hoy es todo el alcance. No se agrega ninguna funcionalidad nueva; solo se cierran las brechas de esta lista.
+
+| Componente | Qué hace | Dónde |
+|---|---|---|
+| Extracción de RUT | PDF con texto y PDF escaneado o fotografía (OCR), hojas 1 a 4 | `rut.py` |
+| Extracción de cámara de comercio | PDF con texto; escaneado queda en revisión manual | `camara_comercio.py` |
+| Extracción de certificación bancaria | PDF con texto y OCR dirigido al membrete | `certificacion_bancaria.py` |
+| Portal de carga y backoffice | Flujos de vinculación y de gestión interna (exentos), invitaciones, consentimiento | `modulo1.py` |
+| Cruce entre documentos | Consolidación de representantes y socios, comparación difusa | `modulo3.py` |
+| Puntaje y enrutamiento | Puntaje de extracción, compliance simulado, regla de aprobación automática | `modulo4.py` |
+| ERP simulado y trazabilidad | SQLite: maestro de terceros, auditoría, consecutivo de trámites | `modulo5.py` |
+| Repositorio documental | Archivos versionados por NIT y trámite | `modulo6.py` |
+| Revisión manual | Tipificación, decisión, mejora continua | `modulo7.py` |
+| Paquetes de salida | Listas restrictivas y ERP, estados, alertas, esquema JSON | `paquetes.py` |
+| Parámetros y entorno | `config/parametros.yaml`, registro del entorno | `parametros.py`, `entorno.py` |
+| Herramientas de datos | Generador de documentos sintéticos, verificador de anonimización, sustitución en origen, escáner de privacidad | `scripts/` |
+
+**Fuera de alcance, por decisión:** conexión con servicios externos, consulta real en listas, actualización de un ERP real,
+proveedores extranjeros, la cédula de ciudadanía, un modelo de comprensión de documentos o un servicio gestionado de IDP
+(se justifican en M1).
+
+## Estado de las brechas (12 de octubre de 2026)
+
+**Cerradas por código y pruebas (552 pruebas):**
+
+| Código | Qué se hizo | Evidencia |
+|---|---|---|
+| T1 | La detección de país mira solo las zonas del titular | `tests/test_pais.py` |
+| T2 | Banco por límites de palabra y por posición; «Confiar» solo como nombre propio | `tests/test_banco.py` |
+| T3 | El número de cuenta no se toma como identificación; «número» a secas sin sufijo societario queda AMBIGUO | `tests/test_cb_identificacion.py` |
+| T4 | El consecutivo de trámites sale de SQLite | `tests/test_consecutivo_tramites.py` |
+| T5 | El cierre llama a `construir_paquetes` sin `globals()`; prueba de importación de cada módulo | `tests/test_importacion.py`, `tests/test_aprobacion_y_paquetes.py` |
+| T7 | La vigencia se evalúa contra `fecha_referencia` (fecha de carga del trámite; en la evaluación, la hoja Parametros) | `tests/test_fecha_referencia.py` |
+| T8 | `requirements.lock`, `registrar_entorno.py`, primera celda del cuaderno | `tests/test_entorno.py` |
+| T9 | Parámetros en `config/parametros.yaml`, sin cambiar ningún valor; hash en cada resultado | `tests/test_parametros.py` |
+| T10 | Sin funciones duplicadas, imports repetidos ni numeración rota; cuaderno renombrado `Pipeline_IDP_Terceros.ipynb` | `tests/test_cuaderno_autonomo.py` |
+| D1–D7 | Textos desactualizados corregidos; `verificar_consistencia.py` en las pruebas | `tests/test_consistencia.py` |
+| M2 | Estructura del inventario único, resumen y auditoría de cifras | `docs/inventario.yaml`, `docs/auditoria-cifras.md` |
+| M6 | Esta sección | — |
+| C5 (herramienta) | Escáner, procedimiento y reemplazo de los identificadores del árbol | `docs/privacidad/`, `tests/test_privacidad.py` |
+
+**Pendientes del autor:**
+
+| Código | Qué falta | Quién |
+|---|---|---|
+| C5 | Reescribir el historial con `git filter-repo` y publicar | Autor (`docs/privacidad/procedimiento-limpieza-historial.md`) |
+| M2 | Diligenciar `docs/inventario.yaml` con los documentos reales | Autor |
+| T6 | Decidir si `src/` pasa a ser la fuente de verdad (`docs/plan-t6-fuente-de-verdad.md`) | Autor |
+| D6 | Verificar si el RUT vencido tenía 96 o 106 días (marcas `[VERIFICAR D6]` en el cuaderno) | Autor |
+| C4 | Reunir 20 a 30 documentos reservados, etiquetarlos, crear la etiqueta `evaluacion-congelada` | Autor |
+| C1, M3 | Correr la evaluación en Colab con Tesseract real | Autor + `scripts/evaluacion/evaluar_extraccion.py` |
+| C2, C3 | Elegir el criterio de costo y aprobar el umbral | Autor + `scripts/evaluacion/calibrar_umbral.py` |
+| M4 | Cronometrar los mismos trámites en modalidad manual y asistida, y aplicar el SUS | Autor + `scripts/evaluacion/analizar_tiempos.py` |
+| M5 | Entregar el archivo de fechas del diagnóstico del OE1 | Autor + `scripts/evaluacion/analizar_concentracion.py` |
+| M1 | Completar las citas de `docs/alternativas-tecnologicas.md` con fuentes reales | Autor |
+| M7 | Confirmar con la organización las vigencias de 90 y 30 días | Autor |
+| Informe | Reestructuración CRISP-DM, declaración de uso de IA, conclusiones | Autor |
+
+## Brechas
+
+### Críticas
+
+- **C1. No hay resultados del OE4.** F1, CER, WER, tiempos y SUS con intervalos de confianza. Se cierra con
+  `scripts/evaluacion/evaluar_extraccion.py` sobre el conjunto reservado, corrido en Colab con OCR real.
+- **C2. El puntaje usa confianzas fijas del extractor;** los pesos y la penalización son arbitrarios. Se cierra con la curva de
+  confiabilidad y el Brier score en `scripts/evaluacion/calibrar_umbral.py`.
+- **C3. El umbral bajó de 95 % a 92 % después de ver los resultados.** Se cierra con un umbral elegido en desarrollo con un criterio
+  de costo explícito, medido una sola vez en el conjunto reservado, y con la secuencia completa (95 → 92 → derivado) en
+  `docs/umbral-aprobacion-automatica.md`.
+- **C4. El analizador se corrigió con cada documento nuevo; no hay conjunto reservado.** Protocolo en
+  `docs/protocolo-evaluacion.md`; `scripts/evaluacion/verificar_congelamiento.py` aborta si el código cambió.
+- **C5. Datos personales en el historial de git.** Ver `docs/privacidad/procedimiento-limpieza-historial.md`.
+
+### Mayores
+
+- **M1.** Falta la justificación frente al estado del arte → `docs/alternativas-tecnologicas.md`.
+- **M2.** Cifras de la muestra inconsistentes y n muy pequeña → `docs/inventario.yaml`.
+- **M3.** Validaciones con OCR simulado y umbral de OCR con 3 documentos → corridas en Colab con `entorno.json`.
+- **M4.** La línea base de tiempos era autodeclarada → medida con observación presencial (Apéndice O de la tesis); falta el diseño
+  pareado manual y asistido (`analizar_tiempos.py`).
+- **M5.** La concentración al cierre de mes no tiene prueba estadística → `analizar_concentracion.py`.
+- **M6.** Alcance creciente con el núcleo evaluable abierto → «Alcance congelado», arriba.
+- **M7.** Las vigencias de 90 y 30 días se presentaban como normativa → son política de la organización.
+
+### Técnicas (T1 a T10) y documentales (D1 a D7)
+
+Ver la tabla de brechas cerradas. T6 es una decisión del autor: `docs/plan-t6-fuente-de-verdad.md`.
+
+## Trazabilidad
+
+| Brecha | Evidencia que la cierra | Sección del informe |
+|---|---|---|
+| C1 | `resultados/oe4_extraccion.md` | Evaluación |
+| C2 | `resultados/oe4_calibracion.md` | Modelado, Evaluación |
+| C3 | `docs/umbral-aprobacion-automatica.md` | Evaluación |
+| C4 | Etiqueta `evaluacion-congelada` y `docs/protocolo-evaluacion.md` | Datos, Evaluación |
+| C5 | Escáner sin hallazgos sobre el historial reescrito | Datos (gobierno) |
+| M1 | `docs/alternativas-tecnologicas.md` | Marco teórico |
+| M2 | `docs/inventario.yaml` | Datos |
+| M3 | Corridas en Colab con `resultados/entorno.json` | Evaluación |
+| M4 | `resultados/oe4_tiempos_sus.md` | Evaluación |
+| M5 | `resultados/oe1_concentracion.md` | Negocio |
+| M6 | Esta página | Trabajo futuro |
+| M7 | Ficha, README y mensajes corregidos | Negocio |
+| T1–T10 | Pruebas nuevas en verde | Modelado, anexo técnico |
+| D1–D7 | `verificar_consistencia.py` sin diferencias | Todo el informe |
+
+## Criterio de «listo para sustentación»
+
+- Las cinco observaciones críticas están cerradas con evidencia en el repositorio.
+- Todas las cifras del informe salen de un único inventario versionado.
+- El código evaluado corresponde a una etiqueta de git congelada.
+- Cada número del informe se puede regenerar con un comando documentado.

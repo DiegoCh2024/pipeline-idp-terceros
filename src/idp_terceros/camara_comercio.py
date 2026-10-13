@@ -51,7 +51,7 @@ def _parsear_fecha_expedicion(texto):
 
 
 def validar_vigencia_cc(fecha_expedicion, fecha_referencia=None):
-    """Regla BLOQUEANTE (ficha 1.1): Cámara de Comercio vigente si expedición <= 30 días."""
+    """Regla BLOQUEANTE (ficha 1.1), política de la organización: Cámara de Comercio vigente si expedición <= 30 días."""
     if not fecha_expedicion:
         return {"vigente": None, "dias_transcurridos": None,
                 "motivo": "No se encontró la fecha de expedición del certificado"}

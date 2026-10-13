@@ -58,7 +58,7 @@ afecta a una sección específica, se referencia desde ahí también.
      Cámara de Comercio pendiente de muestra real) en la sección 14.8 del notebook.
 - **Tres reglas de negocio de Cámara de Comercio precisadas e implementadas como rechazo
   explícito, no solo observación:**
-  1) **Vigencia (≤30 días desde expedición):** si el certificado está vencido, `extraer_camara_
+  1) **Vigencia (≤30 días desde expedición, política de la organización):** si el certificado está vencido, `extraer_camara_
      comercio` devuelve `estado: "RECHAZADO"` con el motivo exacto (días transcurridos vs. límite),
      en vez de dejarlo embebido solo como dato informativo — a diferencia del RUT, donde la
      vigencia queda embebida en el resultado para que el Módulo 1 decida, aquí el negocio pidió
@@ -787,7 +787,7 @@ harían que el código se pudiera adivinar o reutilizar en un escenario de produ
 Lo primero que ve, antes de cualquier carga de documentos: el mensaje de política de tratamiento de datos personales (Ley 1581 de 2012), con aceptación expresa obligatoria para continuar. Queda registrado con marca de tiempo en la trazabilidad (Módulo 5). Sin aceptar, no se avanza a la Fase 2.
 
 **Fase 2 — Carga del RUT**
-Siempre obligatorio (natural o jurídica). Al extraerlo, el sistema valida tipo de persona (casilla 24) y vigencia (≤90 días). Si el tipo de persona no coincide con lo registrado en el Backoffice, se marca como discrepancia para revisión.
+Siempre obligatorio (natural o jurídica). Al extraerlo, el sistema valida tipo de persona (casilla 24) y vigencia (≤90 días, política de la organización). Si el tipo de persona no coincide con lo registrado en el Backoffice, se marca como discrepancia para revisión.
 
 **Fase 3 — Carga de Cámara de Comercio (condicional)**
 - Persona jurídica: obligatoria, se muestra siempre.
@@ -879,7 +879,7 @@ interno carga los documentos a nombre del proveedor.
 
 **Regla que cambia: política de vigencia por flujo (configurable, no fija en el código — principio 0.2).**
 
-| Flujo | Documento vencido (RUT > 90 días, Cámara de Comercio > 30 días o último año renovado atrasado) |
+| Flujo | Documento vencido (RUT > 90 días, Cámara de Comercio > 30 días, según la política de la organización, o último año renovado atrasado) |
 |---|---|
 | Vinculación de proveedor | `RECHAZAR` (comportamiento actual, sin cambios) |
 | Gestión interna (exento) | `RECHAZAR` (decisión del autor, 3 de octubre de 2026): igual que vinculación |
@@ -934,9 +934,9 @@ para calibrar una validación automática, se implementó como **declaración ma
 declarando el motivo, pero el trámite queda marcado para **revisión humana obligatoria** — ver
 Módulo 1 (Portal de carga, sección 16 del notebook), función `declarar_exencion_camara_comercio`.
 
-**Reglas de vigencia por documento (validación bloqueante, no solo observación):**
+**Reglas de vigencia por documento (validación bloqueante, no solo observación).** Los límites son una **política de la organización** propuesta en el diagnóstico y pendiente de confirmar con ella (M7 del plan de cierre de brechas); no provienen de una norma y viven en `config/parametros.yaml`.
 
-| Documento | Vigencia máxima |
+| Documento | Vigencia máxima (política de la organización) |
 |---|---|
 | RUT (natural o jurídica) | 90 días desde la fecha de generación del documento |
 | Cámara de Comercio (natural o jurídica, si se presenta) | 30 días desde su fecha de expedición |
@@ -1010,7 +1010,7 @@ El RUT de persona jurídica tiene hasta 6 hojas, cada una con su propio bloque d
 - Direcciones de sucursales/establecimientos — útil si el tercero opera en varias sedes, pero no crítico para el registro base
 
 **Regla de vigencia del documento (validación obligatoria, no solo extracción):**
-- El campo "Fecha generación documento PDF" no debe superar los 90 días de antigüedad respecto a la fecha de carga. Si el documento está vencido, el sistema debe rechazarlo o marcarlo para reposición, no procesarlo como válido.
+- El campo "Fecha generación documento PDF" no debe superar los 90 días de antigüedad respecto a la fecha de carga (política de la organización). Si el documento está vencido, el sistema debe rechazarlo o marcarlo para reposición, no procesarlo como válido.
 
 **Verificación de autenticidad vía código QR:**
 - La hoja 1 del RUT trae un código QR que, al escanearlo, abre una página en el navegador de la DIAN donde se confirma que el RUT está activo. Esto es un mecanismo de verificación de autenticidad equivalente al código de verificación de la Cámara de Comercio (ver 2.1.2).
@@ -1079,7 +1079,7 @@ El RUT de persona natural es **una sola página** (no tiene hojas 2-6), lo cual 
 - Actividad económica principal/secundaria, código CIIU (casillas 46-49)
 - Responsabilidades, Calidades y Atributos (casilla 53) — mismo catálogo de códigos DIAN que en persona jurídica
 - Concepto del formulario (casilla 2) — ej. "Actualización de oficio"; útil para distinguir si el RUT fue actualizado directamente por el asociado o de oficio por la DIAN
-- Fecha de generación del documento (misma regla de vigencia ≤ 90 días que en jurídica)
+- Fecha de generación del documento (misma regla de vigencia ≤ 90 días que en jurídica, política de la organización)
 
 **Diferencia importante frente a jurídica:** al no existir hojas de representación ni socios, el cruce del Módulo 3 para persona natural no valida "representante legal" contra Cámara de Comercio (una persona natural normalmente no tiene Cámara de Comercio, salvo que tenga un establecimiento de comercio registrado). El cruce en este caso se hace principalmente entre el nombre del RUT y el nombre del titular de la certificación bancaria.
 
@@ -1211,7 +1211,7 @@ No todo lo que necesita el formulario de terceros viene en los documentos fuente
 | Dirección, correo, teléfonos | RUT (hoja 1) | B (formato libre, alta variabilidad) |
 | Actividad económica (CIIU) | RUT (hoja 1) | B (código + texto, riesgo de confusión) |
 | Responsabilidades, Calidades y Atributos (casilla 53) | RUT (hoja 1) | B (requiere mapeo contra catálogo, riesgo de OCR en tabla de códigos) |
-| Fecha de generación del documento (vigencia ≤ 90 días) | RUT (hoja 1) | A (pero es una validación bloqueante, no solo informativa) |
+| Fecha de generación del documento (vigencia ≤ 90 días, política de la organización) | RUT (hoja 1) | A (pero es una validación bloqueante, no solo informativa) |
 | Vigencia de la empresa (desde/hasta) | RUT (hoja 1) | A |
 | Composición del capital (% nacional/extranjero) | RUT (hoja 1) | B (solo relevante si aplica vinculación económica) |
 | Representante(s) legal(es) | RUT (hoja 3) / Cámara de Comercio | B (se cruza entre ambos documentos) |
@@ -1261,7 +1261,7 @@ No todo lo que necesita el formulario de terceros viene en los documentos fuente
 - ¿La razón social coincide (con tolerancia a variaciones menores) entre RUT y Cámara de Comercio?
 - ¿El código CIIU (actividad económica) coincide entre RUT y Cámara de Comercio?
 - ¿El nombre del titular de la cuenta bancaria coincide con la razón social/nombre, o con alguno de los representantes legales?
-- ¿Las fechas de expedición de cada documento están dentro de su vigencia máxima? (RUT ≤90 días, Cámara de Comercio y certificación bancaria ≤30 días — ver tabla 1.1)
+- ¿Las fechas de expedición de cada documento están dentro de su vigencia máxima? (RUT ≤90 días, Cámara de Comercio y certificación bancaria ≤30 días, política de la organización — ver tabla 1.1)
 
 **Reglas de cruce específicas (persona jurídica):**
 - ¿El "Último año renovado" de la Cámara de Comercio corresponde al año en curso?

@@ -13,7 +13,7 @@ describe el *cómo* correr y navegar el código.
 
 ## Estado actual del proyecto
 
-Todos los módulos de la ficha están construidos y probados (370 pruebas
+Todos los módulos de la ficha están construidos y probados (648 pruebas
 Pytest, regresión completa del notebook sin errores):
 
 | Módulo | Estado |
@@ -29,6 +29,11 @@ Pytest, regresión completa del notebook sin errores):
 | Paquetes de salida para listas restrictivas y ERP | Construido: estados, cobertura, alertas, esquema JSON y huella (`docs/paquetes-de-salida.md`) |
 | Casos con defectos sembrados | Construido: mide qué errores de un paquete se detectan (`docs/resultados_sembrados/`) |
 | Documentos sintéticos y sustitución de datos en origen | Construido y probado con verdad conocida; falta probarlo con un documento real propio |
+
+**Cierre de brechas (12 de octubre de 2026).** El plan está en `docs/plan-cierre-brechas.md`, con el estado de cada brecha y la lista de lo
+que solo puede hacer el autor. Las correcciones técnicas (T1 a T5, T7 a T10), la consistencia documental (D1 a D7), el escáner de
+privacidad (C5), el inventario único (M2) y las herramientas de evaluación (C1 a C4, M4, M5) están hechas y probadas; lo que falta son
+datos: los documentos reservados con su verdad de referencia, los cronometrajes pareados y el historial de git reescrito.
 
 **Aprobación automática (decisión del 11 de octubre de 2026):** un trámite se aprueba sin revisión humana solo si no hay
 coincidencia en listas restrictivas, no hay motivos de revisión obligatoria, el score de extracción llega a **92 %** (antes
@@ -85,12 +90,23 @@ src/idp_terceros/               Espejo importable del notebook, GENERADO
 
 scripts/
     casos_sembrados.py          Siembra defectos en los paquetes y mide cuáles se detectan.
+    verificar_consistencia.py   Comprueba que README, ficha y cuaderno digan lo mismo que el código (D1 a D7).
+    inventario_resumen.py       Tablas de conteo de docs/inventario.yaml, la fuente única de las cifras.
+    auditar_cifras.py           Dónde aparece cada cifra de documentos y trámites (docs/auditoria-cifras.md).
+    registrar_entorno.py        Versiones de Python, paquetes, Tesseract y poppler (resultados/entorno.json).
+    privacidad/                 Escáner de datos personales en el historial de git y en el árbol.
+    evaluacion/                 Evaluación sobre el conjunto reservado: congelamiento del código, extracción con intervalos,
+                                calibración del umbral, tiempos y SUS, concentración al cierre del mes.
     distribucion_score.py       Distribución del score con documentos sintéticos limpios.
     embeber_tarifas_en_cuaderno.py  Incrusta la tabla del ICA de Bogotá en el cuaderno.
     build_src_from_notebook.py  Regenera src/idp_terceros/ a partir de las celdas
                                  del notebook. Correr después de cualquier cambio
                                  en el notebook:
                                      python scripts/build_src_from_notebook.py
+
+config/parametros.yaml            Umbrales, pesos y vigencias fuera del código (el cuaderno lleva sus valores por defecto).
+CLAUDE.md                        Reglas de trabajo del repositorio para el asistente de programación.
+requirements.lock                Versiones exactas con las que se probó el proyecto.
 
 tests/                           Pruebas Pytest sobre src/idp_terceros/ (catálogos,
                                  validaciones, cruces de reglas de negocio). Usan
@@ -124,6 +140,13 @@ docs/consentimiento-informado-prueba-real.docx
                                  Plantilla de consentimiento informado para esa prueba.
 
 docs/resultados_sembrados/        Resultados de la siembra de defectos (semilla 11).
+
+docs/plan-cierre-brechas.md       Brechas del dictamen (C1..C5, M1..M7, T1..T10, D1..D7): estado, evidencia y alcance congelado.
+docs/protocolo-evaluacion.md      Conjuntos de desarrollo y reservado, etiqueta evaluacion-congelada y regla de no corrección.
+docs/inventario.yaml              Inventario único de documentos y de cifras de la organización.
+docs/privacidad/                  Procedimiento para limpiar el historial de git con git filter-repo.
+docs/alternativas-tecnologicas.md Justificación frente al estado del arte (citas por completar).
+docs/plan-t6-fuente-de-verdad.md  Decisión pendiente: ¿el cuaderno o src/ como fuente de verdad?
 ```
 
 ### Por qué el notebook sigue siendo la fuente de verdad
@@ -157,6 +180,19 @@ python scripts/evaluar_oe4.py evaluar verificacion.xlsx carpeta_json          # 
 ```
 
 Se trabaja con códigos (D001, D002...) y documentos anonimizados; los PDF reales nunca se versionan.
+
+La plantilla trae la hoja `Parametros`: `fecha_referencia` (AAAA-MM-DD) fija la fecha contra la que se evalúa la vigencia, y sin ella
+`extraer` no corre. Cada corrida deja `entorno.json` (versiones de Python, paquetes y Tesseract) junto a las salidas.
+
+La evaluación sobre el conjunto reservado, con intervalos de confianza y con el código congelado (`docs/protocolo-evaluacion.md`):
+
+```bash
+python scripts/evaluacion/verificar_congelamiento.py                       # el código debe ser el de la etiqueta evaluacion-congelada
+python scripts/evaluacion/evaluar_extraccion.py verificacion.xlsx carpeta_json   # resultados/oe4_extraccion.md
+python scripts/evaluacion/calibrar_umbral.py tramites.csv                  # resultados/oe4_calibracion.md
+python scripts/evaluacion/analizar_tiempos.py verificacion.xlsx --declarado 14 16   # resultados/oe4_tiempos_sus.md
+python scripts/evaluacion/analizar_concentracion.py inicios.csv --filtro flujo=gestion_interna   # resultados/oe1_concentracion.md
+```
 
 ### Muestreo del formato de los documentos
 

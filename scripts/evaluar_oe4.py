@@ -160,7 +160,7 @@ HOJAS = {
     "Digitacion_manual": ["doc_id", "campo", "valor_digitado"],
     "Personas_verificadas": ["doc_id", "numero_identificacion", "rol"],
     "Personas_manual": ["doc_id", "numero_identificacion"],
-    "Tiempos": ["tramite_id", "via", "minutos", "flujo", "tipo_persona", "observaciones"],
+    "Tiempos": ["tramite_id", "via", "minutos", "flujo", "tipo_persona", "observaciones", "orden"],
     "SUS": ["respondiente", "rol"] + [f"p{i}" for i in range(1, 11)] + ["prefiere_cargar_archivos"],
     "Parametros": ["parametro", "valor"],
 }
@@ -180,7 +180,7 @@ def crear_plantilla(ruta):
         ["3. Campos_verificados: el valor CORRECTO de cada campo crítico, leído del documento por una persona. Deje vacío un campo que el documento no trae."],
         ["4. Digitacion_manual y Personas_manual (opcional): lo que se digitó en el sistema actual para esos mismos documentos; permite comparar manual vs. prototipo."],
         ["5. Personas_verificadas: números de identificación de TODOS los representantes y socios que trae el documento."],
-        ["6. Tiempos: minutos cronometrados por trámite, vía manual y vía asistida (use el mismo tramite_id en ambas para la comparación pareada)."],
+        ["6. Tiempos: minutos cronometrados por trámite, vía manual y vía asistida (use el mismo tramite_id en ambas para la comparación pareada). La columna orden dice si esa vía se hizo primero (1) o segundo (2): conviene alternarla para que el aprendizaje no favorezca siempre a la segunda."],
         ["7. SUS: 10 respuestas de 1 (totalmente en desacuerdo) a 5 (totalmente de acuerdo), en el orden estándar de la escala."],
         ["8. Parametros: fecha_referencia (AAAA-MM-DD) es la fecha contra la que se evalúa la vigencia de los documentos; sin ella la extracción no corre, para que el resultado no dependa del día de ejecución."],
         [],
