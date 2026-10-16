@@ -171,7 +171,7 @@ def evaluar_compliance_simulado(nit, nombres_a_verificar):
     return {
         "coincidencia": bool(coincidencias),
         "detalle": coincidencias,
-        "nota": "Consulta a listas restrictivas SIMULADA (SARLAFT/OFAC/PEP) — ver ficha, Módulo 0.",
+        "nota": "Consulta a listas restrictivas SIMULADA (SAGRILAFT/OFAC/PEP) — ver ficha, Módulo 0.",
     }
 
 

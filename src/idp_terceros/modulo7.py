@@ -25,7 +25,7 @@ CATALOGO_TIPIFICACION_REVISION = {
     "DISCREPANCIA_TITULAR_BANCARIO": "El titular de la certificación bancaria no coincide con la razón social ni con ningún representante",
     "TELEFONO_SIN_INDICATIVO": "El teléfono extraído no incluye el indicativo de ciudad (ej. 7 dígitos en vez de 10)",
     "DOCUMENTO_INCOMPLETO": "Faltan hojas/páginas esperadas del documento",
-    "COMPLIANCE_COINCIDENCIA": "Coincidencia en listas restrictivas (simulado, SARLAFT/OFAC/PEP)",
+    "COMPLIANCE_COINCIDENCIA": "Coincidencia en listas restrictivas (simulado, SAGRILAFT/OFAC/PEP)",
     "CALIDAD_ESCANEO_BAJA": "El documento es un escaneo de baja calidad, con varios campos de baja confianza",
     "OTRO": "Otro motivo -- especificar en la observación",
 }

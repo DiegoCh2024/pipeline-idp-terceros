@@ -422,9 +422,9 @@ Con una muestra de 10 a 15 trámites se reportan mediana y rango por estrato (ca
 
 - **Beneficiario final:** artículo 631-5 del Estatuto Tributario y Resolución DIAN 000164 de 2021 (umbral de 5 % y regla de respaldo del representante legal).
 
-- **Régimen LA/FT aplicable:** por confirmar según el supervisor de la empresa. Si es del sector real vigilado por la Superintendencia de Sociedades, aplica el SAGRILAFT (Capítulo X de la Circular Básica Jurídica, modificado por la Circular Externa 100-000016 de 2020); si es vigilada por la Superintendencia Financiera, aplica el SARLAFT.
+- **Régimen LA/FT aplicable:** la empresa del estudio está sujeta a la Superintendencia de Sociedades, de modo que el régimen es el SAGRILAFT (Capítulo X de la Circular Básica Jurídica, con las modificaciones posteriores a la Circular Externa 100-000016 de 2020). El SARLAFT corresponde a las entidades vigiladas por la Superintendencia Financiera y no aplica aquí. [VERIFICAR: el texto vigente del Capítulo X en la Circular Externa 100-000020 de 2026, y que la empresa cumpla las condiciones de aplicación que fija el capítulo.]
 
-- **Ley 2024 de 2020 (pagos en plazos justos):** depende del tamaño empresarial; por decidir si se extrae en este alcance.
+- **Ley 2024 de 2020 (pagos en plazos justos):** el artículo 3 fija un plazo máximo general de pago (60 días el primer año y 45 desde el segundo); el parágrafo 1 excluye las operaciones entre grandes empresas, y por eso el tamaño empresarial importa. El cálculo del plazo de pago queda fuera del alcance del prototipo; el tamaño se extrae y se entrega en los paquetes de salida. [VERIFICAR contra el texto oficial y la Sentencia C-258 de 2023.]
 
 ## Limitaciones y exclusiones
 
@@ -480,9 +480,9 @@ Con una muestra de 10 a 15 trámites se reportan mediana y rango por estrato (ca
 
 ☐ Definir el tratamiento de la foto del RUT en exentos (conversión a PDF o excepción de formato).
 
-☐ Decidir si se extrae el tamaño empresarial (Ley 2024 de 2020).
+☑ Tamaño empresarial (Ley 2024 de 2020): se extrae y se entrega en los paquetes; el cálculo del plazo de pago queda fuera del alcance.
 
-☐ Confirmar el régimen LA/FT de la empresa (SAGRILAFT o SARLAFT).
+☑ Régimen LA/FT de la empresa: SAGRILAFT (vigilada por la Superintendencia de Sociedades). Falta confirmar con la empresa que cumple las condiciones de aplicación del Capítulo X.
 
 ☐ Verificar si el formulario contempla la autorización de los datos de representantes, junta y socios.
 

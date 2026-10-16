@@ -48,7 +48,7 @@ afecta a una sección específica, se referencia desde ahí también.
      certificado para sociedades S.A.S.** — el libro de accionistas de una SAS es privado en
      Colombia; el certificado solo reporta capital agregado. El campo "Capital y socios: por cada
      socio" de 2.1.2 solo aplicaría a sociedades tipo Ltda. Esto es relevante para el cálculo de
-     beneficiario final (GAFI/GAFILAT/SARLAFT): para una SAS ese dato no sale de la Cámara de
+     beneficiario final (GAFI/GAFILAT/SAGRILAFT): para una SAS ese dato no sale de la Cámara de
      Comercio.
   2) **Se agregó un campo nuevo no contemplado originalmente: "Situación de control y/o grupo
      empresarial"** (sociedad matriz + domicilio), tras encontrarlo en un certificado real que
@@ -703,7 +703,7 @@ afecta a una sección específica, se referencia desde ahí también.
 
 Nota metodológica para el informe: aclarar explícitamente en el resumen ejecutivo y en la sección de recursos que compliance, antecedentes y ERP son simulados, y que la arquitectura queda diseñada para conectarse a fuentes reales cuando exista el licenciamiento/convenio correspondiente.
 
-**Nota sobre SARLAFT:** aunque la consulta a listas restrictivas está simulada, la extracción de socios, accionistas y representantes legales (Módulo 2) sí es real y completa, porque es la información que la regulación SARLAFT exige identificar para la prevención de Lavado de Activos y Financiación del Terrorismo (LA/FT) — el demo demuestra que el pipeline captura correctamente ese insumo, aunque la validación final contra listas quede fuera de alcance por licenciamiento.
+**Nota sobre SAGRILAFT:** aunque la consulta a listas restrictivas está simulada, la extracción de socios, accionistas y representantes legales (Módulo 2) sí es real y completa, porque es la información que la regulación SAGRILAFT exige identificar para la prevención de Lavado de Activos y Financiación del Terrorismo (LA/FT) — el demo demuestra que el pipeline captura correctamente ese insumo, aunque la validación final contra listas quede fuera de alcance por licenciamiento.
 
 ### 0.1 Alcance MVP vs. diseño extendido
 
@@ -994,13 +994,13 @@ El RUT de persona jurídica tiene hasta 6 hojas, cada una con su propio bloque d
 **Hoja 3 — Representación (prioridad alta):**
 - Por cada representante (principal, suplente, etc.): tipo de representación (casilla 98), tipo y número de documento (casillas 100-102), nombres y apellidos (casillas 104-107)
 - Se cruza contra el representante legal declarado en la Cámara de Comercio (Módulo 3)
-- Al igual que los socios (hoja 4), esta información es insumo directo para la validación SARLAFT/PLAFT — identificar quién representa legalmente al tercero es parte de la debida diligencia exigida por la normativa, aunque la consulta a listas restrictivas quede simulada en este demo
+- Al igual que los socios (hoja 4), esta información es insumo directo para la validación SAGRILAFT/PLAFT — identificar quién representa legalmente al tercero es parte de la debida diligencia exigida por la normativa, aunque la consulta a listas restrictivas quede simulada en este demo
 
 **Hoja 4 — Socios y/o Miembros de Junta Directiva (prioridad media):**
 - Tipo y número de documento, nombre completo, nacionalidad (casillas 111-118)
 - Valor del capital del socio y % de participación (casillas 120-121)
 - Útil para validar composición accionaria y beneficiarios finales, pero no es indispensable para la vinculación básica del tercero — se extrae, pero no bloquea el flujo si falla
-- **Relevancia normativa:** esta información (socios, accionistas, representantes legales) es precisamente la que exige la regulación SARLAFT para identificar beneficiarios finales y hacer prevención de Lavado de Activos y Financiación del Terrorismo (LA/FT). Aunque en este demo la consulta a listas restrictivas es simulada (ver Módulo 0), la extracción de estos campos sí debe ser real y completa, porque es el insumo que alimentaría esa validación en un escenario de producción.
+- **Relevancia normativa:** esta información (socios, accionistas, representantes legales) es precisamente la que exige la regulación SAGRILAFT para identificar beneficiarios finales y hacer prevención de Lavado de Activos y Financiación del Terrorismo (LA/FT). Aunque en este demo la consulta a listas restrictivas es simulada (ver Módulo 0), la extracción de estos campos sí debe ser real y completa, porque es el insumo que alimentaría esa validación en un escenario de producción.
 
 **Hoja 5 — Revisor Fiscal y Contador (prioridad baja para el formulario de terceros, mencionar como campo disponible):**
 - Nombre y número de identificación del revisor fiscal y del contador
@@ -1096,13 +1096,13 @@ El RUT de persona natural es **una sola página** (no tiene hojas 2-6), lo cual 
 - Domicilio principal y dirección de ubicación
 - Término de duración de la sociedad (vigencia societaria — que no esté disuelta ni vencida)
 - Clasificación CIIU (actividad principal y secundaria) — se cruza contra el RUT
-- **Tamaño empresarial** (Micro/Pequeña/Mediana/Grande) e ingresos por actividad ordinaria — necesario para determinar la aplicación de la Ley de Pago en Plazos Justos (Ley 2024 de 2020), que define plazos máximos de pago según el tamaño del proveedor
+- **Tamaño empresarial** (Micro/Pequeña/Mediana/Grande) e ingresos por actividad ordinaria — necesario para determinar la aplicación de la Ley de Pago en Plazos Justos (Ley 2024 de 2020), que fija un plazo máximo general de pago (art. 3) y excluye las operaciones entre grandes empresas (parágrafo 1); por eso el tamaño de las partes importa
 - Representación legal: cargo(s) que ejercen representación (ej. gerente, subgerente) y, por cada nombramiento, nombre completo + tipo/número de identificación
 - Revisor fiscal: nombre + identificación (si aplica)
 - Capital y socios: por cada socio — nombre, número de identificación, número de cuotas, valor, % de participación (calculable)
 - **Situación de control y/o grupo empresarial** (sociedad matriz + domicilio, si aplica) —
   agregado tras validar contra documento real (Módulo 2, construcción): dato de alto valor para
-  rastrear beneficiario final/control indirecto en compliance GAFI/GAFILAT/SARLAFT, no
+  rastrear beneficiario final/control indirecto en compliance GAFI/GAFILAT/SAGRILAFT, no
   contemplado en la versión original de esta ficha
 
   > **Limitación real (Módulo 2, construcción):** para sociedades S.A.S. este desglose por socio
@@ -1128,7 +1128,7 @@ El RUT de persona natural es **una sola página** (no tiene hojas 2-6), lo cual 
    > vencido) — compararlo solo contra el año en curso rechazaría de forma incorrecta a cualquier
    > empresa consultada entre enero y marzo, antes de que renueve ese año. Después del 31 de marzo,
    > sí se exige que el año renovado sea el año en curso, sin excepción.
-3. **Consolidación de representantes y socios:** comparar la lista de representantes legales y socios/accionistas de la Cámara de Comercio contra la de las hojas 3 y 4 del RUT. Cualquier persona que aparezca en la Cámara de Comercio pero no en el RUT (o viceversa) debe añadirse al registro consolidado del tercero, marcando la fuente de cada uno — esto evita duplicidad en el maestro y asegura que la lista de beneficiarios finales quede completa para el módulo de compliance simulado (SARLAFT/PEP).
+3. **Consolidación de representantes y socios:** comparar la lista de representantes legales y socios/accionistas de la Cámara de Comercio contra la de las hojas 3 y 4 del RUT. Cualquier persona que aparezca en la Cámara de Comercio pero no en el RUT (o viceversa) debe añadirse al registro consolidado del tercero, marcando la fuente de cada uno — esto evita duplicidad en el maestro y asegura que la lista de beneficiarios finales quede completa para el módulo de compliance simulado (SAGRILAFT/PEP).
 4. El tamaño empresarial extraído debe quedar disponible como campo propio del tercero en el ERP simulado, para que reglas de negocio posteriores (plazos de pago) puedan consultarlo sin volver a abrir el documento.
 
 *(Igual que con el RUT, este análisis corresponde a persona jurídica. Si se obtiene un ejemplo de Cámara de Comercio de persona natural con establecimiento de comercio registrado, se documenta como variante aparte.)*
@@ -1191,7 +1191,7 @@ sección 15.5 del notebook.
 **Preguntas por resolver:**
 - ¿Cuántos documentos de cada tipo, y en qué proporción real/sintético, conformarán el set de prueba?
 - ¿Qué motor de OCR se usará (Tesseract vs. servicio en la nube) y bajo qué criterio se elige?
-- ¿El demo debe calcular el plazo de pago aplicable según el tamaño empresarial (Ley 2024 de 2020), o basta con dejar el dato de tamaño empresarial disponible para que otro proceso lo use?
+- ¿El demo debe calcular el plazo de pago aplicable según el tamaño empresarial (Ley 2024 de 2020), o basta con dejar el dato de tamaño empresarial disponible para que otro proceso lo use? Decisión: el cálculo del plazo queda fuera del alcance; el tamaño se extrae y se entrega en los paquetes de salida.
 
 ### 2.3 Clasificación de campos: automático / revisión / manual
 
@@ -1265,7 +1265,7 @@ No todo lo que necesita el formulario de terceros viene en los documentos fuente
 
 **Reglas de cruce específicas (persona jurídica):**
 - ¿El "Último año renovado" de la Cámara de Comercio corresponde al año en curso?
-- **Consolidación de representantes y socios:** unir la lista de representantes legales (RUT hoja 3 + Cámara de Comercio) y la de socios/accionistas (RUT hoja 4 + Cámara de Comercio) en un solo registro deduplicado, marcando de qué documento(s) proviene cada persona. Cualquier persona presente en un documento pero ausente en el otro debe quedar señalada explícitamente — esto evita duplicidad en el maestro de terceros y garantiza que la lista de beneficiarios finales que alimentará el módulo de compliance simulado (SARLAFT) esté completa.
+- **Consolidación de representantes y socios:** unir la lista de representantes legales (RUT hoja 3 + Cámara de Comercio) y la de socios/accionistas (RUT hoja 4 + Cámara de Comercio) en un solo registro deduplicado, marcando de qué documento(s) proviene cada persona. Cualquier persona presente en un documento pero ausente en el otro debe quedar señalada explícitamente — esto evita duplicidad en el maestro de terceros y garantiza que la lista de beneficiarios finales que alimentará el módulo de compliance simulado (SAGRILAFT) esté completa.
 - El tamaño empresarial (Cámara de Comercio) queda disponible como atributo propio del tercero, para uso posterior en reglas de plazos de pago.
 - Si el certificado de Cámara de Comercio reporta órdenes de autoridad competente (litigios, embargos), se marca como observación de riesgo para revisión humana.
 
@@ -1317,15 +1317,19 @@ Donde la ponderación por prioridad usa la clasificación A/B/C del punto 2.3 (l
 
 ### 4.2 Escenario 2 — Evaluación de riesgo de compliance (listas restrictivas simuladas)
 
-Esta dimensión no es un puntaje que se combine con el anterior — es una **bandera de riesgo** independiente. Si la validación de compliance simulada (SARLAFT/OFAC/PEP/antecedentes) reporta coincidencia sobre el tercero, cualquiera de sus representantes, socios o accionistas, la solicitud debe evaluarse por el riesgo de mantener una relación comercial con esa contraparte — sin importar qué tan bien se haya extraído la información documental.
+Esta dimensión no es un puntaje que se combine con el anterior — es una **bandera de riesgo** independiente. Si la validación de compliance simulada (SAGRILAFT/OFAC/PEP/antecedentes) reporta coincidencia sobre el tercero, cualquiera de sus representantes, socios o accionistas, la solicitud debe evaluarse por el riesgo de mantener una relación comercial con esa contraparte — sin importar qué tan bien se haya extraído la información documental.
 
 **Regla de enrutamiento combinada (reemplaza la regla simple anterior):**
 
 1. Si la evaluación de compliance reporta **alguna coincidencia en listas restrictivas** → la solicitud va **siempre** a revisión humana, independientemente del Score_extracción. El score de extracción solo se muestra como contexto adicional para quien revisa.
-2. Si no hay coincidencia en compliance:
-   - Score_extracción ≥ 92% → actualización automática al ERP simulado (umbral bajado de 95% el 11-oct-2026, decisión del
-     autor; ver docs/umbral-aprobacion-automatica.md)
+2. Si el trámite tiene motivos de revisión humana obligatoria (por ejemplo, un documento vencido que la política del flujo dejó pasar o una exención declarada a mano) → revisión humana, aunque el score supere el umbral.
+3. Si no hay coincidencia en compliance ni motivos obligatorios:
+   - Score_extracción ≥ 92% **y** paquetes de salida en estado `LISTO` → aprobación automática (el trámite se marca aprobado y el
+     prototipo lo registra en el ERP simulado). Umbral bajado de 95% el 11-oct-2026, decisión del autor; ver
+     docs/umbral-aprobacion-automatica.md. Un paquete `LISTO_CON_ALERTAS` o `NO_LISTO` envía el trámite a revisión humana.
    - Score_extracción < 92% → cola de revisión humana (aprobar / rechazar)
+
+La consulta a listas restrictivas de la regla 1 es una entrada simulada (una lista fija de prueba): el prototipo no evalúa el riesgo de contraparte, y entrega los paquetes para que otro sistema lo haga.
 
 **Pendiente:** calibrar los pesos (w1, w2, w3) y el valor de la penalización por ajuste manual con el set de prueba real — es más confiable definirlos después de correr las primeras extracciones que fijarlos a priori. **El umbral (hoy 92 %; 95 % hasta el 11 de octubre de 2026) ya se demostró alcanzable por construcción** con un caso de referencia (notebook, sección 18.6) — ningún trámite real lo ha alcanzado todavía solo porque las Cámaras de Comercio reales disponibles están vencidas o sin OCR calibrado, no porque el umbral en sí sea irreal.
 

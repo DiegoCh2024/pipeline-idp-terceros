@@ -121,6 +121,20 @@ Ver la tabla de brechas cerradas. T6 es una decisión del autor: `docs/plan-t6-f
 | T1–T10 | Pruebas nuevas en verde | Modelado, anexo técnico |
 | D1–D7 | `verificar_consistencia.py` sin diferencias | Todo el informe |
 
+## Correcciones tras la revisión del 16 de octubre de 2026
+
+Antes de crear la etiqueta `evaluacion-congelada` se corrigió lo que la revisión del repositorio encontró en textos y mensajes,
+sin cambiar ninguna regla de decisión:
+
+- **SAGRILAFT.** La empresa del estudio está sujeta a la Superintendencia de Sociedades; el régimen es el SAGRILAFT. El
+  SARLAFT, propio de las entidades de la Superintendencia Financiera, se reemplazó en el cuaderno, `src/` y la ficha, y `tests/test_terminologia.py` impide que vuelva.
+- **Regla de enrutamiento de la ficha (4.2).** Ahora incluye los motivos de revisión obligatoria y la condición de paquetes
+  `LISTO`, y declara que la consulta a listas es una entrada simulada.
+- **Ley 2024 de 2020.** Redacción del artículo 3 y del parágrafo 1; el cálculo del plazo de pago queda fuera del alcance.
+- **Privacidad y Colab.** `docs/alternativas-tecnologicas.md` dice que a Colab solo llegan documentos sintéticos o sustituidos.
+- **Modelos de regresión del borrador 28.** No existen en el código y no hay brecha que los construya: se retiran de la tesis
+  (borrador 34) y pasan a trabajos futuros.
+
 ## Criterio de «listo para sustentación»
 
 - Las cinco observaciones críticas están cerradas con evidencia en el repositorio.
