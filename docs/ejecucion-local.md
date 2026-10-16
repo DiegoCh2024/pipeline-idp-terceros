@@ -15,11 +15,20 @@ Probado en este equipo, con un entorno nuevo y documentos sintéticos:
 - La extracción del RUT y de la cámara de comercio de dos terceros sintéticos coincidió con la verdad conocida en el NIT, el
   dígito de verificación y el número de representantes.
 - La interfaz de Gradio abre en `127.0.0.1` (solo ese equipo) y no crea enlace público.
+- Con Tesseract 5.5.3 (con español) y poppler 26.09.0 instalados, el cuaderno también corrió completo, sin errores, con dos RUT y
+  dos cámaras sintéticos **escaneados** (sin texto, generados con `--degradar escaneo`). `entorno.json` registró ambas
+  herramientas.
+
+**Qué se vio con los escaneos sintéticos** (no es una medición de exactitud, solo lo que hay que esperar):
+
+- El RUT escaneado se procesa con OCR (estado `OK_OCR`), pero con estos escaneos degradados el NIT leído no coincidió con la
+  verdad conocida ni pasó la validación del dígito de verificación, y el prototipo lo advierte. Se leyeron pocos campos.
+- La cámara de comercio escaneada queda en `PENDIENTE_OCR`: su lectura por OCR no está calibrada (limitación declarada en la
+  ficha). Para esa demostración hay que usar un PDF con texto.
+- En la sustentación, mostrar escaneos o fotografías en vivo es arriesgado. Con un PDF con texto, el resultado fue el esperado.
 
 **No probado:**
 
-- **El reconocimiento óptico (OCR).** Tesseract y poppler no estaban instalados, así que solo se verificó la lectura de PDF con
-  texto. Los escaneos y las fotografías necesitan el paso 2 y una prueba propia antes del día.
 - **La carga de archivos desde el navegador** dentro de la interfaz de Gradio: solo se verificó que abre.
 - **La ventana para elegir archivos** de las celdas de carga (se probó con la lista de archivos por variable de entorno).
 
