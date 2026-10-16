@@ -234,6 +234,9 @@ Abrir `Pipeline_IDP_Terceros.ipynb` en Google Colab (o Jupyter local) y
 ejecutar las celdas en orden. La primera celda de cada sección instala las
 dependencias necesarias (`pdfplumber`, `pytesseract`, `gradio`).
 
+Con documentos que no pueden salir del equipo no se usa Colab: la guía
+[`docs/ejecucion-local.md`](docs/ejecucion-local.md) explica cómo correr el cuaderno en Jupyter local.
+
 ## Reglas de negocio clave (resumen — el detalle vive en la ficha)
 
 - Alcance solo Colombia: documentos de otros países se rechazan.
