@@ -1,0 +1,140 @@
+{
+ "semilla": 2026,
+ "cantidad": 10,
+ "commit_congelado": "60406ebe86a6c6acf7270228b83acb5055f30ae7",
+ "resumen": {
+  "escaneo": {
+   "terceros": 10,
+   "aciertos": {
+    "banco.banco": {
+     "casos": 10,
+     "aciertos": 10
+    },
+    "banco.id_titular": {
+     "casos": 10,
+     "aciertos": 10
+    },
+    "banco.numero_cuenta": {
+     "casos": 10,
+     "aciertos": 10
+    },
+    "banco.tipo_cuenta": {
+     "casos": 10,
+     "aciertos": 10
+    },
+    "banco.titular": {
+     "casos": 10,
+     "aciertos": 10
+    },
+    "rut.dv": {
+     "casos": 10,
+     "aciertos": 2
+    },
+    "rut.nit": {
+     "casos": 10,
+     "aciertos": 0
+    },
+    "rut.nombre": {
+     "casos": 10,
+     "aciertos": 0
+    },
+    "rut.tipo_persona": {
+     "casos": 10,
+     "aciertos": 10
+    }
+   },
+   "estados": {
+    "rut": {
+     "OK_OCR": 10
+    },
+    "camara": {
+     "PENDIENTE_OCR": 9
+    },
+    "banco": {
+     "OK": 10
+    }
+   },
+   "confianza": {
+    "rut": {
+     "n": 10,
+     "minima": 93.4,
+     "mediana": 94.2,
+     "maxima": 94.6
+    },
+    "banco": {
+     "n": 10,
+     "minima": 95.1,
+     "mediana": 95.6,
+     "maxima": 95.9
+    }
+   }
+  },
+  "foto": {
+   "terceros": 10,
+   "aciertos": {
+    "banco.banco": {
+     "casos": 10,
+     "aciertos": 0
+    },
+    "banco.id_titular": {
+     "casos": 10,
+     "aciertos": 0
+    },
+    "banco.numero_cuenta": {
+     "casos": 10,
+     "aciertos": 0
+    },
+    "banco.tipo_cuenta": {
+     "casos": 10,
+     "aciertos": 0
+    },
+    "banco.titular": {
+     "casos": 10,
+     "aciertos": 0
+    },
+    "rut.dv": {
+     "casos": 10,
+     "aciertos": 1
+    },
+    "rut.nit": {
+     "casos": 10,
+     "aciertos": 0
+    },
+    "rut.nombre": {
+     "casos": 10,
+     "aciertos": 0
+    },
+    "rut.tipo_persona": {
+     "casos": 10,
+     "aciertos": 5
+    }
+   },
+   "estados": {
+    "rut": {
+     "OK_OCR": 5,
+     "OCR_BAJA_CONFIANZA": 5
+    },
+    "camara": {
+     "PENDIENTE_OCR": 9
+    },
+    "banco": {
+     "OCR_BAJA_CONFIANZA": 10
+    }
+   },
+   "confianza": {
+    "rut": {
+     "n": 10,
+     "minima": 20.5,
+     "mediana": 59.5,
+     "maxima": 93.3
+    },
+    "banco": {
+     "n": 10,
+     "minima": 16.3,
+     "mediana": 18.3,
+     "maxima": 21.4
+    }
+   }
+  }
+ }
+}

@@ -135,6 +135,15 @@ sin cambiar ninguna regla de decisión:
 - **Modelos de regresión del borrador 28.** No existen en el código y no hay brecha que los construya: se retiran de la tesis
   (borrador 34) y pasan a trabajos futuros.
 
+## Diagnóstico del OCR con documentos sintéticos (C1/M3, avance)
+
+`scripts/evaluacion/diagnostico_ocr_sintetico.py` corre los extractores de RUT, cámara de comercio y certificación bancaria sobre
+escaneos y fotografías simulados, con Tesseract y poppler reales, y escribe `resultados/diagnostico_ocr_sintetico.md` junto a
+`resultados/entorno.json`. **No calibra nada:** no cambia parámetros ni reglas, y el informe declara sus límites (el RUT sintético
+no tiene la plantilla que usa el recorte del NIT; la cámara no tiene camino OCR; no hay casos suficientes para ajustar el umbral;
+la degradación es elegida por el autor). La calibración real del OCR exige escaneos reales y, según `docs/protocolo-evaluacion.md`,
+en la evaluación se reporta la distribución de la confianza y no se cambia el umbral. Las cifras salen del archivo de resultados.
+
 ## Criterio de «listo para sustentación»
 
 - Las cinco observaciones críticas están cerradas con evidencia en el repositorio.
