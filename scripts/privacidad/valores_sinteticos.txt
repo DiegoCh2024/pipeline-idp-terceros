@@ -9,6 +9,11 @@
 0000000000000000
 00000000000000000000
 000123456
+# Inventados al escribir tests/test_evaluacion_ocr_diagnostico.py (commit fe6875f, ya publicado); el archivo ahora usa otros valores.
+912345678
+912345679
+9123456783
+0012345678
 00123456789
 0123456789
 100000000

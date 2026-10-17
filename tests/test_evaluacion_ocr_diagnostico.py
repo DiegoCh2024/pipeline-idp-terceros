@@ -19,7 +19,7 @@ def _cargar():
 
 diag = _cargar()
 
-NIT_SINTETICO = "912345678"
+NIT_SINTETICO = "123456789"   # relleno evidente, declarado en la lista blanca del escáner
 
 
 def _tercero(codigo="SYN-0001", juridica=True):
@@ -27,7 +27,7 @@ def _tercero(codigo="SYN-0001", juridica=True):
         "codigo": codigo, "tipo_persona": "juridica" if juridica else "natural",
         "nit": NIT_SINTETICO, "dv": "3", "nombre": "Comercial Ejemplo S.A.S.",
         "titular": "Comercial Ejemplo S.A.S.", "id_titular": NIT_SINTETICO, "banco": "Banco Ficticio",
-        "tipo_cuenta": "AHORROS", "numero_cuenta": "0012345678",
+        "tipo_cuenta": "AHORROS", "numero_cuenta": "0123456789",
         "archivos": {f"{doc}_{modo}": "x.pdf" for modo in ("escaneo", "foto")
                      for doc in ("rut", "camara", "certificacion_bancaria")},
     }
@@ -46,7 +46,7 @@ def _banco_ok():
             "campos": {"nombre_titular": {"valor": "Comercial Ejemplo S.A.S"},
                        "numero_identificacion_titular": {"valor": NIT_SINTETICO + "-3"},
                        "banco": {"valor": "Banco Ficticio"}, "tipo_cuenta": {"valor": "AHORROS"},
-                       "numero_cuenta": {"valor": "0012345678"}}}
+                       "numero_cuenta": {"valor": "0123456789"}}}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -56,7 +56,7 @@ def _banco_ok():
 def test_comparar_rut_cuenta_cada_campo_por_separado():
     ok = diag.comparar_rut(_tercero(), _rut_ok())
     assert ok == {"tipo_persona": True, "nit": True, "dv": True, "nombre": True}
-    mal = diag.comparar_rut(_tercero(), _rut_ok(campos={"nit": {"valor": "912345679"}, "dv": {"valor": "3"}}))
+    mal = diag.comparar_rut(_tercero(), _rut_ok(campos={"nit": {"valor": "000123456"}, "dv": {"valor": "3"}}))
     assert mal["nit"] is False and mal["dv"] is True and mal["nombre"] is False
 
 

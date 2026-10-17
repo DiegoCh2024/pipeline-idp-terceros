@@ -50,10 +50,18 @@ SEMILLA = 2026
 def parear(filas):
     """{tramite_id: (manual, asistida, orden_manual, orden_asistida)} solo de los trámites que tienen las dos vías."""
     vias = {}
+    repetidos = set()
     for f in filas:
         if f.get("tramite_id") is None or f.get("minutos") is None:
             continue
-        vias.setdefault(str(f["tramite_id"]), {})[f["via"]] = (float(f["minutos"]), f.get("orden"))
+        v = vias.setdefault(str(f["tramite_id"]), {})
+        if f["via"] in v:
+            repetidos.add(f"{f['tramite_id']} ({f['via']})")
+        v[f["via"]] = (float(f["minutos"]), f.get("orden"))
+    if repetidos:
+        # Un identificador repetido en la misma vía pisaría el tiempo de otro trámite sin avisar: mejor detenerse.
+        raise ValueError("Identificadores repetidos en la hoja Tiempos: " + ", ".join(sorted(repetidos)) +
+                         ". El identificador debe ser único por par y gestor (ver scripts/evaluacion/preparar_tiempos.py).")
     pares = {}
     for t, v in vias.items():
         if "manual" in v and "asistida" in v:
@@ -85,6 +93,29 @@ def analizar_tiempos(filas, remuestreos=REMUESTREOS, semilla=SEMILLA):
         "proporcion_que_ahorra": sum(1 for d in valores if d > 0) / len(valores),
         "pares": [(t, m, a) for t, (m, a, _, _) in sorted(pares.items())],
     }
+
+
+def analizar_por_gestor(filas, remuestreos=REMUESTREOS, semilla=SEMILLA):
+    """Sensibilidad por gestor: los pares de un mismo gestor no son independientes, y el resultado depende de pocos gestores.
+
+    Necesita la columna `gestor` en la hoja Tiempos (la escribe preparar_tiempos.py). Cuenta cuántos gestores ahorran tiempo con
+    la vía asistida y da un intervalo bootstrap que remuestrea gestores (con todos sus pares) en vez de pares sueltos."""
+    pares = parear(filas)
+    gestor_de = {str(f["tramite_id"]): str(f["gestor"]) for f in filas if f.get("tramite_id") is not None and f.get("gestor")}
+    por_gestor = {}
+    for t, (m, a, _, _) in pares.items():
+        if t in gestor_de:
+            por_gestor.setdefault(gestor_de[t], []).append(m - a)
+    if len(por_gestor) < 2:
+        return {"suficiente": False, "n_gestores": len(por_gestor)}
+    medianas = {g: median(d) for g, d in por_gestor.items()}
+    pooled = [x for d in por_gestor.values() for x in d]
+    ic = est.bootstrap(list(por_gestor.values()), lambda unidades: median([x for u in unidades for x in u]), remuestreos, semilla)
+    cuantos = [len(d) for d in por_gestor.values()]
+    return {"suficiente": True, "n_gestores": len(por_gestor), "con_mediana_positiva": sum(1 for m in medianas.values() if m > 0),
+            "mediana_minima": min(medianas.values()), "mediana_maxima": max(medianas.values()),
+            "pares_por_gestor": (min(cuantos), max(cuantos)), "mediana_agrupada": median(pooled), "ic_por_gestor": ic,
+            "detalle": {g: (len(por_gestor[g]), medianas[g]) for g in sorted(por_gestor)}}
 
 
 def analizar_orden(filas):
@@ -156,7 +187,7 @@ def _p(x, dec=2):
     return "—" if x is None else f"{x:.{dec}f}".replace(".", ",")
 
 
-def informe_md(tiempos, sus, orden=None, declarado=None, figura=None):
+def informe_md(tiempos, sus, orden=None, declarado=None, figura=None, por_gestor=None, detalle_gestores=False):
     s = ["# Tiempos y usabilidad (M4)", ""]
     s += ["## Tiempos: manual frente a asistida", ""]
     if not tiempos.get("suficiente"):
@@ -191,6 +222,22 @@ def informe_md(tiempos, sus, orden=None, declarado=None, figura=None):
               f"{orden['asistida_primero']} ({'balanceado' if orden['balanceado'] else 'NO balanceado: el aprendizaje puede estar sesgando la comparación'}). "
               f"Mediana de la diferencia con la manual primero: {_p(orden['mediana_dif_manual_primero'])} min; con la asistida primero: "
               f"{_p(orden['mediana_dif_asistida_primero'])} min.", ""]
+    if por_gestor and por_gestor.get("suficiente"):
+        g = por_gestor
+        bajo, alto = g["ic_por_gestor"]
+        s += ["## Sensibilidad por gestor", "",
+              f"- Gestores con al menos un par: {g['n_gestores']} (pares por gestor: de {g['pares_por_gestor'][0]} a "
+              f"{g['pares_por_gestor'][1]}).",
+              f"- Gestores cuya mediana de la diferencia es positiva (la asistida ahorra tiempo): {g['con_mediana_positiva']} de "
+              f"{g['n_gestores']}. Rango de las medianas por gestor: {_p(g['mediana_minima'])} a {_p(g['mediana_maxima'])} min.",
+              f"- Mediana de la diferencia con todos los pares: {_p(g['mediana_agrupada'])} min; intervalo bootstrap que remuestrea "
+              f"gestores en vez de pares: {_p(bajo)} a {_p(alto)} min.",
+              "- Los pares de un mismo gestor no son independientes y hay pocos gestores: el intervalo es inestable y el resultado "
+              "vale para estos gestores; no se generaliza a otros.", ""]
+        if detalle_gestores:
+            s += ["| Gestor | Pares | Mediana de la diferencia (min) |", "|---|---|---|"]
+            s += [f"| {gestor} | {n} | {_p(m)} |" for gestor, (n, m) in g["detalle"].items()]
+            s += [""]
     s += ["## Usabilidad (SUS)", ""]
     if not sus.get("n"):
         s += ["No hay respuestas completas del SUS.", ""]
@@ -205,9 +252,12 @@ def informe_md(tiempos, sus, orden=None, declarado=None, figura=None):
         if sus["respondieron_preferencia"]:
             s.append(f"- Prefieren cargar archivos a interpretar un formulario: {sus['prefieren_cargar_archivos']} de {sus['respondieron_preferencia']}.")
         s.append("")
-    s += ["## Notas", "", "- Cada diferencia es de un mismo trámite por las dos vías: no se comparan medianas de trámites distintos.",
-          "- El tiempo del prototipo suma la ejecución, la confirmación de lo precargado, los campos que siguen siendo manuales y la "
-          "revisión humana de los campos de alto riesgo.", "- Con n pequeño, el intervalo importa más que el valor p."]
+    s += ["## Notas", "",
+          "- Cada diferencia es de un par de trámites gemelos (equivalentes, hechos por el mismo gestor, uno por cada vía): no se "
+          "comparan medianas de trámites distintos. Con el diseño cruzado, la velocidad propia del gestor se cancela en la diferencia.",
+          "- El tiempo asistido incluye la ejecución del prototipo y la revisión humana. Hasta dónde llega (paquetes revisados o "
+          "formulario guardado) lo define el protocolo y debe declararse junto al resultado; no incluye la carga en el ERP.",
+          "- Con n pequeño, el intervalo importa más que el valor p."]
     return "\n".join(s) + "\n"
 
 
@@ -217,15 +267,22 @@ def main(argv=None):
     parser.add_argument("--declarado", nargs=2, type=float, metavar=("BAJO", "ALTO"), help="rango declarado en minutos (por ejemplo 14 16)")
     parser.add_argument("--salida", default=os.path.join(RAIZ, "resultados", "oe4_tiempos_sus.md"))
     parser.add_argument("--figura", default=None, help="PNG de las cajas pareadas (por defecto, junto al informe)")
+    parser.add_argument("--detalle-gestores", action="store_true",
+                        help="agrega la tabla con la mediana de cada gestor (por defecto solo el resumen, para no exponer a una sola persona por fila)")
     args = parser.parse_args(argv)
     datos = oe4.cargar_verificacion(args.verificacion)
-    tiempos = analizar_tiempos(datos["Tiempos"])
+    try:
+        tiempos = analizar_tiempos(datos["Tiempos"])
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return 2
     figura = None
     if tiempos.get("suficiente"):
         figura = args.figura or os.path.splitext(args.salida)[0] + ".png"
         dibujar_figura(tiempos["pares"], figura)
     declarado = comparar_con_declarado([m for _, m, _ in tiempos.get("pares", [])], tuple(args.declarado) if args.declarado else None)
-    texto = informe_md(tiempos, analizar_sus(datos["SUS"]), analizar_orden(datos["Tiempos"]), declarado, figura)
+    texto = informe_md(tiempos, analizar_sus(datos["SUS"]), analizar_orden(datos["Tiempos"]), declarado, figura,
+                       analizar_por_gestor(datos["Tiempos"]), args.detalle_gestores)
     os.makedirs(os.path.dirname(os.path.abspath(args.salida)), exist_ok=True)
     io.open(args.salida, "w", encoding="utf-8", newline="\n").write(texto)
     print(f"Informe escrito en {args.salida}")
