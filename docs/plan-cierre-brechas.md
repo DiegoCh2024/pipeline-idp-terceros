@@ -144,6 +144,21 @@ no tiene la plantilla que usa el recorte del NIT; la cámara no tiene camino OCR
 la degradación es elegida por el autor). La calibración real del OCR exige escaneos reales y, según `docs/protocolo-evaluacion.md`,
 en la evaluación se reporta la distribución de la confianza y no se cambia el umbral. Las cifras salen del archivo de resultados.
 
+## M4: medición de tiempos, manual frente a asistida (avance)
+
+- **Diseño:** pares de trámites gemelos, uno por vía y con el mismo gestor; orden de las vías sorteado y contrabalanceado;
+  familiarización previa. La medición sin aviso se descartó.
+- **Alcance de lo medido:** del envío de la invitación hasta el formulario guardado, en las dos vías. Quedan fuera la revisión en
+  listas restrictivas, el oficial de cumplimiento, contabilidad y la entrega al ERP.
+- **Análisis:** Wilcoxon sobre los pares como resultado principal y, como sensibilidad, cuántos gestores ahorran tiempo, el rango de
+  sus medianas y un intervalo que remuestrea gestores. Solo agregados: nunca una tabla por gestor.
+- **Datos de los gestores:** un código al azar por sesión y duraciones en minutos, sin horas del día ni atributos del gestor.
+- **Herramientas** (`scripts/evaluacion/`): `preparar_tiempos.py` arma la hoja `Tiempos` con un identificador único por par y gestor
+  (con el código del par solo, el tiempo de un gestor pisaba el de otro) y descarta en la copia de análisis la hoja con horas;
+  `analizar_tiempos.py` falla con un mensaje claro si hay identificadores repetidos.
+- **Pendiente:** el protocolo versión 2 en `docs/protocolo-medicion-tiempos.md` (con su registro de desviaciones), y la confirmación de
+  la consulta de ética con la asesora.
+
 ## Criterio de «listo para sustentación»
 
 - Las cinco observaciones críticas están cerradas con evidencia en el repositorio.
