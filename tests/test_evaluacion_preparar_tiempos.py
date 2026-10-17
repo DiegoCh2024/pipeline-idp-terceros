@@ -151,3 +151,26 @@ def test_nunca_sobrescribe_el_archivo_de_entrada(tmp_path):
     entrada = tmp_path / "captura.xlsx"
     _libro(entrada, _dos_gestores())
     assert pt.main([str(entrada), "--salida", str(entrada)]) == 2
+
+
+def test_la_copia_de_analisis_no_conserva_la_hoja_de_detalle(tmp_path):
+    from openpyxl import load_workbook
+    entrada, salida = tmp_path / "captura.xlsx", tmp_path / "analisis.xlsx"
+    _libro(entrada, _dos_gestores())
+    assert pt.main([str(entrada), "--salida", str(salida)]) == 0
+    assert "Tiempos_detalle" not in load_workbook(str(salida)).sheetnames
+    conservada = tmp_path / "con_detalle.xlsx"
+    assert pt.main([str(entrada), "--salida", str(conservada), "--conservar-detalle"]) == 0
+    assert "Tiempos_detalle" in load_workbook(str(conservada)).sheetnames
+
+
+def test_avisa_si_el_detalle_trae_horas_del_dia(tmp_path, capsys):
+    filas = _dos_gestores()
+    for f in filas:
+        f["Hora inicio"], f["Hora fin"] = "09:42", "09:49"
+    entrada, salida = tmp_path / "captura.xlsx", tmp_path / "analisis.xlsx"
+    _libro(entrada, filas)
+    assert pt.main([str(entrada), "--salida", str(salida)]) == 0
+    err = capsys.readouterr().err.lower()
+    assert "hora" in err and "no se copi" in err
+    assert "09:42" not in err

@@ -84,15 +84,19 @@ def test_sin_columna_gestor_o_con_un_solo_gestor_se_dice_y_no_se_inventa():
     assert at.analizar_por_gestor(uno)["suficiente"] is False
 
 
-def test_el_informe_resume_por_gestor_y_no_lista_codigos_salvo_que_se_pida():
+def test_el_informe_resume_por_gestor_y_nunca_lista_codigos():
     t = at.analizar_tiempos(_tres_gestores(), remuestreos=100)
     g = at.analizar_por_gestor(_tres_gestores(), remuestreos=100)
-    resumen = at.informe_md(t, {"n": 0}, por_gestor=g)
-    assert "Sensibilidad por gestor" in resumen and "2 de 3" in resumen
-    assert "G01" not in resumen
-    assert "no se generaliza" in resumen
-    detalle = at.informe_md(t, {"n": 0}, por_gestor=g, detalle_gestores=True)
-    assert "G01" in detalle and "G03" in detalle
+    assert "detalle" not in g, "el resultado no guarda nada por gestor: solo agregados"
+    md = at.informe_md(t, {"n": 0}, por_gestor=g)
+    assert "Sensibilidad por gestor" in md and "2 de 3" in md and "no se generaliza" in md
+    assert not any(c in md for c in ("G01", "G02", "G03")), "una fila por gestor permitiría adivinar quién es quién"
+
+
+def test_ya_no_existe_la_opcion_de_imprimir_una_tabla_por_gestor(tmp_path):
+    with pytest.raises(SystemExit) as e:
+        at.main([str(tmp_path / "x.xlsx"), "--detalle-gestores"])
+    assert e.value.code == 2
 
 
 def test_las_notas_del_informe_describen_pares_gemelos_y_no_hablan_de_precarga():

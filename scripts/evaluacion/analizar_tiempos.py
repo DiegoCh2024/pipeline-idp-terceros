@@ -99,7 +99,8 @@ def analizar_por_gestor(filas, remuestreos=REMUESTREOS, semilla=SEMILLA):
     """Sensibilidad por gestor: los pares de un mismo gestor no son independientes, y el resultado depende de pocos gestores.
 
     Necesita la columna `gestor` en la hoja Tiempos (la escribe preparar_tiempos.py). Cuenta cuántos gestores ahorran tiempo con
-    la vía asistida y da un intervalo bootstrap que remuestrea gestores (con todos sus pares) en vez de pares sueltos."""
+    la vía asistida y da un intervalo bootstrap que remuestrea gestores (con todos sus pares) en vez de pares sueltos. Devuelve solo
+    agregados: no guarda ni imprime nada por gestor, porque con pocas personas una fila por gestor permitiría saber quién es quién."""
     pares = parear(filas)
     gestor_de = {str(f["tramite_id"]): str(f["gestor"]) for f in filas if f.get("tramite_id") is not None and f.get("gestor")}
     por_gestor = {}
@@ -114,8 +115,7 @@ def analizar_por_gestor(filas, remuestreos=REMUESTREOS, semilla=SEMILLA):
     cuantos = [len(d) for d in por_gestor.values()]
     return {"suficiente": True, "n_gestores": len(por_gestor), "con_mediana_positiva": sum(1 for m in medianas.values() if m > 0),
             "mediana_minima": min(medianas.values()), "mediana_maxima": max(medianas.values()),
-            "pares_por_gestor": (min(cuantos), max(cuantos)), "mediana_agrupada": median(pooled), "ic_por_gestor": ic,
-            "detalle": {g: (len(por_gestor[g]), medianas[g]) for g in sorted(por_gestor)}}
+            "pares_por_gestor": (min(cuantos), max(cuantos)), "mediana_agrupada": median(pooled), "ic_por_gestor": ic}
 
 
 def analizar_orden(filas):
@@ -187,7 +187,7 @@ def _p(x, dec=2):
     return "—" if x is None else f"{x:.{dec}f}".replace(".", ",")
 
 
-def informe_md(tiempos, sus, orden=None, declarado=None, figura=None, por_gestor=None, detalle_gestores=False):
+def informe_md(tiempos, sus, orden=None, declarado=None, figura=None, por_gestor=None):
     s = ["# Tiempos y usabilidad (M4)", ""]
     s += ["## Tiempos: manual frente a asistida", ""]
     if not tiempos.get("suficiente"):
@@ -234,10 +234,6 @@ def informe_md(tiempos, sus, orden=None, declarado=None, figura=None, por_gestor
               f"gestores en vez de pares: {_p(bajo)} a {_p(alto)} min.",
               "- Los pares de un mismo gestor no son independientes y hay pocos gestores: el intervalo es inestable y el resultado "
               "vale para estos gestores; no se generaliza a otros.", ""]
-        if detalle_gestores:
-            s += ["| Gestor | Pares | Mediana de la diferencia (min) |", "|---|---|---|"]
-            s += [f"| {gestor} | {n} | {_p(m)} |" for gestor, (n, m) in g["detalle"].items()]
-            s += [""]
     s += ["## Usabilidad (SUS)", ""]
     if not sus.get("n"):
         s += ["No hay respuestas completas del SUS.", ""]
@@ -267,8 +263,6 @@ def main(argv=None):
     parser.add_argument("--declarado", nargs=2, type=float, metavar=("BAJO", "ALTO"), help="rango declarado en minutos (por ejemplo 14 16)")
     parser.add_argument("--salida", default=os.path.join(RAIZ, "resultados", "oe4_tiempos_sus.md"))
     parser.add_argument("--figura", default=None, help="PNG de las cajas pareadas (por defecto, junto al informe)")
-    parser.add_argument("--detalle-gestores", action="store_true",
-                        help="agrega la tabla con la mediana de cada gestor (por defecto solo el resumen, para no exponer a una sola persona por fila)")
     args = parser.parse_args(argv)
     datos = oe4.cargar_verificacion(args.verificacion)
     try:
@@ -282,7 +276,7 @@ def main(argv=None):
         dibujar_figura(tiempos["pares"], figura)
     declarado = comparar_con_declarado([m for _, m, _ in tiempos.get("pares", [])], tuple(args.declarado) if args.declarado else None)
     texto = informe_md(tiempos, analizar_sus(datos["SUS"]), analizar_orden(datos["Tiempos"]), declarado, figura,
-                       analizar_por_gestor(datos["Tiempos"]), args.detalle_gestores)
+                       analizar_por_gestor(datos["Tiempos"]))
     os.makedirs(os.path.dirname(os.path.abspath(args.salida)), exist_ok=True)
     io.open(args.salida, "w", encoding="utf-8", newline="\n").write(texto)
     print(f"Informe escrito en {args.salida}")

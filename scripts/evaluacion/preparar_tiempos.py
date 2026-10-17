@@ -11,7 +11,9 @@ mayúsculas y los sinónimos más comunes):
     par, gestor, via (manual o asistida), minutos (tiempo activo), orden (1 si esa vía se hizo primero, 2 si segundo)
 y, opcionales, incompleto (sí o no, para marcar el par), estrato, flujo, tipo_persona, observaciones.
 
-Salida: una COPIA del libro con la hoja `Tiempos` reemplazada (nunca se sobrescribe el libro de entrada). Si algo no es confiable
+Salida: una COPIA del libro con la hoja `Tiempos` reemplazada (nunca se sobrescribe el libro de entrada). La copia de análisis NO
+conserva la hoja de detalle, porque puede traer horas del día y las horas permiten saber quién estaba en un puesto a esa hora; con
+`--conservar-detalle` se deja. Si algo no es confiable
 (vía desconocida, minutos que no son un número positivo, orden distinto de 1 o 2, una vía repetida dentro de un par y gestor,
 dos vías con el mismo orden), no se escribe nada y se informa cada problema con su par y su gestor, sin repetir los valores.
 
@@ -19,6 +21,7 @@ Un par marcado incompleto sale del análisis y se cuenta; un par con una sola v�
 
 Uso:
     python scripts/evaluacion/preparar_tiempos.py captura.xlsx [--hoja Tiempos_detalle] [--salida captura_con_tiempos.xlsx]
+        [--conservar-detalle]
 """
 import argparse
 import os
@@ -38,6 +41,7 @@ SINONIMOS = {
     "estrato": ["estrato"], "flujo": ["flujo"], "tipo_persona": ["tipo_persona"], "observaciones": ["observaciones", "observacion"],
 }
 VIAS = {"manual": "manual", "asistida": "asistida", "asistido": "asistida"}
+MARCAS_DE_HORA = ("hora", "inicio", "fin", "interrupcion")
 SI = {"si", "s", "1", "true", "verdadero", "x"}
 
 
@@ -153,6 +157,8 @@ def main(argv=None):
     ap.add_argument("entrada")
     ap.add_argument("--hoja", default="Tiempos_detalle")
     ap.add_argument("--salida", default=None)
+    ap.add_argument("--conservar-detalle", action="store_true",
+                    help="deja la hoja de detalle en la copia (por defecto se descarta: puede traer horas del día)")
     args = ap.parse_args(argv)
     salida = args.salida or os.path.splitext(args.entrada)[0] + "_con_tiempos.xlsx"
     if os.path.abspath(salida) == os.path.abspath(args.entrada):
@@ -174,7 +180,16 @@ def main(argv=None):
             print(" -", e, file=sys.stderr)
         return 2
 
+    con_horas = [c for c in cabecera if any(m in normalizar_nombre(c) for m in MARCAS_DE_HORA)]
     libro = load_workbook(args.entrada)
+    if not args.conservar_detalle:
+        del libro[args.hoja]
+        if con_horas:
+            print("Aviso: la hoja «" + args.hoja + "» tiene columnas de hora o de interrupciones (" + ", ".join(con_horas) +
+                  "). No se copió a la salida. Si ya no las necesita, bórrelas también del libro original.", file=sys.stderr)
+    elif con_horas:
+        print("Aviso: se conservó la hoja de detalle y trae columnas de hora (" + ", ".join(con_horas) +
+              "): no comparta esa copia.", file=sys.stderr)
     if "Tiempos" in libro.sheetnames:
         del libro["Tiempos"]
     hoja = libro.create_sheet("Tiempos")
