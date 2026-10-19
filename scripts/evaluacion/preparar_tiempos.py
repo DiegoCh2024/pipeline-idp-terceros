@@ -8,8 +8,9 @@ consecutivo y un par de trámites gemelos puede repetirse con varios gestores, a
 
 Entrada: un libro de Excel con la hoja `Tiempos_detalle`, con una fila por trámite medido y estas columnas (se aceptan acentos,
 mayúsculas y los sinónimos más comunes):
-    par, gestor, via (manual o asistida), minutos (tiempo activo), orden (1 si esa vía se hizo primero, 2 si segundo)
-y, opcionales, incompleto (sí o no, para marcar el par), estrato, flujo, tipo_persona, observaciones.
+    par, gestor (o codigo_sesion, o puesto), via (manual o asistida), minutos (o tiempo_activo_min), orden (1 si esa vía se
+    hizo primero, 2 si segundo)
+y, opcionales, incompleto (o incompleto_si_no: sí o no, para marcar el par), estrato, flujo, tipo_persona, observaciones.
 
 Salida: una COPIA del libro con la hoja `Tiempos` reemplazada (nunca se sobrescribe el libro de entrada). La copia de análisis NO
 conserva la hoja de detalle, porque puede traer horas del día y las horas permiten saber quién estaba en un puesto a esa hora; con
@@ -33,15 +34,15 @@ COLUMNAS_TIEMPOS = ["tramite_id", "via", "minutos", "flujo", "tipo_persona", "ob
 OBLIGATORIAS = ("par", "gestor", "via", "minutos", "orden")
 SINONIMOS = {
     "par": ["par", "par_id", "id_par", "pareja", "codigo_par"],
-    "gestor": ["gestor", "gestor_id", "id_gestor", "codigo_gestor", "cod_gestor"],
+    "gestor": ["gestor", "gestor_id", "id_gestor", "codigo_gestor", "cod_gestor", "codigo_sesion", "puesto"],
     "via": ["via", "via_de_trabajo"],
     "minutos": ["minutos", "tiempo_activo", "tiempo_activo_min", "tiempo_activo_minutos", "minutos_activos", "tiempo_min"],
     "orden": ["orden", "orden_via", "orden_de_la_via"],
-    "incompleto": ["incompleto", "par_incompleto"],
+    "incompleto": ["incompleto", "par_incompleto", "incompleto_si_no"],
     "estrato": ["estrato"], "flujo": ["flujo"], "tipo_persona": ["tipo_persona"], "observaciones": ["observaciones", "observacion"],
 }
 VIAS = {"manual": "manual", "asistida": "asistida", "asistido": "asistida"}
-MARCAS_DE_HORA = ("hora", "inicio", "fin", "interrupcion")
+MARCAS_DE_HORA = {"hora", "horas", "inicio", "fin"}   # una duración (interrupciones_min) no es una hora del día
 SI = {"si", "s", "1", "true", "verdadero", "x"}
 
 
@@ -180,7 +181,7 @@ def main(argv=None):
             print(" -", e, file=sys.stderr)
         return 2
 
-    con_horas = [c for c in cabecera if any(m in normalizar_nombre(c) for m in MARCAS_DE_HORA)]
+    con_horas = [c for c in cabecera if MARCAS_DE_HORA & set(normalizar_nombre(c).split("_"))]
     libro = load_workbook(args.entrada)
     if not args.conservar_detalle:
         del libro[args.hoja]

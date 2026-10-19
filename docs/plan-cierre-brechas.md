@@ -155,7 +155,11 @@ en la evaluación se reporta la distribución de la confianza y no se cambia el 
 - **Datos de los gestores:** un código al azar por sesión y duraciones en minutos, sin horas del día ni atributos del gestor.
 - **Herramientas** (`scripts/evaluacion/`): `preparar_tiempos.py` arma la hoja `Tiempos` con un identificador único por par y gestor
   (con el código del par solo, el tiempo de un gestor pisaba el de otro) y descarta en la copia de análisis la hoja con horas;
-  `analizar_tiempos.py` falla con un mensaje claro si hay identificadores repetidos.
+  `analizar_tiempos.py` falla con un mensaje claro si hay identificadores repetidos; `armar_kit_medicion.py` (M4-c) arma el kit de
+  la medición con una semilla registrada: documentos sintéticos de texto plano, asignación balanceada por sesión y por estrato,
+  códigos de tercero únicos, ningún NIT del piloto, hoja de captura ya asignada, manifiesto SHA-256 y hojas imprimibles.
+- **Piloto:** hecho con documentos de texto plano y sin balancear el orden; no entra al análisis. La medición real mantiene el
+  esquema con una muestra mayor de documentos sintéticos.
 - **Pendiente:** el protocolo versión 2 en `docs/protocolo-medicion-tiempos.md` (con su registro de desviaciones), y la confirmación de
   la consulta de ética con la asesora.
 

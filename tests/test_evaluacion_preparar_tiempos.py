@@ -174,3 +174,23 @@ def test_avisa_si_el_detalle_trae_horas_del_dia(tmp_path, capsys):
     err = capsys.readouterr().err.lower()
     assert "hora" in err and "no se copi" in err
     assert "09:42" not in err
+
+
+def test_se_leen_los_encabezados_de_la_hoja_de_captura_del_kit():
+    filas = [{"par": "PAR-01", "codigo_sesion": "S01", "via": "manual", "tiempo_activo_min": 4.5, "orden": 1, "incompleto_si_no": "no"},
+             {"par": "PAR-01", "codigo_sesion": "S01", "via": "asistida", "tiempo_activo_min": 1.6, "orden": 2, "incompleto_si_no": "no"}]
+    r = pt.preparar(pt.normalizar_filas(filas))
+    assert r["errores"] == [] and r["resumen"]["pares_completos"] == 1
+    assert r["tiempos"][0]["tramite_id"] == "PAR-01-S01" and r["tiempos"][0]["gestor"] == "S01"
+    filas[1]["incompleto_si_no"] = "sí"
+    assert pt.preparar(pt.normalizar_filas(filas))["resumen"]["pares_incompletos"] == 1
+
+
+def test_las_duraciones_de_las_interrupciones_no_son_horas_del_dia(tmp_path, capsys):
+    filas = _dos_gestores()
+    for f in filas:
+        f["interrupciones_min"], f["causa_interrupcion"] = 0, None
+    entrada, salida = tmp_path / "captura.xlsx", tmp_path / "analisis.xlsx"
+    _libro(entrada, filas)
+    assert pt.main([str(entrada), "--salida", str(salida)]) == 0
+    assert "aviso" not in capsys.readouterr().err.lower()
