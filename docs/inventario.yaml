@@ -78,3 +78,8 @@ organizacion:
       tramites: 37
       gestores: 10
       mediana_min: 6.6
+
+# Parámetros de la medición de tiempos, manual frente a asistida (M4), fijados antes del piloto y que no cambian después de ver
+# datos. Los cita la Metodología de la tesis (borrador 35 en adelante).
+medicion_tiempos:
+  diferencia_minima_de_interes_min: 2   # Δ: el menor ahorro por trámite que justificaría implementar el prototipo (D-2, 18 oct 2026)
