@@ -217,7 +217,10 @@ def test_banco_solo_en_logo_se_recupera_con_ocr_de_membrete(monkeypatch):
         lambda imagen, lang=None, config=None: "Banco\nCaja Social\nSu banco amigo.",
     )
 
-    r = cb.extraer_certificacion_bancaria("falso.pdf")
+    # Fecha de referencia fija: la certificación de ejemplo es del 1 de octubre de 2026 y vence a los 30 días; sin ella la prueba
+    # dependía del reloj y empezó a fallar en noviembre.
+    from datetime import datetime
+    r = cb.extraer_certificacion_bancaria("falso.pdf", fecha_referencia=datetime(2026, 10, 5))
 
     assert r["estado"] == "OK"
     assert r["fuente"] == "nativo"  # el resto de los campos se mantiene nativo
