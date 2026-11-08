@@ -33,3 +33,7 @@ mm/
 verificacion*.xlsx
 tramites*.csv
 inicios*.csv
+
+# Informe: bitácora del script de Word y archivos temporales de Word
+informe/*.log
+informe/**/~$*

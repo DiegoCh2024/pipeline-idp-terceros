@@ -64,3 +64,5 @@
 00770141000100010123
 000000000
 0123456780
+# Parte final del DOI de Cohen (1960) en Educational and Psychological Measurement: dato bibliográfico público, usado en tests/test_privacidad_informe.py (commit e881169).
+46002000104
