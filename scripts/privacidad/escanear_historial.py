@@ -9,6 +9,11 @@ Qué busca (en las líneas que cada commit agrega):
   correo   direcciones de correo que no sean de dominios reservados para pruebas;
   binario  archivos binarios que suelen contener datos personales (PDF, imágenes, Excel, Word, bases de datos).
 
+Excepción: los Word de `informe/` (la tesis) se versionan a propósito. No se informan como binarios: se extrae su texto (cuerpo,
+encabezados, pies, notas, comentarios y metadatos) y se revisa con las mismas reglas, sin los códigos de campo ni los DOI. Un Word
+de `informe/` que no se puede leer se informa como «ilegible». Las imágenes PNG de `informe/figuras/` se permiten: las generan los
+scripts de `informe/herramientas/` con datos agregados.
+
 Informa SOLO commit, archivo y tipo de patrón, con el número de coincidencias. Los valores sintéticos conocidos (NIT de
 pruebas, por ejemplo) se declaran en scripts/privacidad/valores_sinteticos.txt, un valor por línea y solo dígitos; una
 coincidencia cuyo valor esté ahí no se informa.
@@ -31,9 +36,10 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ_PROYECTO = os.path.dirname(os.path.dirname(AQUI))
 LISTA_BLANCA = os.path.join(AQUI, "valores_sinteticos.txt")
 
-PATRON_NIT = re.compile(r"(?<![\d.])(\d{3}\.?\d{3}\.?\d{3,4})(?:-\d)?(?![\d.])")
+# Después del número se admite un punto final de oración, pero no un punto seguido de más dígitos (otra cifra con puntos).
+PATRON_NIT = re.compile(r"(?<![\d.])(\d{3}\.?\d{3}\.?\d{3,4})(?:-\d)?(?!\d|\.\d)")
 PATRON_CEDULA = re.compile(r"(?:\bc\.?\s?c\.?\b|\bc[eé]dula\b)[^\d\n]{0,25}(\d[\d.]{4,12}\d)", re.IGNORECASE)
-PATRON_CUENTA = re.compile(r"(?<![\d.])(\d{10,20})(?![\d.])")
+PATRON_CUENTA = re.compile(r"(?<![\d.])(\d{10,20})(?!\d|\.\d)")
 PATRON_CORREO = re.compile(r"[\w.+-]+@([\w-]+(?:\.[\w-]+)+)")
 
 DOMINIOS_DE_PRUEBA = {"ejemplo.test", "example.com", "example.org", "example.net", "anthropic.com", "prueba.com",
@@ -44,6 +50,9 @@ EXTENSIONES_BINARIAS_SENSIBLES = {".pdf", ".png", ".jpg", ".jpeg", ".tif", ".tif
                                   ".db", ".sqlite", ".zip"}
 # Binarios que el proyecto versiona a propósito (plantilla de consentimiento sin datos de nadie).
 BINARIOS_PERMITIDOS = {"docs/consentimiento-informado-prueba-real.docx"}
+# Carpeta del informe: sus Word se revisan por dentro en lugar de rechazarse.
+CARPETA_INFORME = "informe/"
+PARTES_DE_TEXTO_DEL_WORD = re.compile(r"^(word/(document|footnotes|endnotes|comments|header\d*|footer\d*)\.xml|docProps/(core|app)\.xml)$")
 
 
 def cargar_lista_blanca(ruta=LISTA_BLANCA):
@@ -95,9 +104,57 @@ def tipos_en_linea(linea, lista_blanca):
     return sorted({tipo for tipo, _ in valores_en_linea(linea, lista_blanca)})
 
 
+def es_word_del_informe(archivo):
+    archivo = archivo.replace("\\", "/")
+    return archivo.startswith(CARPETA_INFORME) and archivo.lower().endswith(".docx")
+
+
+def lineas_de_word(contenido):
+    """Texto de un .docx, una línea por párrafo, de las partes que pueden llevar datos (incluidos los metadatos).
+    Lanza ValueError si el archivo no es un Word legible."""
+    import html
+    import io
+    import zipfile
+    try:
+        z = zipfile.ZipFile(io.BytesIO(contenido))
+    except zipfile.BadZipFile as e:
+        raise ValueError("no es un archivo de Word") from e
+    lineas = []
+    for nombre in z.namelist():
+        if PARTES_DE_TEXTO_DEL_WORD.match(nombre):
+            xml = z.read(nombre).decode("utf-8", errors="replace")
+            # Los códigos de campo (PAGEREF _Toc…, HYPERLINK…) no son texto visible y traen números internos.
+            xml = re.sub(r"<w:instrText[^>]*>.*?</w:instrText>", "", xml, flags=re.S)
+            if nombre.startswith("docProps/"):
+                xml = re.sub(r"</[^>]+>", "\n", xml)   # cada metadato en su línea: no se juntan en un número largo
+            else:
+                xml = re.sub(r"</w:p>|<w:tab/>|<w:br/>", "\n", xml)
+            texto = html.unescape(re.sub(r"<[^>]+>", "", xml))
+            texto = re.sub(r"https?://(dx\.)?doi\.org/\S+", "", texto)   # un DOI identifica una publicación, no a una persona
+            lineas += [l for l in texto.splitlines() if l.strip()]
+    return lineas
+
+
 def _ruta_binaria_sensible(archivo):
     extension = os.path.splitext(archivo)[1].lower()
+    if es_word_del_informe(archivo):
+        return False
+    if archivo.replace("\\", "/").startswith(CARPETA_INFORME + "figuras/") and extension == ".png":
+        return False   # figuras del informe, hechas con datos agregados por sus scripts en informe/herramientas/
     return extension in EXTENSIONES_BINARIAS_SENSIBLES and archivo.replace("\\", "/") not in BINARIOS_PERMITIDOS
+
+
+def _revisar_word(contenido, clave, lista_blanca, hallazgos, valores=None):
+    try:
+        lineas = lineas_de_word(contenido)
+    except ValueError:
+        hallazgos[clave + ("ilegible",)] += 1
+        return
+    for linea in lineas:
+        for tipo, valor in valores_en_linea(linea, lista_blanca):
+            hallazgos[clave + (tipo,)] += 1
+            if valores is not None:
+                valores.add((tipo, valor))
 
 
 def escanear_historial(ruta_repo, lista_blanca, valores=None):
@@ -105,13 +162,17 @@ def escanear_historial(ruta_repo, lista_blanca, valores=None):
     comando = ["git", "-C", ruta_repo, "log", "-p", "--all", "--no-color", "-U0", "--format=@@commit %H"]
     proceso = subprocess.Popen(comando, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     hallazgos = Counter()
-    commit, archivo = None, None
+    commit, completo, archivo = None, None, None
+    words = []
     for bruta in proceso.stdout:
         linea = bruta.decode("utf-8", errors="replace").rstrip("\r\n")
         if linea.startswith("@@commit "):
-            commit, archivo = linea.split(" ", 1)[1][:10], None
+            completo = linea.split(" ", 1)[1]
+            commit, archivo = completo[:10], None
         elif linea.startswith("diff --git "):
             archivo = linea.rsplit(" b/", 1)[-1]
+            if es_word_del_informe(archivo):
+                words.append((completo, commit, archivo))
             # Por extensión y no por cómo git muestre el diff: un PDF puede salir como texto según la configuración.
             if _ruta_binaria_sensible(archivo):
                 hallazgos[(commit, archivo, "binario")] += 1
@@ -123,6 +184,11 @@ def escanear_historial(ruta_repo, lista_blanca, valores=None):
     proceso.wait()
     if proceso.returncode != 0:
         raise RuntimeError("git log falló: " + proceso.stderr.read().decode("utf-8", errors="replace"))
+    # El diff de un Word no trae su texto: se lee cada versión que agregó o cambió un commit (si la borró, no hay qué leer).
+    for completo, commit, archivo in words:
+        r = subprocess.run(["git", "-C", ruta_repo, "show", f"{completo}:{archivo}"], capture_output=True)
+        if r.returncode == 0:
+            _revisar_word(r.stdout, (commit, archivo), lista_blanca, hallazgos, valores)
     return hallazgos
 
 
@@ -135,6 +201,10 @@ def escanear_arbol(ruta_repo, lista_blanca):
             continue
         ruta = os.path.join(ruta_repo, nombre)
         if not os.path.isfile(ruta):
+            continue
+        if es_word_del_informe(nombre):
+            with open(ruta, "rb") as f:
+                _revisar_word(f.read(), ("ARBOL", nombre), lista_blanca, hallazgos)
             continue
         if _ruta_binaria_sensible(nombre):
             hallazgos[("ARBOL", nombre, "binario")] += 1
