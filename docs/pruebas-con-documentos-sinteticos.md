@@ -53,10 +53,7 @@ socios personas naturales y jurídicas.
 
 1. El extractor de la certificación bancaria recorta el punto final del nombre del titular (`S.A.S.` queda `S.A.S`).
    Es inocuo para la comparación por similitud, pero el valor extraído no es idéntico al del documento.
-2. Si en la hoja 4 del RUT la línea del porcentaje de participación trae a continuación la fecha de ingreso, el
-   porcentaje se lee mal (`60.00` + `20240101` queda `60.0020240101`) y la fecha se pierde. **No se sabe si los RUT
-   reales traen esa fecha en esa línea**: hay que comprobarlo con el conjunto de desarrollo. El generador no la escribe.
-3. La casilla 89 (estado actual) no se genera: el catálogo local no tiene un código de «activo». El extractor emite
+2. La casilla 89 (estado actual) no se genera: el catálogo local no tiene un código de «activo». El extractor emite
    la advertencia «No se pudo extraer Estado actual», que en estos documentos es esperada.
 
 ## 3. Cómo probar en Colab con documentos sintéticos

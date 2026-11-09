@@ -78,5 +78,3 @@ los mismos participantes.
 - La sustitución regenera el PDF desde su texto: no se prueba el diseño visual ni el OCR.
 - La verdad de referencia es lo que se ve en el documento sustituido. Si el extractor leyó mal un dato del original, la
   herramienta no lo sustituye bien: por eso se revisan las líneas marcadas y se usa el verificador.
-- La fecha de ingreso de un socio en la misma línea que su porcentaje (hoja 4 del RUT) rompería la lectura del
-  porcentaje; está documentado en `docs/pruebas-con-documentos-sinteticos.md`.
