@@ -169,6 +169,18 @@ def _sha256(ruta):
         return hashlib.sha256(f.read()).hexdigest()
 
 
+def verdad_del_kit(gen, t):
+    """La verdad del generador más lo que los documentos escriben y esa verdad no trae (D-7 del protocolo de medición):
+    la matrícula del certificado de cámara, la cámara emisora como la ciudad que la identifica (regla de escritura de
+    docs/protocolo-evaluacion.md) y la identificación del titular tal como la escribe la certificación (a veces con el DV)."""
+    v = gen.verdad_de(t)
+    v["matricula"] = t["matricula"]
+    v["camara_emisora"] = t["ciudad"].split(",")[0]
+    con_dv = t["tipo_id_titular"] == "NIT" and t["id_con_dv_en_banco"]
+    v["id_titular_en_certificacion"] = t["id_titular"] + (t["dv"] if con_dv else "")
+    return v
+
+
 def _escribir_documentos(salida, asign, pares_terceros, hoy, semilla):
     gen = _gen()
     rng = random.Random(f"documentos-{semilla}")
@@ -192,7 +204,7 @@ def _escribir_documentos(salida, asign, pares_terceros, hoy, semilla):
                 gen.escribir_pdf(gen.paginas_certificacion(t, hoy), os.path.join(carpeta, f"{t['codigo']}_BANCO.pdf"),
                                  "Certificación sintética")
             codigos[(p["par"], gemelo)] = t
-            verdad[t["codigo"]] = gen.verdad_de(t)
+            verdad[t["codigo"]] = verdad_del_kit(gen, t)
             for doc in docs:
                 ruta = os.path.join(carpeta, f"{t['codigo']}_{doc}.pdf")
                 manifiesto.append({"archivo": os.path.relpath(ruta, salida).replace(os.sep, "/"), "sha256": _sha256(ruta),

@@ -140,6 +140,19 @@ def test_detecta_los_errores_de_transcripcion_y_de_forma(tmp_path, cambios, frag
     assert any(fragmento in m for _, m in errores), errores
 
 
+def test_el_nit_de_una_persona_natural_es_su_cedula_y_puede_tener_menos_de_9_digitos(tmp_path):
+    from openpyxl import load_workbook
+    cedula = "52" + "123" + "456"                                     # 8 dígitos, inventado
+    ruta = _llenar(_plantilla(tmp_path), {("D101", "nit"): (cedula, "verificado"), ("D101", "dv"): (None, "ausente")})
+    assert any("el NIT debe tener 9 o 10 dígitos" in m for _, m in _revisar(ruta)[0])   # D101 es jurídica
+    wb = load_workbook(ruta)
+    for fila in wb["Documentos"].iter_rows(min_row=2):
+        if fila[0].value == "D101":
+            fila[2].value = "natural"
+    wb.save(ruta)
+    assert not any("NIT" in m for _, m in _revisar(ruta)[0])
+
+
 def test_detecta_filas_faltantes_repetidas_y_campos_que_no_son_criticos(tmp_path):
     from openpyxl import load_workbook
     ruta = _llenar(_plantilla(tmp_path))

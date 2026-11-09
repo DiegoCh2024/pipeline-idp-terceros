@@ -269,6 +269,15 @@ def personas_de_resultado(resultado):
         for p in resultado.get(clave) or []:
             if p.get("numero_identificacion"):
                 ids.add(str(p["numero_identificacion"]))
+            elif p.get("identificacion_raw"):
+                # Socios del RUT (hoja 4): número y, si es un NIT (código 31), el DV pegado al final. La verdad lleva el número
+                # sin el DV. Excepción a la regla 3 de CLAUDE.md autorizada por el autor el 8 nov 2026: herramienta de
+                # evaluación, no el prototipo congelado.
+                digitos = re.sub(r"\D", "", str(p["identificacion_raw"]))
+                if str(p.get("tipo_documento_codigo")) == "31" and len(digitos) == 10:
+                    digitos = digitos[:-1]
+                if digitos:
+                    ids.add(digitos)
     return ids
 
 

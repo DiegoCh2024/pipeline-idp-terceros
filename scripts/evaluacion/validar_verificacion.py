@@ -68,11 +68,15 @@ def _es_fecha(valor):
     return False
 
 
-def _formato(campo, valor, fila):
+def _formato(campo, valor, fila, persona=None):
     """Mensaje si el valor no tiene el formato esperado para ese campo, o None."""
     texto = str(valor).strip()
     digitos = re.sub(r"\D", "", texto)
-    if campo == "nit" and len(digitos) not in (9, 10):
+    if campo == "nit" and persona == "natural":
+        # El NIT de una persona natural es su número de cédula, que puede tener menos de 9 dígitos
+        if not 6 <= len(digitos) <= 11:
+            return "el NIT de una persona natural debe tener de 6 a 10 dígitos (más el DV)"
+    elif campo == "nit" and len(digitos) not in (9, 10):
         return "el NIT debe tener 9 o 10 dígitos"
     if campo == "dv" and not re.fullmatch(r"\d", digitos):
         return "el DV es un solo dígito"
@@ -95,7 +99,7 @@ def validar(datos, inventario=None, conjunto="reservado", identificadores=None, 
     """(errores, resumen). Cada error es (código de documento o '-', mensaje); nunca lleva un valor."""
     errores, resumen = [], {"documentos": 0, "campos": 0, "pendientes": 0}
     documentos = datos.get("Documentos", [])
-    ids_vistos, tipo_de = set(), {}
+    ids_vistos, tipo_de, persona_de = set(), {}, {}
     inv = {str(d["id"]): d for d in (inventario or {}).get("documentos", []) or []}
     for d in documentos:
         i = str(d.get("doc_id"))
@@ -110,6 +114,7 @@ def validar(datos, inventario=None, conjunto="reservado", identificadores=None, 
         if d.get("fuente") not in FUENTES:
             errores.append((i, "fuente inválida (nativo o escaneado)"))
         tipo_de[i] = d.get("tipo_documento")
+        persona_de[i] = str(d.get("tipo_persona", "")).lower()
         if inventario is not None:
             if i not in inv:
                 errores.append((i, "no está en el inventario"))
@@ -153,7 +158,7 @@ def validar(datos, inventario=None, conjunto="reservado", identificadores=None, 
             elif estado == "ausente" and not _vacio(valor):
                 errores.append((i, f"campo {campo}: marcado ausente pero trae un valor"))
             elif estado == "verificado":
-                problema = _formato(campo, valor, f)
+                problema = _formato(campo, valor, f, persona_de.get(i))
                 if problema:
                     errores.append((i, f"campo {campo}: {problema}"))
         for (di, campo) in list(filas):

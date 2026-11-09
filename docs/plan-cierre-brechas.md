@@ -160,6 +160,16 @@ en la evaluación se reporta la distribución de la confianza y no se cambia el 
   códigos de tercero únicos, ningún NIT del piloto, hoja de captura ya asignada, manifiesto SHA-256 y hojas imprimibles.
 - **Piloto:** hecho con documentos de texto plano y sin balancear el orden; no entra al análisis. La medición real mantiene el
   esquema con una muestra mayor de documentos sintéticos.
+- **Verdad de referencia del kit (D-7, 8 nov 2026):** `scripts/evaluacion/verdad_desde_kit.py` llena `Documentos`,
+  `Campos_verificados`, `Personas_verificadas` y el esqueleto de `Digitacion_manual` desde la verdad del generador, y copia los PDF
+  como `<doc_id>.pdf`. Con el kit del 8 de noviembre (semilla 3102), el prototipo acierta todos los campos críticos y todas las
+  personas: la correspondencia entre la verdad y los campos es exacta. El resultado no mide exactitud (los sintéticos imitan lo que
+  leen los extractores). La revisión fijó la regla de escritura de la cámara emisora y corrigió dos defectos de las herramientas: el
+  validador rechazaba el NIT de 8 dígitos de una persona natural y `evaluar_oe4.py` no contaba a los socios del RUT.
+- **Excepciones a la regla 3 de `CLAUDE.md`** (cambios fuera de `scripts/evaluacion/`, `docs/` y el informe con la etiqueta
+  `evaluacion-congelada` puesta): `scripts/evaluar_oe4.py` (socios del RUT, autorizada el 8 nov 2026) y el escáner de privacidad
+  con su lista blanca (commits 78890a2, 970102f y 98d194a, mantenidos con autorización del 8 nov 2026). Son herramientas de
+  evaluación y de privacidad; `src/` y el cuaderno no cambiaron.
 - **Pendiente:** el protocolo versión 2 en `docs/protocolo-medicion-tiempos.md` (con su registro de desviaciones), y la confirmación de
   la consulta de ética con la asesora.
 

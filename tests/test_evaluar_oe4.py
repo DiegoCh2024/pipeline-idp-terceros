@@ -54,6 +54,14 @@ def test_personas_de_resultado_une_representantes_y_socios():
     assert oe4.personas_de_resultado(resultado) == {"111", "222"}
 
 
+def test_los_socios_del_rut_se_cuentan_por_su_identificacion_sin_el_dv():
+    """El extractor del RUT entrega a los socios en `identificacion_raw` (número y, si es NIT, el DV pegado). La verdad lleva el
+    número sin el DV, como lo escribe una persona a partir de las casillas del RUT."""
+    resultado = {"socios": [{"identificacion_raw": "9001234567", "tipo_documento_codigo": "31"},     # NIT con DV
+                            {"identificacion_raw": "52123456", "tipo_documento_codigo": "13"}]}      # cédula, sin DV
+    assert oe4.personas_de_resultado(resultado) == {"900123456", "52123456"}
+
+
 def test_puntaje_sus():
     assert oe4.puntaje_sus([5, 1] * 5) == 100
     assert oe4.puntaje_sus([3] * 10) == 50

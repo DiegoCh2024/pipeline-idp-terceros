@@ -18,7 +18,13 @@ Reglas que mandan sobre todo lo demás:
 - [ ] Imprimir `5_hojas_de_asignacion/hojas_de_asignacion.html` (una hoja por sesión, sin espacio para nombres).
 - [ ] Preparar un sobre con un papel por cada código de sesión del kit (S01, S02…). El gestor saca uno al azar al empezar; **nadie anota
       quién recibió cuál**.
-- [ ] Copia de trabajo de la hoja de captura (`3_hoja_de_captura.xlsx`) y cronómetro con vueltas.
+- [ ] Copia de trabajo de la hoja de captura (`3_hoja_de_captura.xlsx`) y cronómetro con vueltas. La hoja ya trae la verdad de
+      referencia (`Documentos`, `Campos_verificados`, `Personas_verificadas`), llenada desde el kit con
+      `python scripts/evaluacion/verdad_desde_kit.py KIT --pdfs KIT/6_pdfs_por_doc_id`, y el esqueleto de `Digitacion_manual`.
+- [ ] **Digitacion_manual:** después de cada trámite manual, transcribir en `valor_digitado` lo que el gestor guardó en el
+      formulario (exportación o captura sin datos del gestor). Una celda vacía significa que el gestor dejó el campo vacío. El
+      esqueleto trae solo los campos que el gestor digita (dirección, ciudad, correo, teléfono, actividad y datos bancarios); si el
+      formulario no pide alguno, borrar su fila y anotarlo.
 - [ ] Equipo de la vía asistida con el navegador limpio: sin sesiones abiertas de otras cuentas y con la carpeta de descargas vacía.
 
 ## 2. Preparar Colab (una vez por sesión)

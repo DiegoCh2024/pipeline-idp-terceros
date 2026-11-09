@@ -27,6 +27,12 @@ documentos del informe salen de ahí: `python scripts/inventario_resumen.py`.
    anotadores (kappa de Cohen: `python scripts/evaluacion/acuerdo_anotadores.py`).
    Los documentos son datos de terceros: ver `docs/manejo-de-documentos-autorizados.md` (carpeta cifrada, enmascarado antes de Colab,
    y la sustitución sin pasar el documento por el prototipo).
+   **Reglas de escritura** (Tabla C1 de la tesis), más esta, fijada el 8 de noviembre de 2026, antes de abrir el conjunto:
+   - `camara_comercio_emisora` se escribe como la **ciudad que identifica a la cámara** («Bogotá», no «Cámara de Comercio de
+     Bogotá»). La regla no existía y el campo quedaba sin definir.
+   - El NIT de una persona natural es su número de cédula y puede tener menos de 9 dígitos; el validador lo acepta.
+   - Las identificaciones se escriben con los dígitos tal como aparecen: si la certificación bancaria pega el DV al NIT del
+     titular, el DV va incluido. Los socios del RUT se escriben sin el DV, que el RUT trae en una casilla aparte.
 3. Diligenciar la hoja `Parametros` de esa plantilla: `fecha_referencia` (la fecha de carga de los documentos), para que la
    vigencia no dependa del día en que se corra la evaluación.
 4. Dejar el código en el estado que se va a evaluar (todas las pruebas en verde, `python scripts/verificar_consistencia.py` sin
