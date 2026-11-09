@@ -155,6 +155,15 @@ def test_las_estadisticas_del_archivo_no_se_juntan_en_un_numero_largo():
     assert not any(esc.tipos_en_linea(l, LISTA_BLANCA) for l in lineas)
 
 
+def test_el_historial_no_usa_la_conversion_a_texto_de_git_para_los_word(repo):
+    """Git para Windows trae un atributo que convierte los .docx a texto en `git log -p` (astextplain). Ese texto trae los
+    códigos de campo sin filtrar; el Word se debe leer solo con `lineas_de_word`, no además como líneas del diff."""
+    (repo / ".gitattributes").write_text("*.docx diff=comotexto\n", encoding="utf-8")
+    _git(repo, "config", "diff.comotexto.textconv", "printf 'PAGEREF _Toc" + "242" + "739" + "129 \\n'; true")
+    _commit(repo, "informe/tesis.docx", _word())
+    assert not esc.escanear_historial(str(repo), LISTA_BLANCA)
+
+
 def test_las_figuras_del_informe_se_permiten_y_otras_imagenes_no(repo):
     png = bytes.fromhex("89504e470d0a1a0a") + b"\x00" * 16
     _commit(repo, "informe/figuras/figura1.png", png)

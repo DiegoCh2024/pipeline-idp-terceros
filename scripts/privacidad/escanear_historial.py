@@ -159,7 +159,9 @@ def _revisar_word(contenido, clave, lista_blanca, hallazgos, valores=None):
 
 def escanear_historial(ruta_repo, lista_blanca, valores=None):
     """Recorre TODOS los commits (git log -p --all) y devuelve {(commit, archivo, tipo): coincidencias}."""
-    comando = ["git", "-C", ruta_repo, "log", "-p", "--all", "--no-color", "-U0", "--format=@@commit %H"]
+    # --no-textconv: Git para Windows convierte los .docx a texto en el diff (astextplain), con los códigos de campo sin
+    # filtrar. Los Word del informe se leen aparte, con lineas_de_word.
+    comando = ["git", "-C", ruta_repo, "log", "-p", "--all", "--no-color", "--no-textconv", "-U0", "--format=@@commit %H"]
     proceso = subprocess.Popen(comando, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     hallazgos = Counter()
     commit, completo, archivo = None, None, None
