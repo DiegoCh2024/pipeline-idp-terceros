@@ -14,6 +14,11 @@ Reglas que mandan sobre todo lo demás:
 - [ ] En el repositorio: `python scripts/evaluacion/verificar_congelamiento.py` debe decir que el código coincide con la etiqueta.
 - [ ] El kit vale hasta la fecha de `registro_del_kit.json` (la cámara y la certificación tienen hasta 20 días al generarse y el
       prototipo las rechaza a los 30). **No medir en los últimos siete días del mes.**
+- [ ] La plataforma rechaza la fecha de un RUT de más de 30 días. El armador del kit acota la fecha del RUT para que eso no ocurra
+      dentro de la vigencia (`EDAD_MAXIMA_RUT_AL_GENERAR` en `scripts/evaluacion/armar_kit_medicion.py`). Un kit generado antes de
+      esa corrección no sirve para la vía manual.
+- [ ] Si un kit anterior ya se cargó en el ambiente de calidad, el kit nuevo se arma con `--excluir-nits` y el archivo
+      `nits_a_verificar.csv` del anterior, para que el control de duplicidad no convierta una creación en una actualización.
 - [ ] Los NIT de `4_verdad_y_manifiesto/nits_a_verificar.csv` se buscaron en la copia del maestro del ambiente de calidad y ninguno existe.
 - [ ] Imprimir `5_hojas_de_asignacion/hojas_de_asignacion.html` (una hoja por sesión, sin espacio para nombres).
 - [ ] Preparar un sobre con un papel por cada código de sesión del kit (S01, S02…). El gestor saca uno al azar al empezar; **nadie anota

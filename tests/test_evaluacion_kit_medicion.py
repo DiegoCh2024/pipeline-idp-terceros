@@ -216,3 +216,27 @@ def test_no_se_sobrescribe_un_kit_existente(armado):
     salida, _ = armado
     with pytest.raises(FileExistsError):
         kit.armar(salida, SEMILLA, HOY, excluidos_nit=frozenset())
+
+
+# ---------------------------------------------------------------------------------------------
+# Vigencia del RUT en la plataforma y NIT ya usados (carga técnica del 14 y 15 de noviembre de 2026)
+# ---------------------------------------------------------------------------------------------
+
+def test_ningun_rut_supera_los_29_dias_el_ultimo_dia_de_vigencia_del_kit(armado):
+    """La plataforma rechazó la fecha de los RUT de 32 días o más y aceptó los de hasta 29. El kit vale VIGENCIA_DIAS."""
+    salida, _ = armado
+    with open(os.path.join(salida, "4_verdad_y_manifiesto", "verdad_kit.json"), encoding="utf-8") as f:
+        verdad = json.load(f)
+    edades = [(HOY - datetime.strptime(v["fecha_rut"], "%d-%m-%Y")).days for v in verdad.values()]
+    assert min(edades) >= 0 and max(edades) + kit.VIGENCIA_DIAS <= 29
+    assert len(set(edades)) > 5, "las fechas siguen variando entre terceros"
+
+
+def test_los_nit_de_un_kit_anterior_se_pueden_excluir(armado, tmp_path):
+    salida, _ = armado
+    anteriores = kit.leer_nits([os.path.join(salida, "4_verdad_y_manifiesto", "nits_a_verificar.csv")])
+    assert len(anteriores) == 80 and all(n.isdigit() for n in anteriores)
+    otro = tmp_path / "otro_kit"
+    kit.armar(str(otro), SEMILLA, HOY, excluidos_nit=frozenset(anteriores))
+    nuevos = kit.leer_nits([str(otro / "4_verdad_y_manifiesto" / "nits_a_verificar.csv")])
+    assert len(nuevos) == 80 and not (nuevos & anteriores)

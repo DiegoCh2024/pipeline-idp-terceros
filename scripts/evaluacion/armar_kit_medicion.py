@@ -19,10 +19,11 @@ Diseño (docs/protocolo-medicion-tiempos.md):
   - códigos de tercero únicos en todo el kit (MED-001…) y ningún NIT del piloto ni de la familiarización.
 
 Los documentos fechan la cámara y la certificación hasta 20 días antes de la generación, y el prototipo las rechaza a los 30: sirven
-10 días. Todo es sintético: las hojas no traen ningún dato real.
+10 días. El RUT se fecha como máximo 19 días antes, porque la plataforma rechaza la fecha de un RUT de más de 30 días. Todo es
+sintético: las hojas no traen ningún dato real.
 
 Uso:
-    python scripts/evaluacion/armar_kit_medicion.py SALIDA [--semilla 3101] [--hoy AAAA-MM-DD]
+    python scripts/evaluacion/armar_kit_medicion.py SALIDA [--semilla 3101] [--hoy AAAA-MM-DD] [--excluir-nits CSV ...]
 No sobrescribe una carpeta que ya tiene archivos.
 """
 import argparse
@@ -49,11 +50,33 @@ PILOTO = ((101, "juridica", 40), (102, "natural", 10), (201, "juridica", 2), (20
 # deja un M y un A en cada estrato, y cada sesión tiene dos de cada una
 PATRONES = (("M", "M", "A", "A"), ("M", "A", "M", "A"), ("M", "A", "A", "M"))
 VIGENCIA_DIAS = 10
+# La plataforma (ambiente de calidad) rechaza la fecha de un RUT de más de 30 días: en la carga técnica del 14 y 15 de noviembre de
+# 2026 aceptó los de hasta 29 días y rechazó los de 32 o más. El generador fecha el RUT hasta 60 días atrás, así que el kit la
+# acota para que el último día de vigencia ningún RUT pase de 29 días.
+EDAD_MAXIMA_RUT_EN_LA_PLATAFORMA = 29
+EDAD_MAXIMA_RUT_AL_GENERAR = EDAD_MAXIMA_RUT_EN_LA_PLATAFORMA - VIGENCIA_DIAS
 
 
 def _gen():
     import generar_documentos_sinteticos as gen
     return gen
+
+
+def _tercero(gen, rng, indice, hoy, tipo):
+    """Un tercero del generador, con la fecha del RUT acotada a lo que acepta la plataforma durante la vigencia del kit."""
+    t = gen.crear_tercero(rng, indice, hoy, tipo)
+    edad = (hoy - t["fecha_rut"]).days
+    t["fecha_rut"] = hoy - timedelta(days=edad % (EDAD_MAXIMA_RUT_AL_GENERAR + 1))
+    return t
+
+
+def leer_nits(rutas):
+    """Los NIT de uno o varios archivos `nits_a_verificar.csv` de kits anteriores (una columna `nit`)."""
+    nits = set()
+    for ruta in rutas:
+        with open(ruta, encoding="utf-8", newline="") as f:
+            nits |= {fila["nit"].strip() for fila in csv.DictReader(f) if (fila.get("nit") or "").strip()}
+    return nits
 
 
 def _personas(t):
@@ -134,12 +157,12 @@ def elegir_terceros(semilla, hoy, n_pares, excluidos_nit=frozenset()):
         if indice > 50000:
             raise RuntimeError("No se pudieron reunir terceros suficientes para los cuatro estratos.")
         if len(naturales) < 4 * n_pares:
-            t = gen.crear_tercero(rng, indice, hoy, "natural")
+            t = _tercero(gen, rng, indice, hoy, "natural")
             if t["nit"] not in vistos:
                 vistos.add(t["nit"])
                 naturales.append(t)
         if len(pocas) < 2 * n_pares or len(muchas) < 2 * n_pares:
-            t = gen.crear_tercero(rng, indice, hoy, "juridica")
+            t = _tercero(gen, rng, indice, hoy, "juridica")
             if t["nit"] in vistos:
                 continue
             p = _personas(t)
@@ -233,6 +256,7 @@ def _leeme(hoy, valido_hasta, semilla):
         "MEDICIÓN DE TIEMPOS, vía manual frente a vía asistida. Documentos sintéticos del generador actual (texto plano).",
         f"Semilla del kit: {semilla}. Generado el {hoy:%Y-%m-%d}; válido hasta el {valido_hasta:%Y-%m-%d} (la cámara y la certificación "
         "tienen hasta 20 días al generarse y el prototipo las rechaza a los 30: medir dentro de los 10 días siguientes).",
+        f"El RUT tiene como máximo {EDAD_MAXIMA_RUT_AL_GENERAR} días al generarse: la plataforma rechaza la fecha de un RUT de más de 30 días.",
         "Evitar los últimos siete días del mes: ahí se concentra la carga de gestión interna y la presión del cierre alteraría los tiempos.",
         "En Parametros, fecha_referencia = la fecha de la sesión.",
         "Antes de cargar en calidad: buscar cada NIT de 4_verdad_y_manifiesto/nits_a_verificar.csv en la copia del maestro; ninguno debe existir.",
@@ -327,12 +351,14 @@ def _hojas_html(ruta, asign, codigos):
         f.write(html)
 
 
-def armar(salida, semilla, hoy, n_sesiones=10, excluidos_nit=None):
-    """Escribe el kit completo en `salida` (que no debe tener archivos) y devuelve su registro."""
+def armar(salida, semilla, hoy, n_sesiones=10, excluidos_nit=None, excluidos_adicionales=frozenset()):
+    """Escribe el kit completo en `salida` (que no debe tener archivos) y devuelve su registro.
+
+    `excluidos_adicionales`: NIT de kits anteriores que ya se cargaron en el ambiente de calidad; se suman a los del piloto."""
     if os.path.exists(salida) and os.listdir(salida):
         raise FileExistsError(f"{salida} ya tiene archivos: el kit no se sobrescribe.")
     os.makedirs(salida, exist_ok=True)
-    excluidos = nit_del_piloto(hoy) if excluidos_nit is None else set(excluidos_nit)
+    excluidos = (nit_del_piloto(hoy) if excluidos_nit is None else set(excluidos_nit)) | set(excluidos_adicionales)
     asign = asignar(semilla, n_sesiones)
     pares_terceros = elegir_terceros(semilla, hoy, n_sesiones, frozenset(excluidos))
     codigos, verdad, manifiesto = _escribir_documentos(salida, asign, pares_terceros, hoy, semilla)
@@ -356,7 +382,9 @@ def armar(salida, semilla, hoy, n_sesiones=10, excluidos_nit=None):
     registro = {"semilla": semilla, "fecha_generacion": f"{hoy:%Y-%m-%d}", "valido_hasta": f"{valido_hasta:%Y-%m-%d}",
                 "pares": len(asign["pares"]), "sesiones": len(asign["sesiones"]), "terceros": len(verdad),
                 "archivos": len(manifiesto), "nit_excluidos": len(excluidos),
-                "excluye_semillas": [s for s, _, _ in PILOTO] if excluidos_nit is None else "indicados por quien llama"}
+                "excluye_semillas": [s for s, _, _ in PILOTO] if excluidos_nit is None else "indicados por quien llama",
+                "nit_de_kits_anteriores_excluidos": len(set(excluidos_adicionales)),
+                "edad_maxima_del_rut_al_generar_dias": EDAD_MAXIMA_RUT_AL_GENERAR}
     with open(os.path.join(salida, "registro_del_kit.json"), "w", encoding="utf-8") as f:
         json.dump(registro, f, ensure_ascii=False, indent=1)
     return registro
@@ -367,10 +395,12 @@ def main(argv=None):
     ap.add_argument("salida")
     ap.add_argument("--semilla", type=int, default=3101)
     ap.add_argument("--hoy", default=None, help="AAAA-MM-DD; por defecto, hoy")
+    ap.add_argument("--excluir-nits", nargs="*", default=[], metavar="CSV",
+                    help="nits_a_verificar.csv de kits anteriores ya cargados en calidad: ninguno de sus NIT se repite")
     args = ap.parse_args(argv)
     hoy = datetime.strptime(args.hoy, "%Y-%m-%d") if args.hoy else datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
     try:
-        r = armar(args.salida, args.semilla, hoy)
+        r = armar(args.salida, args.semilla, hoy, excluidos_adicionales=frozenset(leer_nits(args.excluir_nits)))
     except FileExistsError as e:
         print(e, file=sys.stderr)
         return 2

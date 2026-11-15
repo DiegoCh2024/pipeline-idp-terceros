@@ -166,6 +166,11 @@ en la evaluación se reporta la distribución de la confianza y no se cambia el 
   personas: la correspondencia entre la verdad y los campos es exacta. El resultado no mide exactitud (los sintéticos imitan lo que
   leen los extractores). La revisión fijó la regla de escritura de la cámara emisora y corrigió dos defectos de las herramientas: el
   validador rechazaba el NIT de 8 dígitos de una persona natural y `evaluar_oe4.py` no contaba a los socios del RUT.
+- **Kit del 15 de noviembre de 2026 (semilla 3103):** una carga técnica del kit anterior en el ambiente de calidad mostró que la
+  plataforma rechaza la fecha de un RUT de más de 30 días, y el generador lo fechaba hasta 60 días atrás. El armador acota ahora la
+  fecha del RUT a la vigencia del kit y admite `--excluir-nits` para no repetir los NIT de un kit ya cargado. La misma carga mostró
+  que el formulario de la plataforma no tiene sección de socios. **A esa fecha no hay ninguna medición con gestores:** los tiempos
+  de esa carga son de un modelo de referencia y de una ejecución automática, y no se usan como vía manual ni asistida.
 - **Excepciones a la regla 3 de `CLAUDE.md`** (cambios fuera de `scripts/evaluacion/`, `docs/` y el informe con la etiqueta
   `evaluacion-congelada` puesta): `scripts/evaluar_oe4.py` (socios del RUT, autorizada el 8 nov 2026) y el escáner de privacidad
   con su lista blanca (commits 78890a2, 970102f y 98d194a, mantenidos con autorización del 8 nov 2026). Son herramientas de
