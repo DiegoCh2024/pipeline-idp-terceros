@@ -37,6 +37,21 @@ Por tipo de persona (descriptivo): juridica, 5 pares, mediana de la diferencia 2
 - Medianas por trámite: secciones con soporte documental, 4,18 min; secciones sin soporte, 0,98 min; carga de documentos, 0,71 min; total, 5,97 min.
 - Las secciones con soporte documental ocupan una mediana del 71 % del tiempo del trámite manual: es la parte que el prototipo puede tocar.
 
+### Vía manual por grupo de secciones (minutos)
+
+| Grupo de secciones | Trámites | Mediana | Mínimo | Máximo |
+|---|---|---|---|---|
+| Información básica | 10 | 1,40 | 1,20 | 1,68 |
+| Información fiscal y tributaria | 10 | 1,04 | 0,78 | 2,32 |
+| Información bancaria | 7 | 0,61 | 0,45 | 0,65 |
+| Representantes, junta directiva y socios | 5 | 1,35 | 1,27 | 1,73 |
+| Correcciones por devolución | 4 | 0,40 | 0,36 | 0,49 |
+| Secciones sin soporte documental | 10 | 0,98 | 0,54 | 1,40 |
+| Carga de documentos | 10 | 0,71 | 0,17 | 0,87 |
+| Total del trámite | 10 | 5,97 | 3,38 | 7,40 |
+
+Un grupo con un solo trámite no se muestra.
+
 ## Qué se puede decir y qué no
 
 - Se puede decir: en el piloto, con documentos sintéticos y en condiciones controladas, la vía asistida tomó menos tiempo que la manual en los pares válidos, y la diferencia observada es la que se informa arriba.

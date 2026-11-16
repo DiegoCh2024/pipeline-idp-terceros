@@ -76,6 +76,46 @@ def _composicion_manual(secciones):
             "mediana_de_la_proporcion_con_soporte": median(proporcion)}
 
 
+ORDEN_DE_GRUPOS = ["Información básica", "Información fiscal y tributaria", "Información bancaria",
+                   "Representantes, junta directiva y socios", "Correcciones por devolución", "Secciones sin soporte documental",
+                   "Carga de documentos", "Total del trámite"]
+
+
+def _grupo(seccion, clase):
+    s = str(seccion or "").lower()
+    if "devoluci" in s:
+        return "Correcciones por devolución"
+    if clase == "aparte":
+        return "Carga de documentos"
+    if clase == "no":
+        return "Secciones sin soporte documental"
+    if "bancari" in s:
+        return "Información bancaria"
+    if "fiscal" in s or "tributari" in s:
+        return "Información fiscal y tributaria"
+    if "representante" in s or "junta" in s or "socio" in s:
+        return "Representantes, junta directiva y socios"
+    return "Información básica"
+
+
+def _secciones_manual(secciones):
+    """Minutos de la vía manual por grupo de secciones: trámites, mediana y rango. Un grupo con un solo trámite no se publica."""
+    por_grupo = defaultdict(lambda: defaultdict(float))
+    for f in secciones:
+        clase = str(f.get("con_soporte_documental") or "").strip().lower().replace("sí", "si")
+        if f.get("par") and f.get("segundos") is not None and clase in ("si", "no", "aparte"):
+            minutos = float(f["segundos"]) / 60
+            por_grupo[_grupo(f.get("seccion"), clase)][str(f["par"])] += minutos
+            por_grupo["Total del trámite"][str(f["par"])] += minutos
+    salida = []
+    for grupo in ORDEN_DE_GRUPOS:
+        valores = list(por_grupo.get(grupo, {}).values())
+        if len(valores) >= 2:
+            salida.append({"grupo": grupo, "tramites": len(valores), "mediana_min": median(valores),
+                           "minimo_min": min(valores), "maximo_min": max(valores)})
+    return salida
+
+
 def resumir(datos, delta, remuestreos=at.REMUESTREOS):
     tiempos, secciones = datos["Tiempos"], datos["Secciones_manual"]
     fuera = at.excluidos(tiempos)
@@ -116,6 +156,7 @@ def resumir(datos, delta, remuestreos=at.REMUESTREOS):
         "por_tipo_de_persona": {p: {"pares": len(d), "mediana_diferencia_min": median(d)} for p, d in sorted(por_persona.items()) if p},
         "tramites_manuales_con_reproceso": len(reprocesos),
         "composicion_manual": _composicion_manual(secciones),
+        "secciones_manual": _secciones_manual(secciones),
     }
 
 
@@ -184,6 +225,12 @@ def informe_md(r):
               f"{_p(c['mediana_total_min'])} min.",
               f"- Las secciones con soporte documental ocupan una mediana del {_p(100 * c['mediana_de_la_proporcion_con_soporte'], 0)} % "
               "del tiempo del trámite manual: es la parte que el prototipo puede tocar.", ""]
+    if r.get("secciones_manual"):
+        s += ["### Vía manual por grupo de secciones (minutos)", "",
+              "| Grupo de secciones | Trámites | Mediana | Mínimo | Máximo |", "|---|---|---|---|---|"]
+        s += [f"| {g['grupo']} | {g['tramites']} | {_p(g['mediana_min'])} | {_p(g['minimo_min'])} | {_p(g['maximo_min'])} |"
+              for g in r["secciones_manual"]]
+        s += ["", "Un grupo con un solo trámite no se muestra.", ""]
     s += ["## Qué se puede decir y qué no", "",
           "- Se puede decir: en el piloto, con documentos sintéticos y en condiciones controladas, la vía asistida tomó menos tiempo "
           "que la manual en los pares válidos, y la diferencia observada es la que se informa arriba.",

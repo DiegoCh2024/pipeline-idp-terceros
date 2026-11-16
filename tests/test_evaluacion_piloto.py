@@ -139,3 +139,23 @@ def test_el_informe_es_exploratorio_y_no_lista_pares_ni_puestos(tmp_path):
 def test_delta_sale_del_inventario():
     rp = _resumir()
     assert rp.delta_del_inventario() == 2
+
+
+def test_el_resumen_trae_el_tiempo_manual_por_grupo_de_secciones_sin_celdas_de_un_solo_tramite(tmp_path):
+    rp = _resumir()
+    r = rp.resumir(rp.leer(_libro(tmp_path)), delta=2.0, remuestreos=100)
+    grupos = {g["grupo"]: g for g in r["secciones_manual"]}
+    assert grupos["Información básica"]["tramites"] == 10
+    assert grupos["Secciones sin soporte documental"]["mediana_min"] == 0.5 and grupos["Carga de documentos"]["tramites"] == 10
+    assert grupos["Correcciones por devolución"]["tramites"] == 2 and grupos["Correcciones por devolución"]["mediana_min"] == 0.5
+    assert grupos["Total del trámite"]["tramites"] == 10
+    assert all(g["tramites"] >= 2 for g in r["secciones_manual"]), "un grupo con un solo trámite no se publica"
+    texto = rp.informe_md(r)
+    assert "Información básica" in texto and "Correcciones por devolución" in texto
+
+
+def test_un_grupo_de_secciones_con_un_solo_tramite_se_omite(tmp_path):
+    rp = _resumir()
+    r = rp.resumir(rp.leer(_libro(tmp_path, reprocesos=(2,))), delta=2.0, remuestreos=100)
+    assert "Correcciones por devolución" not in {g["grupo"] for g in r["secciones_manual"]}
+    assert r["tramites_manuales_con_reproceso"] == 1
