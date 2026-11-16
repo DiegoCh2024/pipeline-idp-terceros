@@ -1,0 +1,112 @@
+# Guía para evaluar la exactitud con el conjunto de prueba sin revelar ningún dato
+
+Complementa `docs/protocolo-evaluacion.md` y `docs/manejo-de-documentos-autorizados.md`. La usa el autor, en su equipo. Toda la
+cadena de comandos se ensayó con documentos sintéticos el 15 de noviembre de 2026.
+
+**Principio.** La organización y la asesora no permiten revelar ni publicar información de empresas o personas. La evaluación no lo
+necesita: corre entera en el equipo del autor y de ella solo salen cifras agregadas.
+
+| | Qué es | Dónde queda |
+|---|---|---|
+| Nunca sale del equipo | Los documentos, la hoja con el valor correcto de cada campo, lo que extrae el prototipo, lo digitado en el sistema | Carpeta cifrada `../privado/`, fuera del repositorio y de OneDrive, Drive o similares |
+| Va al repositorio y a la tesis | Precision, Recall, F1, CER y WER por campo y por tipo de documento; conteos; códigos de documento (D101); la constancia de que la autorización existe | `resultados/`, `docs/inventario.yaml`, el informe |
+| Lo que recibe el asistente de programación | Códigos de documento y resultados agregados | Nunca un documento, la hoja de verificación ni un JSON de extracción |
+
+El informe de la evaluación no imprime valores ni códigos de documento: de un error dice el tipo de documento, el campo y la clase
+de error. Tampoco van a la tesis imágenes ni fragmentos de un documento real.
+
+## 1. Elegir los documentos (antes de mirar qué extrae el prototipo)
+
+- Solo documentos que **nunca** pasaron por el prototipo. Los que se usaron para escribir o corregir reglas son del conjunto de
+  desarrollo.
+- De cada tipo (RUT, certificado de cámara, certificación bancaria), personas naturales y jurídicas, y bancos y cámaras variados.
+  El protocolo de evaluación fija el tamaño deseable; si hay más documentos de los que se alcanza a etiquetar, se eligen **al
+  azar con una semilla anotada**, no a ojo. Con los documentos de un tipo numerados de 1 a N, para elegir K:
+
+  ```bash
+  python -c "import random; print(sorted(random.Random(2026).sample(range(1, N + 1), K)))"
+  ```
+
+  (reemplazar `N` y `K` por los números; anotar la semilla y el resultado en el registro de custodia).
+- Un documento vencido sirve: la vigencia se evalúa contra `fecha_referencia`, y el prototipo extrae los campos aunque lo rechace
+  por vigencia.
+- Los escaneados entran como estrato aparte (`formato: escaneado`). Las fotografías no se evalúan.
+
+## 2. Guardar y nombrar
+
+1. Copiar los elegidos a `../privado/originales/`, con el código como nombre: `D101.pdf`, `D102.pdf`… Nunca el NIT ni el nombre.
+2. Comprobar la carpeta:
+
+   ```bash
+   python scripts/privacidad/revisar_carpeta_de_originales.py ../privado/originales
+   ```
+
+## 3. Registrar en el inventario (sin ningún dato real)
+
+En `docs/inventario.yaml`, una entrada por documento. Las tres filas de ejemplo (D001 a D003) se borran.
+
+```yaml
+  - id: D101
+    tipo: rut              # rut | cc | cb
+    origen: real
+    formato: nativo        # nativo (PDF con texto) | escaneado
+    emisor: null           # banco o cámara de comercio; vacío para el RUT
+    tipo_persona: juridica # natural | juridica
+    vigencia_a_la_carga: vigente
+    conjunto: reservado
+    motivo_regla_nueva: no
+    commit_regla: null
+```
+
+Conviene registrar también los documentos de desarrollo (`conjunto: desarrollo`), con su emisor: el informe usa esa lista para
+decir si un error viene de una plantilla que el prototipo no conocía.
+
+## 4. Preparar y transcribir la verdad de referencia
+
+```bash
+python scripts/evaluacion/preparar_verificacion.py ../privado/verificacion.xlsx --conjunto reservado --fecha-referencia AAAA-MM-DD
+```
+
+- En la hoja `Campos_verificados`, transcribir cada valor **leyéndolo del documento**, nunca de lo que extrae el prototipo, y
+  poner `verificado`; si el documento no trae el campo, dejar el valor vacío y poner `ausente`.
+- Reglas de escritura: las de la Tabla C1 de la tesis y las de `docs/protocolo-evaluacion.md` (la cámara emisora es la ciudad;
+  el NIT de una persona natural es su cédula; las identificaciones, con los dígitos tal como aparecen).
+- En `Personas_verificadas`, la identificación de todos los representantes y socios que trae cada documento.
+- Revisar la hoja:
+
+  ```bash
+  python scripts/evaluacion/validar_verificacion.py ../privado/verificacion.xlsx --inventario docs/inventario.yaml
+  ```
+
+- Si una segunda persona autorizada puede transcribir una muestra por su cuenta, se mide el acuerdo:
+
+  ```bash
+  python scripts/evaluacion/acuerdo_anotadores.py transcripciones ../privado/persona_a.xlsx ../privado/persona_b.xlsx
+  ```
+
+## 5. Lo que se digitó a mano (para comparar con el procesamiento manual)
+
+En la hoja `Digitacion_manual` va lo que quedó digitado en el sistema para esos mismos documentos: `doc_id`, `campo` y
+`valor_digitado`, con los mismos nombres de campo de `Campos_verificados`. Si el dato del sistema se actualizó después del documento,
+no es un error de digitación: ese campo se deja fuera y se anota. Esta hoja tampoco sale del equipo.
+
+## 6. Extraer y evaluar, en el equipo del autor (no en Colab)
+
+```bash
+python scripts/evaluacion/verificar_congelamiento.py
+python scripts/evaluar_oe4.py extraer ../privado/verificacion.xlsx ../privado/originales ../privado/json
+python scripts/evaluacion/evaluar_extraccion.py ../privado/verificacion.xlsx ../privado/json
+```
+
+- El primero confirma que el código es el de la etiqueta `evaluacion-congelada`. El segundo corre los extractores con Tesseract y
+  poppler reales y deja un JSON por documento y `entorno.json` en `../privado/json`. El tercero escribe
+  `resultados/oe4_extraccion.md`, que es lo único que se versiona y se comparte.
+- **No se corrige nada después de ver el resultado.** Si el prototipo falla con un banco o una cámara que no conocía, el fallo se
+  reporta. Si se descubre un error de transcripción, se corrige la etiqueta, se anota y se vuelve a correr la evaluación, sin tocar
+  el código.
+
+## 7. Al terminar
+
+- Correr `python scripts/privacidad/escanear_historial.py --arbol` antes de cada commit.
+- Borrar los originales, la hoja de verificación y los JSON cuando la tesis esté sustentada, y dejar constancia de la fecha en el
+  registro de custodia (Apéndice D de la tesis).
