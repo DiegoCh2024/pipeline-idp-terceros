@@ -95,6 +95,10 @@ trámite se marca incompleto.
 - Sin ayuda: el observador no responde preguntas sobre el contenido de los documentos.
 - Respetar la secuencia de la hoja de asignación (MA o AM) y el gemelo de cada vía.
 - Al menos cinco minutos de pausa entre los dos trámites de un par. Sesiones de ocho trámites como máximo.
+- **Kit de una sola sesión por gestor** (`--gestores 4`: cuatro sesiones de 10 pares, 20 trámites cada una). Se usa cuando los
+  gestores solo tienen un día. Pasa de los ocho trámites del protocolo y se declara como desviación. Hacer una pausa de 15 minutos
+  después del quinto par (marcada como PAUSA en la hoja de asignación) y anotar su duración en `interrupciones_min` del trámite
+  siguiente. La posición del trámite en la sesión, que ya trae la hoja, permite ver el efecto de la fatiga.
 - Cada interrupción se anota solo con su duración y su causa, nunca con la hora.
 - Un par que se aparte de la asignación o deba excluirse se anota en `observaciones` con la palabra «excluido» y el motivo.
 - Capturas de pantalla solo si no muestran nada de la persona; sin grabación de pantalla, voz ni imagen.

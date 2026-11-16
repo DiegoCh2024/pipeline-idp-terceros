@@ -24,6 +24,7 @@ sintético: las hojas no traen ningún dato real.
 
 Uso:
     python scripts/evaluacion/armar_kit_medicion.py SALIDA [--semilla 3101] [--hoy AAAA-MM-DD] [--excluir-nits CSV ...]
+        [--gestores 4]    # una sola sesión por gestor
 No sobrescribe una carpeta que ya tiene archivos.
 """
 import argparse
@@ -123,6 +124,83 @@ def asignar(semilla, n_sesiones=10):
             gem = {"manual": manual, "asistida": asistido}
             items.append({"par": par, "estrato": e, "secuencia": secuencia, "primera_via": primera, "segunda_via": segunda,
                           "gemelo_primera_via": gem[primera], "gemelo_segunda_via": gem[segunda]})
+        rng.shuffle(items)
+        for posicion, item in enumerate(items, start=1):
+            item["posicion"] = posicion
+        sesiones.append({"codigo": f"S{k + 1:02d}", "pares": items})
+    return {"pares": pares, "sesiones": sesiones}
+
+
+def asignar_por_gestor(semilla, n_gestores=4, pares_por_estrato=10):
+    """Una sola sesión por gestor (S01…), con pares_por_estrato × 4 / n_gestores pares cada una.
+
+    Cada sesión trae 2 o 3 pares de cada estrato (las de 3 rotan entre sesiones para que cada estrato sume pares_por_estrato),
+    la mitad de sus pares con la vía manual primero y la otra mitad con la asistida primero, y en cada estrato también la
+    mitad y la mitad, con el gemelo de cada vía repartido por igual. Pensada para 4 gestores y 10 pares por estrato."""
+    total = pares_por_estrato * len(ESTRATOS)
+    if total % n_gestores or (total // n_gestores) % 2 or pares_por_estrato % 2:
+        raise ValueError("Con esos números no se pueden balancear las vías por sesión y por estrato.")
+    por_sesion = total // n_gestores
+    base, extra = divmod(pares_por_estrato, n_gestores)            # 10 pares, 4 gestores: 2 por sesión y 2 sesiones con uno más
+    rng = random.Random(f"asignar-por-gestor-{semilla}")
+
+    # Cuántos pares de cada estrato van a cada sesión (filas: sesiones; columnas: estratos), con las filas sumando por_sesion
+    for _ in range(10000):
+        conteo = []
+        columnas_con_extra = {e: 0 for e in ESTRATOS}
+        for _s in range(n_gestores):
+            elegibles = [e for e in ESTRATOS if columnas_con_extra[e] < extra]
+            rng.shuffle(elegibles)
+            con_extra = set(elegibles[: por_sesion - base * len(ESTRATOS)])
+            for e in con_extra:
+                columnas_con_extra[e] += 1
+            conteo.append({e: base + (1 if e in con_extra else 0) for e in ESTRATOS})
+        if all(sum(c.values()) == por_sesion for c in conteo) and all(v == extra for v in columnas_con_extra.values()):
+            break
+    else:
+        raise RuntimeError("No se encontró un reparto de estratos por sesión.")
+
+    # Cuántos de esos pares empiezan por la vía manual: la mitad en cada sesión y en cada estrato. En una celda impar, el par
+    # sobrante va a una vía u otra de modo que filas y columnas sumen la mitad.
+    for _ in range(10000):
+        manual_primero = []
+        for c in conteo:
+            fila = {e: n // 2 for e, n in c.items()}
+            impares = [e for e, n in c.items() if n % 2]
+            rng.shuffle(impares)
+            for e in impares[: len(impares) // 2]:
+                fila[e] += 1
+            manual_primero.append(fila)
+        if all(sum(f[e] for f in manual_primero) == pares_por_estrato // 2 for e in ESTRATOS):
+            break
+    else:
+        raise RuntimeError("No se encontró un reparto balanceado del orden de las vías.")
+
+    pares, ids = [], {}
+    for e in ESTRATOS:
+        gemelos = ["a"] * (pares_por_estrato // 2) + ["b"] * (pares_por_estrato // 2)
+        rng.shuffle(gemelos)
+        ids[e] = []
+        for g in gemelos:
+            pares.append({"par": f"PAR-{len(pares) + 1:02d}", "estrato": e, "gemelo_manual": g})
+            ids[e].append(pares[-1]["par"])
+        rng.shuffle(ids[e])
+    gemelo_manual = {p["par"]: p["gemelo_manual"] for p in pares}
+
+    sesiones = []
+    for k in range(n_gestores):
+        items = []
+        for e in ESTRATOS:
+            secuencias = ["MA"] * manual_primero[k][e] + ["AM"] * (conteo[k][e] - manual_primero[k][e])
+            rng.shuffle(secuencias)
+            for secuencia in secuencias:
+                par = ids[e].pop()
+                manual = gemelo_manual[par]
+                asistido = "b" if manual == "a" else "a"
+                primera, segunda = ("manual", "asistida") if secuencia == "MA" else ("asistida", "manual")
+                gem = {"manual": manual, "asistida": asistido}
+                items.append({"par": par, "estrato": e, "secuencia": secuencia, "primera_via": primera, "segunda_via": segunda,
+                              "gemelo_primera_via": gem[primera], "gemelo_segunda_via": gem[segunda]})
         rng.shuffle(items)
         for posicion, item in enumerate(items, start=1):
             item["posicion"] = posicion
@@ -251,8 +329,10 @@ COLUMNAS_SECCIONES = ["par", "codigo_sesion", "estrato", "gemelo", "via", "orden
                       "con_soporte_documental"]
 
 
-def _leeme(hoy, valido_hasta, semilla):
-    return [
+def _leeme(hoy, valido_hasta, semilla, asign=None):
+    n = len(asign["sesiones"]) if asign else 10
+    tramites = 2 * len(asign["sesiones"][0]["pares"]) if asign else 8
+    lineas = [
         "MEDICIÓN DE TIEMPOS, vía manual frente a vía asistida. Documentos sintéticos del generador actual (texto plano).",
         f"Semilla del kit: {semilla}. Generado el {hoy:%Y-%m-%d}; válido hasta el {valido_hasta:%Y-%m-%d} (la cámara y la certificación "
         "tienen hasta 20 días al generarse y el prototipo las rechaza a los 30: medir dentro de los 10 días siguientes).",
@@ -261,7 +341,7 @@ def _leeme(hoy, valido_hasta, semilla):
         "En Parametros, fecha_referencia = la fecha de la sesión.",
         "Antes de cargar en calidad: buscar cada NIT de 4_verdad_y_manifiesto/nits_a_verificar.csv en la copia del maestro; ninguno debe existir.",
         "Los documentos son sintéticos y tienen una leyenda de «sin valor legal» al pie. Con texto plano, el tiempo manual puede salir menor que el real.",
-        "codigo_sesion (S01 a S10): lo saca el gestor al azar al empezar y solo une sus trámites de esa sesión. Nadie anota quién recibió cuál.",
+        f"codigo_sesion (S01 a S{n:02d}): lo saca el gestor al azar al empezar y solo une sus trámites de esa sesión. Nadie anota quién recibió cuál.",
         "Ninguna hoja lleva nombres, cargos ni horas del día: solo duraciones en minutos.",
         "Tiempos_detalle ya trae una fila por trámite, con el par, el gemelo, la vía y el orden (1 si esa vía se hace primero, 2 si segundo). "
         "Solo se llenan los tiempos y las observaciones.",
@@ -272,9 +352,15 @@ def _leeme(hoy, valido_hasta, semilla):
         "el trámite se marca incompleto (incompleto_si_no = sí) y no entra al análisis.",
         "Un par que se aparte de la asignación o que deba excluirse se anota en observaciones con la palabra «excluido» y el motivo.",
         "Secciones sin soporte documental: ver la hoja Ficha_proveedor_exento. Se hace igual en todos los trámites y se reporta aparte.",
-        "Dejar al menos cinco minutos entre los dos trámites de un par. Sesiones de 8 trámites.",
+        f"Dejar al menos cinco minutos entre los dos trámites de un par. Sesiones de {tramites} trámites.",
         "Al terminar: python scripts/evaluacion/preparar_tiempos.py, luego analizar_tiempos.py. No compartir el libro con las horas o los apuntes.",
     ]
+    if tramites > 8:
+        lineas.append(f"Una sola sesión de {tramites} trámites por gestor: más que los 8 del protocolo, por la disponibilidad de los "
+                      "gestores. Hacer una pausa de 15 minutos después del par en la posición {mitad} (marcada como PAUSA en la hoja "
+                      "de asignación) y anotarla; la posición del trámite en la sesión permite ver el efecto de la fatiga. Es una "
+                      "desviación del protocolo y se declara.".replace("{mitad}", str(tramites // 4)))
+    return lineas
 
 
 def _hoja_con_encabezado(wb, titulo, columnas, indice=None, ancho=18):
@@ -294,7 +380,7 @@ def _hoja_de_captura(ruta, asign, codigos, hoy, valido_hasta, semilla):
     _cargar_oe4().crear_plantilla(ruta)
     wb = load_workbook(ruta)
     ws = _hoja_con_encabezado(wb, "Leeme", ["Instrucciones"], 0, 140)
-    for linea in _leeme(hoy, valido_hasta, semilla):
+    for linea in _leeme(hoy, valido_hasta, semilla, asign):
         ws.append([linea])
         ws.cell(ws.max_row, 1).alignment = Alignment(wrap_text=True)
     ws = _hoja_con_encabezado(wb, "Asignacion", ["codigo_sesion", "posicion_del_par", "par", "estrato", "secuencia", "primera_via",
@@ -333,12 +419,16 @@ def _hojas_html(ruta, asign, codigos):
     filas = []
     for s in asign["sesiones"]:
         cuerpo = []
+        mitad = len(s["pares"]) // 2 if len(s["pares"]) > 4 else None
         for p in sorted(s["pares"], key=lambda x: x["posicion"]):
             carpeta = f"1_documentos/{p['par']}_{p['estrato']}"
             cuerpo.append(
                 "<tr><td>%d</td><td>%s</td><td>%s</td><td>%s</td><td>%s (gemelo %s)</td><td>%s (gemelo %s)</td><td>%s</td></tr>"
                 % (p["posicion"], p["par"], p["estrato"], p["secuencia"], p["primera_via"], p["gemelo_primera_via"], p["segunda_via"],
                    p["gemelo_segunda_via"], carpeta))
+            if p["posicion"] == mitad:
+                cuerpo.append('<tr><td colspan="7" style="text-align:center;font-weight:bold">PAUSA de 15 minutos '
+                              '(anotarla en observaciones)</td></tr>')
         filas.append('<div class="sesion"><h2>Sesión %s</h2><table><tr><th>Posición</th><th>Par</th><th>Estrato</th><th>Secuencia</th>'
                      "<th>Primera vía</th><th>Segunda vía</th><th>Carpeta de documentos</th></tr>%s</table>"
                      "<p>Cronómetro: tiempo activo de cada trámite. Pausa de cinco minutos entre los dos trámites de un par.</p></div>"
@@ -351,15 +441,17 @@ def _hojas_html(ruta, asign, codigos):
         f.write(html)
 
 
-def armar(salida, semilla, hoy, n_sesiones=10, excluidos_nit=None, excluidos_adicionales=frozenset()):
+def armar(salida, semilla, hoy, n_sesiones=10, excluidos_nit=None, excluidos_adicionales=frozenset(), gestores=None):
     """Escribe el kit completo en `salida` (que no debe tener archivos) y devuelve su registro.
 
-    `excluidos_adicionales`: NIT de kits anteriores que ya se cargaron en el ambiente de calidad; se suman a los del piloto."""
+    `excluidos_adicionales`: NIT de kits anteriores que ya se cargaron en el ambiente de calidad; se suman a los del piloto.
+    `gestores`: con un número, una sola sesión por gestor (asignar_por_gestor) en lugar de n_sesiones sesiones de 4 pares; los
+    pares por estrato siguen siendo n_sesiones."""
     if os.path.exists(salida) and os.listdir(salida):
         raise FileExistsError(f"{salida} ya tiene archivos: el kit no se sobrescribe.")
     os.makedirs(salida, exist_ok=True)
     excluidos = (nit_del_piloto(hoy) if excluidos_nit is None else set(excluidos_nit)) | set(excluidos_adicionales)
-    asign = asignar(semilla, n_sesiones)
+    asign = asignar_por_gestor(semilla, gestores, n_sesiones) if gestores else asignar(semilla, n_sesiones)
     pares_terceros = elegir_terceros(semilla, hoy, n_sesiones, frozenset(excluidos))
     codigos, verdad, manifiesto = _escribir_documentos(salida, asign, pares_terceros, hoy, semilla)
     valido_hasta = hoy + timedelta(days=VIGENCIA_DIAS)
@@ -395,12 +487,15 @@ def main(argv=None):
     ap.add_argument("salida")
     ap.add_argument("--semilla", type=int, default=3101)
     ap.add_argument("--hoy", default=None, help="AAAA-MM-DD; por defecto, hoy")
+    ap.add_argument("--gestores", type=int, default=None,
+                    help="una sola sesión por gestor (por ejemplo 4: cuatro sesiones de 10 pares) en vez de 10 sesiones de 4 pares")
     ap.add_argument("--excluir-nits", nargs="*", default=[], metavar="CSV",
                     help="nits_a_verificar.csv de kits anteriores ya cargados en calidad: ninguno de sus NIT se repite")
     args = ap.parse_args(argv)
     hoy = datetime.strptime(args.hoy, "%Y-%m-%d") if args.hoy else datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
     try:
-        r = armar(args.salida, args.semilla, hoy, excluidos_adicionales=frozenset(leer_nits(args.excluir_nits)))
+        r = armar(args.salida, args.semilla, hoy, excluidos_adicionales=frozenset(leer_nits(args.excluir_nits)),
+                  gestores=args.gestores)
     except FileExistsError as e:
         print(e, file=sys.stderr)
         return 2

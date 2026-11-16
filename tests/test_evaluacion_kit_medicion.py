@@ -240,3 +240,64 @@ def test_los_nit_de_un_kit_anterior_se_pueden_excluir(armado, tmp_path):
     kit.armar(str(otro), SEMILLA, HOY, excluidos_nit=frozenset(anteriores))
     nuevos = kit.leer_nits([str(otro / "4_verdad_y_manifiesto" / "nits_a_verificar.csv")])
     assert len(nuevos) == 80 and not (nuevos & anteriores)
+
+
+# ---------------------------------------------------------------------------------------------
+# Una sola sesión por gestor (4 gestores, 10 pares cada uno), 16 de noviembre de 2026
+# ---------------------------------------------------------------------------------------------
+
+def test_cuatro_gestores_tienen_una_sesion_de_10_pares_cada_uno():
+    a = kit.asignar_por_gestor(SEMILLA, n_gestores=4)
+    assert [s["codigo"] for s in a["sesiones"]] == ["S01", "S02", "S03", "S04"]
+    assert all(len(s["pares"]) == 10 for s in a["sesiones"]) and len(a["pares"]) == 40
+    assert all(sorted(p["posicion"] for p in s["pares"]) == list(range(1, 11)) for s in a["sesiones"])
+    assert len({p["par"] for s in a["sesiones"] for p in s["pares"]}) == 40
+
+
+def test_cada_sesion_tiene_cinco_y_cinco_y_dos_o_tres_pares_de_cada_estrato():
+    a = kit.asignar_por_gestor(SEMILLA, n_gestores=4)
+    for s in a["sesiones"]:
+        assert Counter(p["secuencia"] for p in s["pares"]) == {"MA": 5, "AM": 5}
+        por_estrato = Counter(p["estrato"] for p in s["pares"])
+        assert set(por_estrato) == {"E1", "E2", "E3", "E4"} and set(por_estrato.values()) <= {2, 3}
+        for e, n in por_estrato.items():
+            ma = sum(1 for p in s["pares"] if p["estrato"] == e and p["secuencia"] == "MA")
+            assert ma in ((1,) if n == 2 else (1, 2)), "dentro de un estrato y una sesión, el orden queda lo más parejo posible"
+
+
+def test_cada_estrato_suma_10_pares_con_cinco_y_cinco_y_gemelos_repartidos():
+    a = kit.asignar_por_gestor(SEMILLA, n_gestores=4)
+    todos = [p for s in a["sesiones"] for p in s["pares"]]
+    gemelo_manual = {p["par"]: p["gemelo_manual"] for p in a["pares"]}
+    for e in ("E1", "E2", "E3", "E4"):
+        del_estrato = [p for p in todos if p["estrato"] == e]
+        assert len(del_estrato) == 10
+        assert Counter(p["secuencia"] for p in del_estrato) == {"MA": 5, "AM": 5}
+        assert Counter(gemelo_manual[p["par"]] for p in del_estrato) == {"a": 5, "b": 5}
+    for p in todos:
+        primera, segunda = ("manual", "asistida") if p["secuencia"] == "MA" else ("asistida", "manual")
+        assert (p["primera_via"], p["segunda_via"]) == (primera, segunda)
+        manual = gemelo_manual[p["par"]]
+        esperado = {"manual": manual, "asistida": "b" if manual == "a" else "a"}
+        assert p["gemelo_primera_via"] == esperado[primera] and p["gemelo_segunda_via"] == esperado[segunda]
+
+
+def test_la_asignacion_por_gestor_es_reproducible_y_cambia_con_la_semilla():
+    assert kit.asignar_por_gestor(SEMILLA) == kit.asignar_por_gestor(SEMILLA)
+    assert kit.asignar_por_gestor(SEMILLA) != kit.asignar_por_gestor(SEMILLA + 1)
+
+
+def test_el_kit_de_cuatro_gestores_tiene_80_tramites_y_la_hoja_marca_la_pausa(tmp_path):
+    from openpyxl import load_workbook
+    salida = str(tmp_path / "kit4")
+    registro = kit.armar(salida, SEMILLA, HOY, excluidos_nit=frozenset(), gestores=4)
+    assert registro["sesiones"] == 4 and registro["pares"] == 40 and registro["terceros"] == 80
+    wb = load_workbook(os.path.join(salida, "3_hoja_de_captura.xlsx"))
+    filas = [f for f in wb["Tiempos_detalle"].iter_rows(min_row=2, values_only=True) if f[0]]
+    assert len(filas) == 80
+    por_sesion = Counter(f[1] for f in filas)
+    assert por_sesion == {"S01": 20, "S02": 20, "S03": 20, "S04": 20}
+    html = open(os.path.join(salida, "5_hojas_de_asignacion", "hojas_de_asignacion.html"), encoding="utf-8").read()
+    assert html.count("PAUSA") == 4
+    leeme = " ".join(str(c.value) for c in wb["Leeme"]["A"] if c.value)
+    assert "20 trámites" in leeme and "pausa" in leeme.lower()
