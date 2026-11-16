@@ -1,0 +1,91 @@
+{
+ "archivo": "captura_piloto_2026-10-19.xlsx",
+ "sha256_del_libro": "1f17d52c8d6cc7a28ea93fc1f17777464c648990d7afa7d142c2658e2a96ae4c",
+ "pares_medidos": 10,
+ "pares_excluidos": 1,
+ "pares_validos": 9,
+ "puestos": 5,
+ "tiempos": {
+  "suficiente": true,
+  "n": 9,
+  "trámites_con_una_sola_via": 0,
+  "pares_excluidos": 1,
+  "mediana_manual": 4.24,
+  "mediana_asistida": 1.63,
+  "mediana_diferencia": 2.41,
+  "mediana_diferencia_ic": [
+   2.0199999999999996,
+   3.1900000000000004
+  ],
+  "desviacion_diferencias": 0.6155169462420276,
+  "wilcoxon": {
+   "n": 9,
+   "w_mas": 45.0,
+   "w_menos": 0,
+   "p": 0.009090698015925103,
+   "r": 0.8893037500931285,
+   "metodo": "aproximación normal"
+  },
+  "diferencia_minima_detectable": 0.5881944347686758,
+  "n_alcanza": true,
+  "proporcion_que_ahorra": 1.0
+ },
+ "rango_manual_min": [
+  2.68,
+  5.13
+ ],
+ "rango_asistida_min": [
+  1.38,
+  1.97
+ ],
+ "rango_diferencia_min": [
+  1.3000000000000003,
+  3.3099999999999996
+ ],
+ "delta_min": 2,
+ "pares_con_diferencia_mayor_o_igual_que_delta": 8,
+ "desviacion_de_las_diferencias_con_los_excluidos": 0.6966594895962047,
+ "orden": {
+  "n": 9,
+  "manual_primero": 9,
+  "asistida_primero": 0,
+  "mediana_dif_manual_primero": 2.41,
+  "mediana_dif_asistida_primero": null,
+  "balanceado": false
+ },
+ "por_puesto": {
+  "suficiente": true,
+  "n_gestores": 5,
+  "con_mediana_positiva": 5,
+  "mediana_minima": 1.7900000000000003,
+  "mediana_maxima": 2.9750000000000005,
+  "pares_por_gestor": [
+   1,
+   2
+  ],
+  "mediana_agrupada": 2.41,
+  "ic_por_gestor": [
+   2.2800000000000002,
+   2.785
+  ]
+ },
+ "por_tipo_de_persona": {
+  "juridica": {
+   "pares": 5,
+   "mediana_diferencia_min": 2.41
+  },
+  "natural": {
+   "pares": 4,
+   "mediana_diferencia_min": 2.3899999999999997
+  }
+ },
+ "tramites_manuales_con_reproceso": 4,
+ "composicion_manual": {
+  "tramites": 10,
+  "mediana_con_soporte_min": 4.176666666666667,
+  "mediana_sin_soporte_min": 0.9840000000000001,
+  "mediana_carga_min": 0.7083333333333333,
+  "mediana_total_min": 5.974,
+  "mediana_de_la_proporcion_con_soporte": 0.7096591626182114
+ }
+}

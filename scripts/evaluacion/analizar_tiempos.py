@@ -24,6 +24,7 @@ import argparse
 import importlib.util
 import io
 import os
+import re
 import sys
 from statistics import mean, median, stdev
 
@@ -47,12 +48,24 @@ REMUESTREOS = 2000
 SEMILLA = 2026
 
 
+PALABRA_EXCLUIDO = re.compile(r"\bexcluid[oa]s?\b", re.IGNORECASE)
+
+
+def excluidos(filas):
+    """Identificadores de los pares anotados con la palabra «excluido» en `observaciones`, en cualquiera de sus dos filas
+    (protocolo de medición: un par que se aparta de la asignación se anota así, con el motivo)."""
+    return {str(f["tramite_id"]) for f in filas
+            if f.get("tramite_id") is not None and PALABRA_EXCLUIDO.search(str(f.get("observaciones") or ""))}
+
+
 def parear(filas):
-    """{tramite_id: (manual, asistida, orden_manual, orden_asistida)} solo de los trámites que tienen las dos vías."""
+    """{tramite_id: (manual, asistida, orden_manual, orden_asistida)} solo de los trámites que tienen las dos vías y no están
+    anotados como excluidos."""
     vias = {}
     repetidos = set()
+    fuera = excluidos(filas)
     for f in filas:
-        if f.get("tramite_id") is None or f.get("minutos") is None:
+        if f.get("tramite_id") is None or f.get("minutos") is None or str(f["tramite_id"]) in fuera:
             continue
         v = vias.setdefault(str(f["tramite_id"]), {})
         if f["via"] in v:
@@ -72,9 +85,10 @@ def parear(filas):
 def analizar_tiempos(filas, remuestreos=REMUESTREOS, semilla=SEMILLA):
     """Comparación pareada de la vía manual y la asistida."""
     pares = parear(filas)
-    total = len({str(f["tramite_id"]) for f in filas if f.get("tramite_id") is not None})
+    fuera = excluidos(filas)
+    total = len({str(f["tramite_id"]) for f in filas if f.get("tramite_id") is not None} - fuera)
     if len(pares) < 2:
-        return {"n": len(pares), "trámites_con_una_sola_via": total - len(pares), "suficiente": False}
+        return {"n": len(pares), "trámites_con_una_sola_via": total - len(pares), "pares_excluidos": len(fuera), "suficiente": False}
     difs = {t: m - a for t, (m, a, _, _) in pares.items()}          # positivo = la asistida ahorra tiempo
     valores = list(difs.values())
     wil = est.wilcoxon_pareado(valores)
@@ -84,7 +98,7 @@ def analizar_tiempos(filas, remuestreos=REMUESTREOS, semilla=SEMILLA):
     manual = [m for m, _, _, _ in pares.values()]
     asistida = [a for _, a, _, _ in pares.values()]
     return {
-        "suficiente": True, "n": len(pares), "trámites_con_una_sola_via": total - len(pares),
+        "suficiente": True, "n": len(pares), "trámites_con_una_sola_via": total - len(pares), "pares_excluidos": len(fuera),
         "mediana_manual": median(manual), "mediana_asistida": median(asistida),
         "mediana_diferencia": median(valores), "mediana_diferencia_ic": ic,
         "desviacion_diferencias": sd, "wilcoxon": wil,
@@ -197,6 +211,7 @@ def informe_md(tiempos, sus, orden=None, declarado=None, figura=None, por_gestor
         w = tiempos["wilcoxon"]
         ic = tiempos["mediana_diferencia_ic"]
         s += [f"- Trámites pareados: {tiempos['n']} (sin las dos vías: {tiempos['trámites_con_una_sola_via']}).",
+              f"- Pares excluidos (anotados con «excluido» en las observaciones): {tiempos.get('pares_excluidos', 0)}.",
               f"- Mediana manual: {_p(tiempos['mediana_manual'])} min; mediana asistida: {_p(tiempos['mediana_asistida'])} min.",
               f"- Mediana de la diferencia (manual − asistida): {_p(tiempos['mediana_diferencia'])} min, intervalo bootstrap del 95 % "
               f"{_p(ic[0])} a {_p(ic[1])}.",

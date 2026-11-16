@@ -169,8 +169,15 @@ en la evaluación se reporta la distribución de la confianza y no se cambia el 
 - **Kit del 15 de noviembre de 2026 (semilla 3103):** una carga técnica del kit anterior en el ambiente de calidad mostró que la
   plataforma rechaza la fecha de un RUT de más de 30 días, y el generador lo fechaba hasta 60 días atrás. El armador acota ahora la
   fecha del RUT a la vigencia del kit y admite `--excluir-nits` para no repetir los NIT de un kit ya cargado. La misma carga mostró
-  que el formulario de la plataforma no tiene sección de socios. **A esa fecha no hay ninguna medición con gestores:** los tiempos
-  de esa carga son de un modelo de referencia y de una ejecución automática, y no se usan como vía manual ni asistida.
+  que el formulario de la plataforma no tiene sección de socios. Los tiempos de esa carga son de un modelo de referencia y de una
+  ejecución automática, y no se usan como vía manual ni asistida.
+- **La medición de 40 pares del protocolo no se ejecutó (decisión del 15 nov 2026):** no hubo acceso a los gestores dentro del
+  plazo. Es una desviación del protocolo. La parte de tiempo del objetivo 4 se sostiene con la línea base de la organización y con
+  el piloto del 18 y 19 de octubre, que es la única medición con gestores y cronómetro, reportado como evidencia exploratoria.
+- **Resumen del piloto (D14):** `python scripts/evaluacion/resumir_piloto.py <libro del piloto>` escribe
+  `resultados/piloto/resumen_piloto.md` y su JSON, solo con agregados. El libro del piloto no se versiona, porque trae el puesto de
+  cada trámite; queda su huella SHA-256 en el resumen. `analizar_tiempos.py` excluye ahora los pares anotados con «excluido» en
+  las observaciones y los cuenta (M4-a, punto 3).
 - **Excepciones a la regla 3 de `CLAUDE.md`** (cambios fuera de `scripts/evaluacion/`, `docs/` y el informe con la etiqueta
   `evaluacion-congelada` puesta): `scripts/evaluar_oe4.py` (socios del RUT, autorizada el 8 nov 2026) y el escáner de privacidad
   con su lista blanca (commits 78890a2, 970102f y 98d194a, mantenidos con autorización del 8 nov 2026). Son herramientas de
