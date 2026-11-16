@@ -96,11 +96,14 @@ no es un error de digitación: ese campo se deja fuera y se anota. Esta hoja tam
 python scripts/evaluacion/verificar_congelamiento.py
 python scripts/evaluar_oe4.py extraer ../privado/verificacion.xlsx ../privado/originales ../privado/json
 python scripts/evaluacion/evaluar_extraccion.py ../privado/verificacion.xlsx ../privado/json
+python scripts/evaluacion/comparar_con_manual.py ../privado/verificacion.xlsx ../privado/json
 ```
 
 - El primero confirma que el código es el de la etiqueta `evaluacion-congelada`. El segundo corre los extractores con Tesseract y
   poppler reales y deja un JSON por documento y `entorno.json` en `../privado/json`. El tercero escribe
-  `resultados/oe4_extraccion.md`, que es lo único que se versiona y se comparte.
+  `resultados/oe4_extraccion.md`. El cuarto, si la hoja `Digitacion_manual` tiene filas, escribe `resultados/oe4_manual.md` con la
+  prueba de McNemar del prototipo frente a lo digitado (en el conjunto y en los campos de alto riesgo). Esos dos informes son lo
+  único que se versiona y se comparte: ninguno trae valores ni códigos de documento.
 - **No se corrige nada después de ver el resultado.** Si el prototipo falla con un banco o una cámara que no conocía, el fallo se
   reporta. Si se descubre un error de transcripción, se corrige la etiqueta, se anota y se vuelve a correr la evaluación, sin tocar
   el código.
