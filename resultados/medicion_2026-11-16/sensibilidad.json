@@ -208,6 +208,26 @@
   "prefieren_cargar_archivos": 4,
   "respondieron_preferencia": 4
  },
+ "rango_diferencia": [
+  -2.4333333333333327,
+  5.966666666666666
+ ],
+ "por_gestor": {
+  "suficiente": true,
+  "n_gestores": 4,
+  "con_mediana_positiva": 4,
+  "mediana_minima": 0.533333333333333,
+  "mediana_maxima": 3.166666666666667,
+  "pares_por_gestor": [
+   9,
+   10
+  ],
+  "mediana_agrupada": 1.5166666666666673,
+  "ic_por_gestor": [
+   1.3166666666666664,
+   2.325
+  ]
+ },
  "pares_excluidos": 1,
  "pares_incompletos": 0,
  "sesion_excluida_motivo": "el gestor dejó de revisar los campos señalados en la vía asistida"

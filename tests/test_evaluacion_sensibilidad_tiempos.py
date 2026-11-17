@@ -131,3 +131,10 @@ def test_la_composicion_manual_deja_fuera_los_pares_excluidos(captura, tmp_path)
     wb.save(copia)
     r = _sens().analizar(copia, excluir_sesion="S01", delta=2.0, meta=(1.0, 1.5), remuestreos=100)
     assert r["principal"]["n"] == 39 and r["composicion_manual"]["tramites"] == 39
+
+
+def test_el_json_trae_el_rango_de_las_diferencias_y_el_resumen_por_gestor_solo_agregado(captura):
+    r = _sens().analizar(captura, excluir_sesion="S01", delta=2.0, meta=(1.0, 1.5), remuestreos=100)
+    assert r["rango_diferencia"] == [0.5, 1.5]
+    g = r["por_gestor"]
+    assert g["n_gestores"] == 4 and g["con_mediana_positiva"] == 4 and "medianas" not in g

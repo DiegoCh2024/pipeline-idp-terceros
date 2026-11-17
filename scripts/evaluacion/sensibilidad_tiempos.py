@@ -134,6 +134,8 @@ def analizar(captura, excluir_sesion=None, delta=None, meta=None, remuestreos=at
         "secciones_manual": rp._secciones_manual(secciones),
         "alertas": alertas,
         "sus": {k: v for k, v in sus.items() if k != "puntajes"},
+        "rango_diferencia": [min(difs), max(difs)] if difs else None,
+        "por_gestor": at.analizar_por_gestor(tiempos, remuestreos=remuestreos),
         "pares_excluidos": principal.get("pares_excluidos", 0),
         "pares_incompletos": preparado["resumen"].get("pares_incompletos", 0),
     }
