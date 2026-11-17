@@ -138,3 +138,14 @@ def test_el_json_trae_el_rango_de_las_diferencias_y_el_resumen_por_gestor_solo_a
     assert r["rango_diferencia"] == [0.5, 1.5]
     g = r["por_gestor"]
     assert g["n_gestores"] == 4 and g["con_mediana_positiva"] == 4 and "medianas" not in g
+
+
+def test_el_json_trae_las_diferencias_de_cada_estrato_ordenadas_y_sin_codigos(captura):
+    # Para la figura de la tesis: una diferencia por par, agrupada por estrato, sin el par ni la sesión
+    r = _sens().analizar(captura, excluir_sesion="S01", delta=2.0, meta=(1.0, 1.5), remuestreos=100)
+    d = r["diferencias_por_estrato"]
+    assert set(d) == set(r["por_estrato"])
+    for e, lista in d.items():
+        assert len(lista) == r["por_estrato"][e]["pares"] and lista == sorted(lista)
+        assert all(isinstance(x, float) for x in lista)
+    assert sum(len(v) for v in d.values()) == r["principal"]["n"]

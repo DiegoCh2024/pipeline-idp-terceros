@@ -123,6 +123,8 @@ def analizar(captura, excluir_sesion=None, delta=None, meta=None, remuestreos=at
         "principal": _sin_pares(principal),
         "sin_sesion": _sin_pares(sin_sesion),
         "por_estrato": {e: _descriptivo(v) for e, v in sorted(por_estrato.items())},
+        # Una diferencia (manual menos asistida) por par, ordenada, sin el par ni la sesión: para la figura de la tesis
+        "diferencias_por_estrato": {e: sorted(float(m - a) for m, a in v) for e, v in sorted(por_estrato.items())},
         "por_mitad": {k: _descriptivo(v) for k, v in por_mitad.items()},
         "delta": {"delta_min": delta, "pares_con_diferencia_mayor_o_igual": sum(1 for d in difs if d >= delta),
                   "pares": len(difs), "limite_inferior_del_intervalo": ic_bajo,
