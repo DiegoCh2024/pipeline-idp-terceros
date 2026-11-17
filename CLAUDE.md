@@ -11,8 +11,9 @@
    la organización sin anonimizar.
 2. NUNCA modificar una prueba existente para que pase. Si una prueba falla, corregir el código o explicar por qué la prueba
    está mal y esperar confirmación antes de tocarla.
-3. Mientras exista la etiqueta git `evaluacion-congelada`, no modificar nada en `src/` ni en el cuaderno. Solo se permite
-   trabajar en `scripts/evaluacion/`, `docs/` y el informe.
+3. Mientras exista la etiqueta git `evaluacion-congelada-v2`, no modificar nada en `src/` ni en el cuaderno. Solo se permite
+   trabajar en `scripts/evaluacion/`, `docs/` y el informe. La etiqueta `evaluacion-congelada` marca la versión 1, con la que se
+   midió el tiempo el 16 de noviembre de 2026; la v2 agrega C6 y T11 y es la que se evalúa con el conjunto de prueba.
 4. No agregar funcionalidades nuevas. El alcance está congelado (ver `docs/plan-cierre-brechas.md`, «Alcance congelado»);
    solo correcciones de brechas identificadas con su código (C1..C5, M1..M7, T1..T10, D1..D7).
 5. Toda cifra que aparezca en `docs/`, README o el informe debe salir de `docs/inventario.yaml` o de un archivo en
