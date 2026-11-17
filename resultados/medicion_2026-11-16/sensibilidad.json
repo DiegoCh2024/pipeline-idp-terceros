@@ -1,0 +1,214 @@
+{
+ "principal": {
+  "suficiente": true,
+  "n": 39,
+  "trámites_con_una_sola_via": 0,
+  "pares_excluidos": 1,
+  "mediana_manual": 5.466666666666667,
+  "mediana_asistida": 3.783333333333333,
+  "mediana_diferencia": 1.5166666666666673,
+  "mediana_diferencia_ic": [
+   0.783333333333333,
+   2.666666666666667
+  ],
+  "desviacion_diferencias": 2.2849520285947924,
+  "wilcoxon": {
+   "n": 39,
+   "w_mas": 650.0,
+   "w_menos": 130.0,
+   "p": 0.0002930515410168866,
+   "r": 0.5809999653844141,
+   "metodo": "aproximación normal"
+  },
+  "diferencia_minima_detectable": 1.048931033823881,
+  "n_alcanza": true,
+  "proporcion_que_ahorra": 0.6923076923076923
+ },
+ "sin_sesion": {
+  "suficiente": true,
+  "n": 29,
+  "trámites_con_una_sola_via": 0,
+  "pares_excluidos": 1,
+  "mediana_manual": 6.183333333333334,
+  "mediana_asistida": 3.966666666666667,
+  "mediana_diferencia": 1.416666666666666,
+  "mediana_diferencia_ic": [
+   -0.10000000000000009,
+   2.5666666666666664
+  ],
+  "desviacion_diferencias": 2.1628779872520467,
+  "wilcoxon": {
+   "n": 29,
+   "w_mas": 330.0,
+   "w_menos": 105.0,
+   "p": 0.015440902711604476,
+   "r": 0.4517375621785144,
+   "metodo": "aproximación normal"
+  },
+  "diferencia_minima_detectable": 1.1514237232818108,
+  "n_alcanza": true,
+  "proporcion_que_ahorra": 0.5862068965517241
+ },
+ "por_estrato": {
+  "E1": {
+   "pares": 10,
+   "mediana_manual": 2.341666666666667,
+   "mediana_asistida": 3.3083333333333336,
+   "mediana_diferencia": -0.8833333333333333,
+   "minimo_diferencia": -2.4333333333333327,
+   "maximo_diferencia": 0.9500000000000002,
+   "pares_que_ahorran": 3
+  },
+  "E2": {
+   "pares": 9,
+   "mediana_manual": 3.366666666666667,
+   "mediana_asistida": 3.233333333333333,
+   "mediana_diferencia": -0.03333333333333277,
+   "minimo_diferencia": -1.333333333333333,
+   "maximo_diferencia": 2.116666666666667,
+   "pares_que_ahorran": 4
+  },
+  "E3": {
+   "pares": 10,
+   "mediana_manual": 6.425,
+   "mediana_asistida": 3.7,
+   "mediana_diferencia": 2.9250000000000003,
+   "minimo_diferencia": 1.3166666666666664,
+   "maximo_diferencia": 4.966666666666668,
+   "pares_que_ahorran": 10
+  },
+  "E4": {
+   "pares": 10,
+   "mediana_manual": 7.566666666666666,
+   "mediana_asistida": 4.091666666666667,
+   "mediana_diferencia": 3.441666666666667,
+   "minimo_diferencia": 2.0999999999999996,
+   "maximo_diferencia": 5.966666666666666,
+   "pares_que_ahorran": 10
+  }
+ },
+ "por_mitad": {
+  "antes de la pausa": {
+   "pares": 20,
+   "mediana_manual": 3.475,
+   "mediana_asistida": 3.791666666666667,
+   "mediana_diferencia": 1.333333333333333,
+   "minimo_diferencia": -2.4333333333333327,
+   "maximo_diferencia": 5.883333333333333,
+   "pares_que_ahorran": 12
+  },
+  "después de la pausa": {
+   "pares": 19,
+   "mediana_manual": 6.25,
+   "mediana_asistida": 3.783333333333333,
+   "mediana_diferencia": 2.5333333333333328,
+   "minimo_diferencia": -2.166666666666667,
+   "maximo_diferencia": 5.966666666666666,
+   "pares_que_ahorran": 15
+  }
+ },
+ "delta": {
+  "delta_min": 2,
+  "pares_con_diferencia_mayor_o_igual": 19,
+  "pares": 39,
+  "limite_inferior_del_intervalo": 0.783333333333333,
+  "limite_inferior_supera_delta": false
+ },
+ "meta": {
+  "meta_min": [
+   1.0,
+   1.5
+  ],
+  "mediana_asistida": 3.783333333333333,
+  "mediana_asistida_en_la_meta": false
+ },
+ "composicion_manual": {
+  "tramites": 39,
+  "mediana_con_soporte_min": 5.466666666666667,
+  "mediana_sin_soporte_min": 1.95,
+  "mediana_carga_min": 1.05,
+  "mediana_total_min": 8.5,
+  "mediana_de_la_proporcion_con_soporte": 0.6218905472636815
+ },
+ "secciones_manual": [
+  {
+   "grupo": "Información básica",
+   "tramites": 39,
+   "mediana_min": 1.4,
+   "minimo_min": 1.05,
+   "maximo_min": 1.8333333333333333
+  },
+  {
+   "grupo": "Información fiscal y tributaria",
+   "tramites": 39,
+   "mediana_min": 1.2166666666666666,
+   "minimo_min": 0.7833333333333333,
+   "maximo_min": 1.7
+  },
+  {
+   "grupo": "Información bancaria",
+   "tramites": 39,
+   "mediana_min": 0.8833333333333333,
+   "minimo_min": 0.2,
+   "maximo_min": 1.2833333333333334
+  },
+  {
+   "grupo": "Representantes, junta directiva y socios",
+   "tramites": 20,
+   "mediana_min": 2.908333333333333,
+   "minimo_min": 2.0166666666666666,
+   "maximo_min": 3.933333333333333
+  },
+  {
+   "grupo": "Secciones sin soporte documental",
+   "tramites": 39,
+   "mediana_min": 1.95,
+   "minimo_min": 1.3833333333333333,
+   "maximo_min": 2.833333333333333
+  },
+  {
+   "grupo": "Carga de documentos",
+   "tramites": 39,
+   "mediana_min": 1.05,
+   "minimo_min": 0.75,
+   "maximo_min": 1.9166666666666667
+  },
+  {
+   "grupo": "Total del trámite",
+   "tramites": 39,
+   "mediana_min": 8.5,
+   "minimo_min": 4.166666666666667,
+   "maximo_min": 12.299999999999999
+  }
+ ],
+ "alertas": {
+  "tramites_asistidos": 40,
+  "con_alertas_anotadas": 7,
+  "con_al_menos_una_alerta": 4,
+  "campos_corregidos": 0
+ },
+ "sus": {
+  "n": 4,
+  "media": 84.375,
+  "mediana": 83.75,
+  "ic": [
+   77.5,
+   91.25
+  ],
+  "referencia": 68,
+  "por_encima_de_la_referencia": 4,
+  "wilcoxon_contra_referencia": {
+   "n": 4,
+   "w_mas": 10.0,
+   "w_menos": 0,
+   "p": 0.125,
+   "r": 0.9128709291752769,
+   "metodo": "exacta"
+  },
+  "prefieren_cargar_archivos": 4,
+  "respondieron_preferencia": 4
+ },
+ "pares_excluidos": 1,
+ "pares_incompletos": 0,
+ "sesion_excluida_motivo": "el gestor dejó de revisar los campos señalados en la vía asistida"
+}

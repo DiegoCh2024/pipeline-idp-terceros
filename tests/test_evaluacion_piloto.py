@@ -159,3 +159,18 @@ def test_un_grupo_de_secciones_con_un_solo_tramite_se_omite(tmp_path):
     r = rp.resumir(rp.leer(_libro(tmp_path, reprocesos=(2,))), delta=2.0, remuestreos=100)
     assert "Correcciones por devolución" not in {g["grupo"] for g in r["secciones_manual"]}
     assert r["tramites_manuales_con_reproceso"] == 1
+
+
+def test_la_seccion_de_forma_de_pago_y_banco_es_informacion_bancaria_y_un_cero_no_cuenta():
+    rp = _resumir()
+    secciones = []
+    for i in range(1, 4):
+        par = f"PAR-{i:02d}"
+        secciones += [{"par": par, "seccion": "7. Forma de pago y banco", "segundos": 60, "con_soporte_documental": "si"},
+                      {"par": par, "seccion": "2. Información básica", "segundos": 120, "con_soporte_documental": "si"},
+                      {"par": par, "seccion": "3. Representantes legales", "segundos": 0 if i < 3 else 90,
+                       "con_soporte_documental": "si"}]
+    grupos = {g["grupo"]: g for g in rp._secciones_manual(secciones)}
+    assert grupos["Información bancaria"]["tramites"] == 3 and grupos["Información bancaria"]["mediana_min"] == 1.0
+    assert grupos["Información básica"]["mediana_min"] == 2.0
+    assert "Representantes, junta directiva y socios" not in grupos, "con un solo trámite que la hizo, el grupo no se publica"

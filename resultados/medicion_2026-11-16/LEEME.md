@@ -15,6 +15,7 @@ azar y nadie anotó quién recibió cuál. Solo hay duraciones; ninguna hora del
 python scripts/evaluacion/apuntes_a_captura.py sinteticos_kit_medicion_2026-11-15_4gestores APUNTES.xlsx captura.xlsx --ajustes docs/medicion-2026-11-16-ajustes.yaml
 python scripts/evaluacion/preparar_tiempos.py captura.xlsx --salida captura_tiempos.xlsx
 python scripts/evaluacion/analizar_tiempos.py captura_tiempos.xlsx --salida resultados/medicion_2026-11-16/oe4_tiempos_sus.md --figura resultados/medicion_2026-11-16/oe4_tiempos.png   # la figura no se versiona
+python scripts/evaluacion/sensibilidad_tiempos.py captura.xlsx --excluir-sesion S01 --motivo "el gestor dejó de revisar los campos señalados en la vía asistida"
 ```
 
 ## Desviaciones del protocolo, que constan en el informe

@@ -1,0 +1,62 @@
+# Medición de tiempos: análisis de sensibilidad
+
+Complementa `oe4_tiempos_sus.md`. Solo agregados: ningún código de sesión ni de par, y ninguna fila por gestor. Los tiempos son de la vía manual en las secciones con soporte documental y del total de la vía asistida.
+
+Pares en el análisis principal: 39; excluidos por la hoja de apuntes: 1; incompletos: 0.
+
+### Análisis principal
+
+- Pares: 39. Mediana de la vía manual: 5,47 min; de la asistida: 3,78 min.
+- Mediana de la diferencia: 1,52 min, intervalo bootstrap del 95 % 0,78 a 2,67.
+- Pares en que la vía asistida ahorra tiempo: 69 %.
+- Wilcoxon (aproximación normal): p = 0,0003; r = 0,58.
+
+### Sin la sesión en que el gestor dejó de revisar los campos señalados en la vía asistida
+
+- Pares: 29. Mediana de la vía manual: 6,18 min; de la asistida: 3,97 min.
+- Mediana de la diferencia: 1,42 min, intervalo bootstrap del 95 % -0,10 a 2,57.
+- Pares en que la vía asistida ahorra tiempo: 59 %.
+- Wilcoxon (aproximación normal): p = 0,0154; r = 0,45.
+
+### Diferencia mínima de interés y meta
+
+- Diferencia mínima de interés (Δ), fijada antes del piloto: 2 minutos por trámite. Pares con una diferencia de al menos Δ: 19 de 39. Límite inferior del intervalo de la mediana de la diferencia: 0,78 min, que no supera Δ: el ahorro observado no alcanza la relevancia práctica fijada de antemano.
+- Meta de la vía asistida: de 1,0 a 1,5 minutos por formulario. Mediana observada: 3,78 min, fuera de la meta.
+
+### Por estrato (descriptivo)
+
+| Estrato | Pares | Mediana manual | Mediana asistida | Mediana de la diferencia | Pares que ahorran |
+|---|---|---|---|---|---|
+| E1, persona natural, solo RUT | 10 | 2,34 | 3,31 | -0,88 | 3 de 10 |
+| E2, persona natural, RUT y certificación bancaria | 9 | 3,37 | 3,23 | -0,03 | 4 de 9 |
+| E3, persona jurídica, 1 o 2 personas relacionadas | 10 | 6,42 | 3,70 | 2,93 | 10 de 10 |
+| E4, persona jurídica, 4 o más personas relacionadas | 10 | 7,57 | 4,09 | 3,44 | 10 de 10 |
+
+### Antes y después de la pausa (descriptivo)
+
+| Momento de la sesión | Pares | Mediana manual | Mediana asistida | Mediana de la diferencia | Pares que ahorran |
+|---|---|---|---|---|---|
+| antes de la pausa | 20 | 3,48 | 3,79 | 1,33 | 12 de 20 |
+| después de la pausa | 19 | 6,25 | 3,78 | 2,53 | 15 de 19 |
+
+Los estratos no se reparten igual entre las dos mitades de cada sesión, así que esta comparación mezcla el efecto del momento de la sesión con el del tipo de trámite.
+
+### Composición del tiempo de la vía manual
+
+- Medianas por trámite: secciones con soporte documental, 5,47 min; sin soporte, 1,95 min; carga de documentos, 1,05 min; formulario completo, 8,50 min.
+- Las secciones con soporte documental ocupan una mediana del 62 % del tiempo del trámite manual.
+
+| Grupo de secciones | Trámites | Mediana | Mínimo | Máximo |
+|---|---|---|---|---|
+| Información básica | 39 | 1,40 | 1,05 | 1,83 |
+| Información fiscal y tributaria | 39 | 1,22 | 0,78 | 1,70 |
+| Información bancaria | 39 | 0,88 | 0,20 | 1,28 |
+| Representantes, junta directiva y socios | 20 | 2,91 | 2,02 | 3,93 |
+| Secciones sin soporte documental | 39 | 1,95 | 1,38 | 2,83 |
+| Carga de documentos | 39 | 1,05 | 0,75 | 1,92 |
+| Total del trámite | 39 | 8,50 | 4,17 | 12,30 |
+
+### Alertas de la vía asistida
+
+- Trámites asistidos: 40; con las alertas anotadas: 7; con al menos una alerta: 4; campos corregidos por el gestor, en total: 0.
+

@@ -89,7 +89,7 @@ def _grupo(seccion, clase):
         return "Carga de documentos"
     if clase == "no":
         return "Secciones sin soporte documental"
-    if "bancari" in s:
+    if "bancari" in s or "banco" in s or "forma de pago" in s:
         return "Información bancaria"
     if "fiscal" in s or "tributari" in s:
         return "Información fiscal y tributaria"
@@ -105,8 +105,9 @@ def _secciones_manual(secciones):
         clase = str(f.get("con_soporte_documental") or "").strip().lower().replace("sí", "si")
         if f.get("par") and f.get("segundos") is not None and clase in ("si", "no", "aparte"):
             minutos = float(f["segundos"]) / 60
-            por_grupo[_grupo(f.get("seccion"), clase)][str(f["par"])] += minutos
             por_grupo["Total del trámite"][str(f["par"])] += minutos
+            if minutos > 0:                      # una sección en 0:00 no se hizo (por ejemplo, representantes de una persona natural)
+                por_grupo[_grupo(f.get("seccion"), clase)][str(f["par"])] += minutos
     salida = []
     for grupo in ORDEN_DE_GRUPOS:
         valores = list(por_grupo.get(grupo, {}).values())
