@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-¿Los trámites de gestión interna se concentran al cierre del mes? (M5 del plan de cierre de brechas, OE1)
+¿Los trámites del canal de excepción se concentran al cierre del mes? (M5 del plan de cierre de brechas, OE1)
 
-El diagnóstico dice que el 38,3 % de los trámites de exentos se inicia en los últimos siete días del mes, frente al 23 % que se
+El diagnóstico dice que el 38,3 % de los trámites del canal de excepción se inicia en los últimos siete días del mes, frente al 23 % que se
 esperaría si se repartieran de manera uniforme. Ese 23 % es un valor fijo; aquí se calcula con los días reales de cada mes y se
 contrasta con una prueba, no solo se compara.
 

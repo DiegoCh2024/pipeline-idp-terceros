@@ -145,9 +145,9 @@ La persona jurídica comparte PEP, información financiera, tipo de pago, origen
 
 Las secciones 4, 6 y 11 son ciclos: el tiempo crece con el número de personas registradas, y es donde se reporta la omisión de representantes y miembros de junta por volumen.
 
-## Etapa 2. Canal gestor por excepción (exentos)
+## Etapa 2. Canal gestor por excepción
 
-El gestor diligencia el mismo formulario en nombre del proveedor cuando este no puede autogestionarse o no se cuenta con toda la información. Es el flujo de exentos del proyecto. Se maneja una estimación inicial de 14 a 16 minutos por formulario, que debe verificarse con la medición y cuya fuente debe precisarse.
+El gestor diligencia el mismo formulario en nombre del proveedor cuando este no puede autogestionarse o no se cuenta con toda la información. Es el flujo del canal de excepción del proyecto. Se maneja una estimación inicial de 14 a 16 minutos por formulario, que debe verificarse con la medición y cuya fuente debe precisarse.
 
 **Diferencias frente al canal estándar:**
 
@@ -221,7 +221,7 @@ Hasta ahora solo hay tiempos de sistema; el tiempo de diligenciamiento se cronom
 |-------------------------------------------------|-----------------------------------------------------|-----------------------------------------------------|
 | Consulta del NIT contra el ERP y precarga       | aprox. 1 s                                          | Reportado                                           |
 | Envío del correo con el enlace                  | 1 a 2 min                                           | Reportado                                           |
-| Diligenciamiento del formulario (canal exentos) | 14 a 16 min                                         | Estimación inicial; por verificar y precisar fuente |
+| Diligenciamiento del formulario (canal de excepción) | 14 a 16 min                                         | Estimación inicial; por verificar y precisar fuente |
 | Consulta en listas restrictivas                 | 1 a 10 min, según el número de personas consultadas | Reportado                                           |
 
 ## Puntos de dolor identificados
@@ -276,7 +276,7 @@ La automatización actúa desde la apertura del enlace hasta la generación de l
 
 1.  **Autorización.** Al abrir el enlace, lo primero es la autorización de tratamiento de datos (Ley 1581 de 2012). Sin aceptación no se cargan documentos. Se registra con marca de tiempo, porque el responsable debe conservar prueba de la autorización.
 
-2.  **Carga y validaciones bloqueantes.** Cada documento pasa por la tabla de calidad de carga. Si no cumple, no se autollena y se pide reemplazo (con la excepción del canal exentos indicada en la tabla).
+2.  **Carga y validaciones bloqueantes.** Cada documento pasa por la tabla de calidad de carga. Si no cumple, no se autollena y se pide reemplazo (salvo en el canal de excepción, como indica la tabla).
 
 3.  **Extracción y precarga.** El sistema determina el tipo de persona y aplica la plantilla de extracción correspondiente; precarga los campos soportados en documentos.
 
@@ -312,7 +312,7 @@ La automatización actúa desde la apertura del enlace hasta la generación de l
 
 | **Documento**          | **Qué se verifica**                                                              | **Qué se extrae**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 |------------------------|----------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| RUT                    | NIT y DV (cálculo de DV), coincidencia con el formulario, fecha de generación    | La mayor parte de la información, según las casillas definidas. La estructura es similar para ambos tipos de persona, con casillas que se habilitan o deshabilitan según sea natural o jurídica; la lista exacta por tipo está por definir. Las responsabilidades tributarias se extraen de la casilla 53 (Responsabilidades, Calidades y Atributos), conservando su codificación. Persona jurídica: representantes (hoja 3) y socios o miembros de junta (hoja 4). En exentos, a menudo solo la página 1 en foto. |
+| RUT                    | NIT y DV (cálculo de DV), coincidencia con el formulario, fecha de generación    | La mayor parte de la información, según las casillas definidas. La estructura es similar para ambos tipos de persona, con casillas que se habilitan o deshabilitan según sea natural o jurídica; la lista exacta por tipo está por definir. Las responsabilidades tributarias se extraen de la casilla 53 (Responsabilidades, Calidades y Atributos), conservando su codificación. Persona jurídica: representantes (hoja 3) y socios o miembros de junta (hoja 4). En el canal de excepción, a menudo solo la página 1 en foto. |
 | Cámara de Comercio     | Que corresponda al NIT del formulario, fecha de expedición y último año renovado | NIT, fecha del documento, último año renovado, representante legal principal y suplentes, miembros de junta directiva, y socios cuando el certificado los incluya. En sociedades por acciones simplificadas (SAS) el certificado normalmente no lista accionistas; en ese caso los socios provienen de la hoja 4 del RUT o de la certificación accionaria. Tamaño empresarial (Ley 2024 de 2020): por decidir si se extrae.                                                                                        |
 | Certificación bancaria | NIT del titular y fecha de expedición                                            | Datos bancarios (canal estándar con pago por cuenta bancaria). El titular se cruza contra el nombre o razón social del tercero.                                                                                                                                                                                                                                                                                                                                                                                    |
 
@@ -322,13 +322,13 @@ La automatización actúa desde la apertura del enlace hasta la generación de l
 
 | **Criterio**              | **Cómo se mide**                                | **Umbral de aceptación**                                                                                                                                                     | **Acción si no cumple**                                                                                            |
 |---------------------------|-------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
-| Formato                   | Tipo de archivo                                 | PDF                                                                                                                                                                          | Bloquear y pedir PDF. Pendiente: tratamiento de la foto del RUT en exentos                                         |
+| Formato                   | Tipo de archivo                                 | PDF                                                                                                                                                                          | Bloquear y pedir PDF. Pendiente: tratamiento de la foto del RUT en el canal de excepción                                         |
 | Protección con contraseña | Apertura del archivo                            | Sin contraseña                                                                                                                                                               | Bloquear y pedir reemplazo                                                                                         |
 | Correspondencia de NIT    | NIT extraído frente al NIT del formulario       | Coincidencia exacta                                                                                                                                                          | Bloquear y pedir reemplazo                                                                                         |
 | Dígito de verificación    | DV calculado frente a DV extraído               | Coincidencia exacta                                                                                                                                                          | Revisión documental del campo                                                                                      |
 | Vigencia del documento    | Fecha extraída frente a la política de vigencia | Propuesta (política de la organización, no norma): RUT ≤ 90 días; Cámara de Comercio y certificación bancaria ≤ 30 días; Cámara de Comercio renovada en el año en curso. Por confirmar con la política de la empresa | Bloquear y pedir reemplazo                                                                                         |
 | Tipo de lectura           | PDF estructurado u OCR                          | PDF estructurado acepta directo                                                                                                                                              | OCR: aplicar criterio siguiente                                                                                    |
-| Calidad del OCR           | Confianza de lectura del OCR                    | Por definir                                                                                                                                                                  | Canal estándar: bloquear y pedir reemplazo. Canal exentos: revisión documental (no hay mejor documento disponible) |
+| Calidad del OCR           | Confianza de lectura del OCR                    | Por definir                                                                                                                                                                  | Canal estándar: bloquear y pedir reemplazo. Canal de excepción: revisión documental (no hay mejor documento disponible) |
 
 ### Validación tributaria: catálogo de la casilla 53
 
@@ -434,7 +434,7 @@ Con una muestra de 10 a 15 trámites se reportan mediana y rango por estrato (ca
 
 - **Listas restrictivas y ERP fuera del alcance.** No se construyen ni se emulan; el proyecto entrega los paquetes estructurados para ambos destinos.
 
-- **RUT parcial en exentos.** Con solo la página 1 no se extraen representantes ni socios (hojas 3 y 4); esos campos quedan como S/I o se toman de la Cámara de Comercio cuando exista.
+- **RUT parcial en el canal de excepción.** Con solo la página 1 no se extraen representantes ni socios (hojas 3 y 4); esos campos quedan como S/I o se toman de la Cámara de Comercio cuando exista.
 
 - **OCR sobre fotos.** La extracción del RUT en foto depende de la calidad de la imagen y debe validarse con OCR real (prueba pendiente en Colab).
 
@@ -454,7 +454,7 @@ Con una muestra de 10 a 15 trámites se reportan mediana y rango por estrato (ca
 
 ☒ Campo de excepción del gestor: lista desplegable de causales en la invitación (Etapa 1).
 
-☒ Particularidad documental de exentos: acepta RUT incompleto y la marca S/I.
+☒ Particularidad documental del canal de excepción: acepta RUT incompleto y la marca S/I.
 
 ☒ Definición de confiabilidad alta: PDF estructurado u OCR de alta calidad; lo deficiente va a revisión humana.
 
@@ -478,7 +478,7 @@ Con una muestra de 10 a 15 trámites se reportan mediana y rango por estrato (ca
 
 ☐ Definir si los campos manuales de ICA requieren regla de validación.
 
-☐ Definir el tratamiento de la foto del RUT en exentos (conversión a PDF o excepción de formato).
+☐ Definir el tratamiento de la foto del RUT en el canal de excepción (conversión a PDF o excepción de formato).
 
 ☑ Tamaño empresarial (Ley 2024 de 2020): se extrae y se entrega en los paquetes; el cálculo del plazo de pago queda fuera del alcance.
 

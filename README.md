@@ -19,7 +19,7 @@ Pytest, regresión completa del notebook sin errores):
 | Módulo | Estado |
 |---|---|
 | 1 — Portal de carga (prototipo Gradio) | Construido, con pestaña de revisión manual |
-| 1 — Flujo de gestión interna (proveedores exentos, ficha 1.8) | Construido: selector de flujo en el Backoffice, carga por el solicitante interno, medio de pago propio, rechazo de documentos vencidos y declaración de autorización de datos (Ley 1581) |
+| 1 — Flujo del canal de excepción (ficha 1.8) | Construido: selector de flujo en el Backoffice, carga por el solicitante interno, medio de pago propio, rechazo de documentos vencidos y declaración de autorización de datos (Ley 1581) |
 | 2 — Extracción (RUT, Cámara de Comercio, certificación bancaria) | Construido |
 | 3 — Consolidación y cruce entre documentos | Construido |
 | 4 — Score de confiabilidad y enrutamiento | Construido |
@@ -245,7 +245,7 @@ Con documentos que no pueden salir del equipo no se usa Colab: la guía
   exención declarada manualmente y siempre con revisión humana).
 - Medio de pago transferencia → certificación bancaria obligatoria.
 - Medio de pago tarjeta de crédito → no requiere certificación bancaria.
-- Flujo de gestión interna (proveedores exentos): lo carga el solicitante
+- Flujo del canal de excepción: lo carga el solicitante
   interno, sin correo de invitación; exige RUT (natural) o RUT + Cámara de
   Comercio (jurídica), y certificación bancaria solo si el pago se pacta por transferencia; paga con tarjeta débito,
   crédito o link de pago. Ningún documento vencido se acepta en ningún flujo
