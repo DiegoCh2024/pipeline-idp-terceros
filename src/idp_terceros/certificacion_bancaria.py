@@ -435,6 +435,46 @@ def parsear_certificacion_bancaria(texto, fuente="nativo", fecha_referencia=None
     return r
 
 # =====================================================================
+# VALIDACIÓN DEL TIPO DE DOCUMENTO (C6, 16 nov 2026)
+# =====================================================================
+# Igual que el certificado de cámara, la certificación bancaria rechaza lo que no parece serlo. Antes aceptaba un RUT, un
+# certificado de cámara y documentos de otro tipo (Tabla G10 y ensayo de la Tabla G2). Dos reglas generales:
+#   - en cualquier fuente, se rechaza el documento que trae el encabezado de otro tipo (formulario del RUT o certificado de
+#     existencia y representación legal);
+#   - en PDF con texto, además, se rechaza el que no trae el vocabulario de una cuenta bancaria (cuenta o cta., y ahorros o
+#     corriente). Con OCR esta segunda regla no se aplica: un escaneo puede romper esas palabras y se rechazaría una
+#     certificación válida.
+import unicodedata as _unicodedata_cb
+
+_ENCABEZADOS_DE_OTRO_TIPO_CB = ("registro unico tributario", "existencia y representacion legal")
+
+
+def _sin_tildes_cb(texto):
+    texto = _unicodedata_cb.normalize("NFD", (texto or "").lower())
+    return "".join(c for c in texto if _unicodedata_cb.category(c) != "Mn")
+
+
+def validar_tipo_certificacion(texto, fuente="nativo"):
+    """None si el texto puede ser una certificación bancaria; si no, el resultado DOCUMENTO_NO_VALIDO."""
+    plano = _sin_tildes_cb(texto)
+    otro_tipo = any(m in plano for m in _ENCABEZADOS_DE_OTRO_TIPO_CB)
+    sin_cuenta = (fuente == "nativo"
+                  and not (re.search(r"\bcuenta\b|\bcta\b", plano) and re.search(r"ahorro|corriente", plano)))
+    if not (otro_tipo or sin_cuenta):
+        return None
+    return {
+        "estado": "DOCUMENTO_NO_VALIDO",
+        "motivo_bloqueo": "no_es_certificacion_bancaria",
+        "mensaje_usuario": (
+            "El documento no parece ser una certificación bancaria "
+            + ("(trae el encabezado de otro tipo de documento)" if otro_tipo
+               else "(no menciona una cuenta de ahorros ni una cuenta corriente)")
+            + ". Verifique que cargó el archivo correcto."
+        ),
+    }
+
+
+# =====================================================================
 # ORQUESTADOR
 # =====================================================================
 
@@ -487,6 +527,9 @@ def extraer_certificacion_bancaria(pdf_path, dpi=300, fecha_referencia=None):
         }
 
     if paginas and len(paginas[0].strip()) >= 200:
+        no_valido = validar_tipo_certificacion("\n".join(paginas), fuente="nativo")
+        if no_valido:
+            return dict(no_valido, archivo=pdf_path)
         resultado = {"archivo": pdf_path, "estado": "OK", "fuente": "nativo"}
         resultado.update(parsear_certificacion_bancaria(paginas[0], fuente="nativo", fecha_referencia=fecha_referencia))
 
@@ -553,6 +596,9 @@ def extraer_certificacion_bancaria(pdf_path, dpi=300, fecha_referencia=None):
                     "solo procesa proveedores nacionales (Colombia) — no se puede procesar."
                 ),
             }
+        no_valido = validar_tipo_certificacion(texto, fuente="ocr")
+        if no_valido:
+            return dict(no_valido, archivo=pdf_path, confianza_ocr_documento=round(confianza_doc, 1))
         resultado = {
             "archivo": pdf_path, "estado": "OK", "fuente": "ocr",
             "confianza_ocr_documento": round(confianza_doc, 1),

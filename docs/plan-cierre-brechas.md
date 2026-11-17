@@ -182,6 +182,19 @@ en la evaluación se reporta la distribución de la confianza y no se cambia el 
   `evaluacion-congelada` puesta): `scripts/evaluar_oe4.py` (socios del RUT, autorizada el 8 nov 2026) y el escáner de privacidad
   con su lista blanca (commits 78890a2, 970102f y 98d194a, mantenidos con autorización del 8 nov 2026). Son herramientas de
   evaluación y de privacidad; `src/` y el cuaderno no cambiaron.
+- **Congelamiento levantado para dos defectos (decisión del autor, 16 nov 2026).** Antes de abrir el conjunto de prueba se
+  corrigen en el cuaderno, con su prueba primero, solo estos dos defectos, que tienen evidencia y no salen de mirar ese conjunto:
+  - **C6. Validación de la certificación bancaria:** el extractor acepta un RUT, un certificado de cámara y documentos de otro
+    tipo como certificación bancaria (Tabla G10: un certificado de cámara en esa casilla pasó en 6 de 8 casos; ensayo de la
+    Tabla G2: los documentos de otro tipo terminan clasificados como certificación). Se corrige con una regla general, igual a la
+    de la cámara: el documento se rechaza si trae los encabezados de otro tipo, y en PDF con texto también si no trae el
+    vocabulario de una cuenta bancaria.
+  - **T11. Instalación en Colab:** `apt-get update` antes de instalar Tesseract y poppler, sin ocultar los errores, y
+    `pillow<13` en la instalación de gradio.
+  La versión corregida se congela con una etiqueta nueva, `evaluacion-congelada-v2`; la etiqueta `evaluacion-congelada` se
+  conserva porque está publicada y marca la versión con que se hizo la medición de tiempos del 16 de noviembre. El conjunto de
+  prueba se evalúa una sola vez, con la versión 2. Las funcionalidades que pidieron los gestores (mensaje de cierre, panel de
+  trámites) no entran: son recomendaciones.
 - **Pendiente:** el protocolo versión 2 en `docs/protocolo-medicion-tiempos.md` (con su registro de desviaciones), y la confirmación de
   la consulta de ética con la asesora.
 
