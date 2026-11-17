@@ -224,6 +224,18 @@ def _listado_de_representantes():
             "fuente": "docs/resultados_sembrados/casos_sembrados_semilla11.json (defectos P06 y P07, Apéndice K)"}
 
 
+def version_del_codigo():
+    """Etiqueta congelada con la que coincide el código (src/, cuaderno y config/), o None."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("verificar_congelamiento_cs", os.path.join(AQUI, "verificar_congelamiento.py"))
+    vc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(vc)
+    for etiqueta in ("evaluacion-congelada-v2", "evaluacion-congelada"):
+        if vc.verificar(etiqueta=etiqueta)[0]:
+            return etiqueta
+    return None
+
+
 def ejecutar(casos_por_causal=25, semilla=11, hoy=None, carpeta=None):
     hoy = hoy or datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
     carpeta = carpeta or tempfile.mkdtemp(prefix="causales_")
@@ -246,7 +258,7 @@ def ejecutar(casos_por_causal=25, semilla=11, hoy=None, carpeta=None):
                               "fuente": "flujo del prototipo congelado con casos sintéticos sembrados"}
     por_causal[LISTADO] = _listado_de_representantes()
     return {"semilla": semilla, "fecha_de_generacion": f"{hoy:%Y-%m-%d}", "casos_por_causal": casos_por_causal,
-            "por_causal": por_causal}
+            "version_del_codigo": version_del_codigo(), "por_causal": por_causal}
 
 
 def informe_md(r):
@@ -254,6 +266,7 @@ def informe_md(r):
          f"Semilla {r['semilla']}; {r['casos_por_causal']} casos por causal, cada uno un trámite de persona jurídica en el flujo de "
          "gestión interna, pasado por el flujo real del prototipo congelado. Un caso cuenta como detectado si alguna carga no deja "
          "pasar a la fase siguiente. Ningún dato es real.", "",
+         f"Versión del código: etiqueta `{r.get('version_del_codigo') or 'ninguna (código sin congelar)'}`.", "",
          "| Causal | Casos sembrados | Detectados | Recall | Documento en que se detuvo |", "|---|---|---|---|---|"]
     for causal, v in r["por_causal"].items():
         recall = f"{100 * v['detectados'] / v['casos']:.0f} %" if v["casos"] else "—"

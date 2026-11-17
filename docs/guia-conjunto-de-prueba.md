@@ -98,7 +98,7 @@ Un solo comando hace todo, en orden, y se detiene en el primer paso que falle:
 python scripts/evaluacion/evaluar_conjunto_de_prueba.py ../privado/verificacion.xlsx ../privado/originales ../privado/json --otros ../privado/otros
 ```
 
-1. Confirma que el código es el de la etiqueta `evaluacion-congelada`.
+1. Confirma que el código es el de la etiqueta `evaluacion-congelada-v2` (la versión 1 más las correcciones C6 y T11).
 2. Revisa la hoja de verificación contra el inventario.
 3. Corre los extractores con Tesseract y poppler reales y deja un JSON por documento y `entorno.json` en `../privado/json`.
 4. Escribe en `resultados/`: `oe4_extraccion.md` (Tablas G3 y G4), `oe4_alertas.md` (G7), `oe4_clasificacion.md` (G2),

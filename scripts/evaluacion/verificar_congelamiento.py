@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-Comprueba que el código que se va a evaluar es exactamente el de la etiqueta git `evaluacion-congelada` (C4 del plan de cierre
-de brechas). Toda corrida de evaluación lo llama primero y aborta si algo cambió, porque medir con código que sigue
+Comprueba que el código que se va a evaluar es exactamente el de la etiqueta git `evaluacion-congelada-v2` (C4 del plan de
+cierre de brechas). Toda corrida de evaluación lo llama primero y aborta si algo cambió, porque medir con código que sigue
 cambiando repite el sobreajuste que el conjunto reservado existe para evitar.
 
 Se compara el árbol de trabajo (no solo el commit) contra la etiqueta para src/, el cuaderno y config/: un cambio sin
@@ -16,7 +16,10 @@ import subprocess
 import sys
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-ETIQUETA = "evaluacion-congelada"
+# La etiqueta `evaluacion-congelada` (15 oct 2026) marca la versión 1, con la que se hizo la medición de tiempos del 16 nov.
+# El 16 nov se corrigieron C6 y T11 por decisión del autor, antes de abrir el conjunto de prueba (docs/plan-cierre-brechas.md),
+# y el conjunto de prueba se evalúa con la versión 2.
+ETIQUETA = "evaluacion-congelada-v2"
 RUTAS_CONGELADAS = ["src", "Pipeline_IDP_Terceros.ipynb", "config"]
 
 

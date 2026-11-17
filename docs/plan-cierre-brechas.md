@@ -195,6 +195,9 @@ en la evaluación se reporta la distribución de la confianza y no se cambia el 
   conserva porque está publicada y marca la versión con que se hizo la medición de tiempos del 16 de noviembre. El conjunto de
   prueba se evalúa una sola vez, con la versión 2. Las funcionalidades que pidieron los gestores (mensaje de cierre, panel de
   trámites) no entran: son recomendaciones.
+  Tabla G10 en las dos versiones: `resultados/causales_sembradas_v1.md` (versión 1, commit cd70193: un documento de otro tipo
+  se detectó en 18 de 25 casos) y `resultados/causales_sembradas_v2.md` (versión 2: 25 de 25); las demás causales y el
+  control no cambiaron. Etiqueta `evaluacion-congelada-v2` en el commit fe7608d.
 - **Pendiente:** el protocolo versión 2 en `docs/protocolo-medicion-tiempos.md` (con su registro de desviaciones), y la confirmación de
   la consulta de ética con la asesora.
 

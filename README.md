@@ -196,7 +196,7 @@ python scripts/privacidad/revisar_carpeta_de_originales.py ../privado/originales
 La evaluación sobre el conjunto reservado, con intervalos de confianza y con el código congelado (`docs/protocolo-evaluacion.md`):
 
 ```bash
-python scripts/evaluacion/verificar_congelamiento.py                       # el código debe ser el de la etiqueta evaluacion-congelada
+python scripts/evaluacion/verificar_congelamiento.py                       # el código debe ser el de la etiqueta evaluacion-congelada-v2
 python scripts/evaluacion/evaluar_extraccion.py verificacion.xlsx carpeta_json   # resultados/oe4_extraccion.md
 python scripts/evaluacion/calibrar_umbral.py tramites.csv                  # resultados/oe4_calibracion.md
 python scripts/evaluacion/analizar_tiempos.py verificacion.xlsx --declarado 14 16   # resultados/oe4_tiempos_sus.md

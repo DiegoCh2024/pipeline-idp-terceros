@@ -1,0 +1,68 @@
+{
+ "semilla": 11,
+ "fecha_de_generacion": "2026-11-16",
+ "casos_por_causal": 25,
+ "version_del_codigo": "evaluacion-congelada-v2",
+ "por_causal": {
+  "Trámite limpio (control)": {
+   "casos": 25,
+   "detectados": 0,
+   "por_documento": {},
+   "fuente": "flujo del prototipo congelado con casos sintéticos sembrados"
+  },
+  "Documento vencido": {
+   "casos": 25,
+   "detectados": 25,
+   "por_documento": {
+    "Certificación bancaria": 9,
+    "RUT": 8,
+    "Certificado de cámara": 8
+   },
+   "fuente": "flujo del prototipo congelado con casos sintéticos sembrados"
+  },
+  "Documento en blanco o de otro proveedor": {
+   "casos": 25,
+   "detectados": 25,
+   "por_documento": {
+    "RUT": 9,
+    "Certificado de cámara": 8,
+    "Certificación bancaria": 8
+   },
+   "fuente": "flujo del prototipo congelado con casos sintéticos sembrados"
+  },
+  "Archivo protegido con clave": {
+   "casos": 25,
+   "detectados": 25,
+   "por_documento": {
+    "Certificado de cámara": 9,
+    "Certificación bancaria": 8,
+    "RUT": 8
+   },
+   "fuente": "flujo del prototipo congelado con casos sintéticos sembrados"
+  },
+  "Documento de otro tipo": {
+   "casos": 25,
+   "detectados": 25,
+   "por_documento": {
+    "Certificación bancaria": 9,
+    "RUT": 8,
+    "Certificado de cámara": 8
+   },
+   "fuente": "flujo del prototipo congelado con casos sintéticos sembrados"
+  },
+  "NIT distinto entre documentos": {
+   "casos": 25,
+   "detectados": 25,
+   "por_documento": {
+    "Certificado de cámara": 25
+   },
+   "fuente": "flujo del prototipo congelado con casos sintéticos sembrados"
+  },
+  "Listado incompleto de representantes": {
+   "casos": 50,
+   "detectados": 50,
+   "por_documento": {},
+   "fuente": "docs/resultados_sembrados/casos_sembrados_semilla11.json (defectos P06 y P07, Apéndice K)"
+  }
+ }
+}
