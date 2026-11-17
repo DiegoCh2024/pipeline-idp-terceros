@@ -61,7 +61,7 @@ Reglas que mandan sobre todo lo demás:
 
 El observador crea el trámite y deja listo el punto de partida. La vía asistida empieza cuando el gestor carga el primer PDF.
 
-1. Pestaña **Backoffice**. Tipo de flujo: **«Canal de excepción — proveedor exento»**.
+1. Primera pestaña (generar invitación). Tipo de flujo: el del canal de excepción, en el que carga el solicitante interno.
 2. NIT, tipo de persona y razón social: los del tercero sintético de ese trámite (están en `verdad_kit.json`; son ficticios).
 3. Tipo de relación: «proveedor». **Solicitante interno: el código de sesión** (nunca un nombre).
 4. Generar, copiar el código de trámite y pegarlo en la pestaña **Portal del proveedor**; «Abrir enlace».

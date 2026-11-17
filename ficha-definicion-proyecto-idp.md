@@ -79,7 +79,7 @@ afecta a una sección específica, se referencia desde ahí también.
   (sección 15 es Certificación bancaria, insertada después como prerrequisito de esta — ver
   entrada siguiente). Se implementó con Gradio embebido en el mismo Colab (sin `share=True`, para
   no desplegar un sitio público — ver ficha, sección 7), cubriendo el flujo completo del alcance
-  MVP (0.1): Backoffice (con la regla de duplicidad de NIT), invitación por correo **simulada** (se
+  MVP (0.1): módulo administrativo (con la regla de duplicidad de NIT), invitación por correo **simulada** (se
   muestra el contenido, no se envía nada real), consentimiento (Fase 1), carga de RUT (Fase 2),
   carga condicional de Cámara de Comercio con cruce de NIT (Fase 3), selección de medio de pago
   (Fase 4), certificación bancaria condicional (Fase 5), y cierre con payload consolidado para ERP
@@ -616,7 +616,7 @@ afecta a una sección específica, se referencia desde ahí también.
     - **Configuración por flujo, en catálogos** (celda 58): `FLUJOS`, `POLITICA_VIGENCIA_POR_FLUJO`,
       `DOCUMENTOS_POR_FLUJO`, `MEDIOS_PAGO_POR_FLUJO` (el catálogo de vinculación queda intacto) y
       `CATALOGO_MEDIO_AUTORIZACION`. Un flujo nuevo es una entrada en cada diccionario, no código nuevo.
-    - **Backoffice y portal:** `generar_invitacion` recibe `flujo` y `solicitante` (opcionales, con el
+    - **Módulo administrativo y portal:** `generar_invitacion` recibe `flujo` y `solicitante` (opcionales, con el
       valor de vinculación por defecto); en el canal de excepción no hay correo, enlace ni vencimiento, y el
       portal salta el consentimiento del proveedor (`abrir_tramite_ui`). El RUT es obligatorio, la Cámara
       de Comercio solo para persona jurídica, y la certificación bancaria se rechaza si se intenta cargar.
@@ -643,7 +643,7 @@ afecta a una sección específica, se referencia desde ahí también.
     - **Medición para el OE4:** `t_primer_documento` (primera carga) y `t_decision_final` (aprobación
       automática o decisión del analista), con `duracion_tramite_segundos` y la duración incluida en los
       metadatos de trazabilidad.
-    - **Interfaz Gradio:** selector de flujo en el Backoffice (el campo de correo se reemplaza por el
+    - **Interfaz Gradio:** selector de flujo en el módulo administrativo (el campo de correo se reemplaza por el
       solicitante interno), fases del portal ajustadas y declaración de autorización en el cierre.
       Verificado en el navegador hasta la apertura del trámite interno (llega directo a la carga del RUT,
       sin consentimiento), sin errores de consola ni de servidor.
@@ -710,7 +710,7 @@ Nota metodológica para el informe: aclarar explícitamente en el resumen ejecut
 Todo lo documentado en esta ficha es la arquitectura completa del proyecto — pero no todo se construye a fondo en los 4 meses. Se separa en dos niveles, para que el esfuerzo de construcción se concentre en lo que el comité va a evaluar técnicamente (extracción, cruce, score, métricas), y lo demás quede bien diseñado y defendible aunque no esté 100% codificado.
 
 **Núcleo MVP — se construye, se prueba y se mide:**
-- Módulo 1 (simplificado): formulario por fases funcional — consentimiento, carga de RUT, carga condicional de Cámara de Comercio, selección de medio de pago, carga condicional de certificación bancaria, cierre. Sin panel de administración avanzado (reenvío, eliminación, métricas de gestión) ni backoffice con interfaz propia — puede simularse con un script o notebook que genere el "caso" de entrada.
+- Módulo 1 (simplificado): formulario por fases funcional — consentimiento, carga de RUT, carga condicional de Cámara de Comercio, selección de medio de pago, carga condicional de certificación bancaria, cierre. Sin panel de administración avanzado (reenvío, eliminación, métricas de gestión) ni módulo administrativo con interfaz propia — puede simularse con un script o notebook que genere el "caso" de entrada.
 - Módulo 1, flujo del canal de excepción (sección 1.8): carga interna de RUT (y Cámara de Comercio si es persona jurídica), con certificación bancaria solo si el medio de pago pactado es transferencia, con política de vigencia configurable por flujo.
 - Módulo 2: extracción para RUT persona natural y jurídica, Cámara de Comercio y certificación bancaria, con 2-3 escenarios de robustez priorizados (PDF nativo vs. escaneado, y archivo protegido con contraseña) — los demás escenarios (documento borroso, incompleto, vencido, formato inesperado) quedan documentados como trabajo futuro, no obligatorios para el demo.
 - Módulo 3: cruce y consolidación (NIT, razón social, representantes/socios)
@@ -719,7 +719,7 @@ Todo lo documentado en esta ficha es la arquitectura completa del proyecto — p
 - Módulo 6: repositorio documental con la nomenclatura definida
 
 **Diseño extendido — se documenta y se explica en el informe/sustentación, construcción opcional u simplificada:**
-- Backoffice con interfaz propia, panel de administración completo (listado, reenvío, eliminación con motivo, métricas de diligenciamiento)
+- Módulo administrativo con interfaz propia, panel de administración completo (listado, reenvío, eliminación con motivo, métricas de diligenciamiento)
 - Ciclo de corrección con versionamiento completo (v1, v2...) — puede representarse en el demo como un estado simple ("pendiente" → "en corrección" → "aprobado"), sin implementar el guardado de múltiples archivos por versión
 - Verificación en vivo de autenticidad (QR del RUT, código de la Cámara de Comercio)
 - Cálculo automático del plazo de pago aplicable (Ley de Pago en Plazos Justos) a partir del tamaño empresarial — puede quedar solo como el dato extraído y disponible, sin la regla de cálculo implementada
@@ -740,9 +740,9 @@ Aunque no todo se construya ahora, el diseño debe dejar la puerta abierta para 
 
 **Objetivo:** que el proveedor reciba un enlace confiable y avance por un formulario claro, fase por fase, cargando solo lo que le corresponde según su caso — sin digitar información que ya viene en sus documentos.
 
-El diseño se divide en dos partes: lo que hace el **Backoffice** (interno, antes de que el proveedor vea nada) y lo que ve el **proveedor** (el formulario público por fases).
+El diseño se divide en dos partes: lo que hace el **módulo administrativo** (interno, antes de que el proveedor vea nada) y lo que ve el **proveedor** (el formulario público por fases).
 
-### 1.0 Backoffice — registro inicial (previo al envío del enlace)
+### 1.0 Módulo administrativo — registro inicial (previo al envío del enlace)
 
 Un analista interno (o un proceso automático que dispare la necesidad de vinculación) diligencia los datos mínimos para generar la invitación:
 
@@ -771,10 +771,10 @@ El correo es el primer punto de contacto y debe generar confianza desde el asunt
 
 ### 1.0.2 Código consecutivo del formulario
 
-Cada formulario generado desde el Backoffice recibe un **código único consecutivo**, que lo identifica de principio a fin del trámite (desde el envío del correo hasta el registro final en el ERP simulado). Este código:
+Cada formulario generado desde el módulo administrativo recibe un **código único consecutivo**, que lo identifica de principio a fin del trámite (desde el envío del correo hasta el registro final en el ERP simulado). Este código:
 - Permite ubicar el caso en el panel de administración (1.6) sin depender del nombre o NIT del proveedor
 - Queda como referencia en toda la trazabilidad del Módulo 5 (auditoría), así como en el ID de solicitud mencionado en la salida del Módulo 1
-- Debe generarse en el momento en que el analista completa el registro inicial en el Backoffice (1.0), antes de enviar el correo de invitación
+- Debe generarse en el momento en que el analista completa el registro inicial en el módulo administrativo (1.0), antes de enviar el correo de invitación
 
 **Limitación de seguridad conocida (no resuelta, aceptable para el demo):** el código es
 secuencial y legible (`TRM-000001`, `TRM-000002`...), no un token aleatorio e impredecible, y no
@@ -787,7 +787,7 @@ harían que el código se pudiera adivinar o reutilizar en un escenario de produ
 Lo primero que ve, antes de cualquier carga de documentos: el mensaje de política de tratamiento de datos personales (Ley 1581 de 2012), con aceptación expresa obligatoria para continuar. Queda registrado con marca de tiempo en la trazabilidad (Módulo 5). Sin aceptar, no se avanza a la Fase 2.
 
 **Fase 2 — Carga del RUT**
-Siempre obligatorio (natural o jurídica). Al extraerlo, el sistema valida tipo de persona (casilla 24) y vigencia (≤90 días, política de la organización). Si el tipo de persona no coincide con lo registrado en el Backoffice, se marca como discrepancia para revisión.
+Siempre obligatorio (natural o jurídica). Al extraerlo, el sistema valida tipo de persona (casilla 24) y vigencia (≤90 días, política de la organización). Si el tipo de persona no coincide con lo registrado en el módulo administrativo, se marca como discrepancia para revisión.
 
 **Fase 3 — Carga de Cámara de Comercio (condicional)**
 - Persona jurídica: obligatoria, se muestra siempre.
@@ -813,14 +813,14 @@ Resuelve el caso frecuente de que un documento esté correcto (ej. el RUT) pero 
 - Al reabrir el mismo enlace, el proveedor retoma exactamente en la fase donde quedó, no desde el inicio.
 - El guardado temporal no reinicia la vigencia de 15 días del enlace — si el proveedor se demora más de ese plazo en volver, el enlace ya estará expirado y deberá reenviarse desde el panel de administración (1.6).
 
-### 1.6 Panel de administración (Backoffice — seguimiento)
+### 1.6 Panel de administración (módulo administrativo — seguimiento)
 
-Vista interna para que el equipo de Backoffice haga seguimiento a todos los formularios enviados, sin depender de revisar caso por caso manualmente.
+Vista interna para que el equipo administrativo haga seguimiento a todos los formularios enviados, sin depender de revisar caso por caso manualmente.
 
 **Debe permitir:**
 - Ver el listado general de casos enviados, con su código consecutivo (1.0.2), proveedor, tipo de trámite, fase en la que se encuentra, y estado (pendiente / en progreso — guardado temporal / finalizado / expirado)
 - **Eliminar** un formulario/trámite, exigiendo indicar un motivo, el cual queda registrado en el log de trazabilidad (Módulo 5) — nunca se borra silenciosamente
-- **Reenviar** el enlace de invitación al mismo proveedor, para el caso en que indique que no lo recibió (genera un nuevo envío del correo, sin necesidad de crear un nuevo registro en el Backoffice si el trámite original sigue vigente)
+- **Reenviar** el enlace de invitación al mismo proveedor, para el caso en que indique que no lo recibió (genera un nuevo envío del correo, sin necesidad de crear un nuevo registro en el módulo administrativo si el trámite original sigue vigente)
 - Consultar un indicador de **cuántos formularios han sido diligenciados y finalizados**, frente al total enviado — esta es la métrica base de eficiencia operativa del pipeline (se conecta con el indicador de reducción de tiempos del marco de evaluación del proyecto)
 
 ### 1.7 Control de versiones y ciclo de corrección/ajuste

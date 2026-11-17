@@ -19,7 +19,7 @@ Pytest, regresión completa del notebook sin errores):
 | Módulo | Estado |
 |---|---|
 | 1 — Portal de carga (prototipo Gradio) | Construido, con pestaña de revisión manual |
-| 1 — Flujo del canal de excepción (ficha 1.8) | Construido: selector de flujo en el Backoffice, carga por el solicitante interno, medio de pago propio, rechazo de documentos vencidos y declaración de autorización de datos (Ley 1581) |
+| 1 — Flujo del canal de excepción (ficha 1.8) | Construido: selector de flujo en el módulo administrativo, carga por el solicitante interno, medio de pago propio, rechazo de documentos vencidos y declaración de autorización de datos (Ley 1581) |
 | 2 — Extracción (RUT, Cámara de Comercio, certificación bancaria) | Construido |
 | 3 — Consolidación y cruce entre documentos | Construido |
 | 4 — Score de confiabilidad y enrutamiento | Construido |
@@ -67,7 +67,7 @@ coincidencia en listas restrictivas, no hay motivos de revisión obligatoria, el
 Pipeline_IDP_Terceros.ipynb   Notebook principal — FUENTE DE VERDAD del código.
                                 Contiene, en orden: catálogos DIAN, extracción de
                                 RUT (nativo + OCR), Cámara de Comercio, certificación
-                                bancaria, el prototipo Gradio del Módulo 1 (backoffice
+                                bancaria, el prototipo Gradio del Módulo 1 (módulo administrativo
                                 + portal), el cruce/consolidación entre documentos del
                                 Módulo 3, el score de confiabilidad + enrutamiento del
                                 Módulo 4, el ERP simulado + trazabilidad del Módulo 5,
