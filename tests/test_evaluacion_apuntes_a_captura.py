@@ -145,3 +145,76 @@ def test_un_tiempo_mal_escrito_detiene_la_conversion_y_dice_donde(kit_y_apuntes,
     wb.save(apuntes)
     with pytest.raises(ValueError, match="S03.*4"):
         _aac().convertir(kit, apuntes, str(tmp_path / "captura.xlsx"))
+
+
+# ---------------------------------------------------------------------------------------------
+# Ajustes documentados (medición del 16 de noviembre de 2026): cómo se anotó, sin cambiar ningún tiempo medido
+# ---------------------------------------------------------------------------------------------
+
+def _apuntes_como_la_sesion(kit, ruta):
+    """Hoja llena como en la sesión real: el total asistido en «Fin de la extracción», sin total manual, la sección 3 vacía en
+    personas naturales, interrupciones escritas 0:0 y 0:8."""
+    from openpyxl import load_workbook
+    ha.generar(kit, ruta)
+    wb = load_workbook(ruta)
+    for codigo in ("S01", "S02", "S03", "S04"):
+        for fila in wb[codigo].iter_rows(min_row=ha.PRIMERA_FILA):
+            if not isinstance(fila[0].value, int):
+                continue
+            if fila[3].value == "MANUAL":
+                natural = fila[2].value in ("E1", "E2")
+                for k, col in enumerate(ha.SOLO_MANUAL):
+                    fila[col - 1].value = None if (natural and k == 1) else "0:30"
+            else:
+                fila[ha.SOLO_ASISTIDA[0] - 1].value = "1:30"
+            fila[ha.COL_INCOMPLETO - 1].value = "no"
+            fila[ha.COL_INTERRUPCION - 1].value = "0:0"
+    wb.save(ruta)
+    return wb
+
+
+def test_los_ajustes_de_la_sesion_se_aplican_y_quedan_registrados(kit_y_apuntes, tmp_path):
+    from openpyxl import load_workbook
+    kit, _, _ = kit_y_apuntes
+    apuntes = str(tmp_path / "apuntes.xlsx")
+    wb = _apuntes_como_la_sesion(kit, apuntes)
+    asistidas = [f for f in wb["S01"].iter_rows(min_row=ha.PRIMERA_FILA) if isinstance(f[0].value, int) and f[3].value == "ASISTIDA"]
+    manuales = [f for f in wb["S02"].iter_rows(min_row=ha.PRIMERA_FILA) if isinstance(f[0].value, int) and f[3].value == "MANUAL"]
+    asistidas[0][ha.COL_INTERRUPCION - 1].value = "0:20"           # pregunta después de terminar: no se resta
+    manuales[0][ha.COL_INTERRUPCION - 1].value = "0:8"
+    wb.save(apuntes)
+    ajustes = {"total_asistida_desde_extraccion": True, "total_manual_suma_de_secciones": True, "cero_como_vacio": True,
+               "segundos_de_un_digito": True,
+               "interrupcion_despues_del_fin": [{"sesion": "S01", "tramite": asistidas[0][0].value}],
+               "excluidos": [{"sesion": "S03", "tramite": 1, "motivo": "secciones sin anotar"}]}
+    salida = str(tmp_path / "captura.xlsx")
+    r = _aac().convertir(kit, apuntes, salida, ajustes=ajustes)
+    detalle = _detalle(salida)
+    asi = [d for d in detalle if d["via"] == "asistida"]
+    man = [d for d in detalle if d["via"] == "manual"]
+    assert {d["tiempo_activo_min"] for d in asi} == {1.5} and all(d["vuelta_1_min"] is None for d in asi)
+    assert {d["tiempo_total_min"] for d in man} == {3.5, 4.0}              # 7 u 8 secciones de 0:30
+    assert {d["tiempo_activo_min"] for d in man} == {1.5, 2.0}             # con soporte: 3 en natural, 4 en jurídica
+    assert sum(1 for d in detalle if d["interrupciones_min"]) == 1         # solo el 0:8 (8 s), en un trámite manual
+    assert any("después del fin" in str(d["observaciones"]) for d in asi)
+    assert sum(1 for d in detalle if "excluido" in str(d["observaciones"]).lower()) == 2, "los dos trámites del par"
+    for clave in ("total_asistida_desde_extraccion", "total_manual_suma_de_secciones", "cero_como_vacio",
+                  "segundos_de_un_digito", "interrupcion_despues_del_fin", "excluidos"):
+        assert r["ajustes_aplicados"][clave] >= 1, clave
+    leeme = " ".join(str(c.value) for c in load_workbook(salida)["Leeme"]["A"] if c.value)
+    assert "Ajustes de anotación" in leeme
+
+
+def test_sin_ajustes_un_tiempo_de_un_solo_digito_en_los_segundos_es_un_error(kit_y_apuntes, tmp_path):
+    from openpyxl import load_workbook
+    kit, _, _ = kit_y_apuntes
+    apuntes = str(tmp_path / "apuntes.xlsx")
+    wb = _apuntes_como_la_sesion(kit, apuntes)
+    fila = next(f for f in wb["S02"].iter_rows(min_row=ha.PRIMERA_FILA) if isinstance(f[0].value, int))
+    fila[ha.COL_INTERRUPCION - 1].value = "0:8"
+    wb.save(apuntes)
+    with pytest.raises(ValueError, match="minutos:segundos"):
+        _aac().convertir(kit, apuntes, str(tmp_path / "captura.xlsx"))
+    # con solo el cero aceptado, el 0:8 de S02 sigue siendo un error y se informa con su sesión
+    with pytest.raises(ValueError, match="S02"):
+        _aac().convertir(kit, apuntes, str(tmp_path / "captura2.xlsx"), ajustes={"cero_como_vacio": True})

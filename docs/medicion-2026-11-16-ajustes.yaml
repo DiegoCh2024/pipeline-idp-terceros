@@ -1,0 +1,29 @@
+# Ajustes de anotación de la medición de tiempos del 16 de noviembre de 2026 (kit semilla 3104, cuatro sesiones S01 a S04).
+#
+# Dicen cómo se anotó la hoja de apuntes; no cambian ningún tiempo medido. Los aplica
+#     python scripts/evaluacion/apuntes_a_captura.py KIT APUNTES SALIDA --ajustes docs/medicion-2026-11-16-ajustes.yaml
+# y cada uno se cuenta en la hoja Leeme de la salida. Se escribieron después de revisar la hoja y antes de analizarla.
+
+# El observador anotó el fin de la ejecución del prototipo en la columna «Fin de la extracción» y dejó vacío el «Tiempo total».
+# Ese valor es el total de la vía asistida (del primer PDF cargado hasta que el prototipo entregó los paquetes).
+total_asistida_desde_extraccion: true
+
+# En la vía manual se anotó la duración de cada sección y no un total: el total es la suma de las secciones. El cronómetro se
+# detenía en cada sección, de modo que el paso de una sección a otra no quedó contado: la vía manual queda algo subestimada.
+total_manual_suma_de_secciones: true
+
+# «0:0» se escribió para «sin interrupción».
+cero_como_vacio: true
+
+# «0:8» y «0:6» son 8 y 6 segundos (segundos escritos con un solo dígito).
+segundos_de_un_digito: true
+
+# En S01 las preguntas de estos trámites asistidos ocurrieron después de que el prototipo terminó: no se restan del tiempo.
+interrupcion_despues_del_fin:
+  - {sesion: S01, tramite: 2}
+  - {sesion: S01, tramite: 3}
+  - {sesion: S01, tramite: 10}
+
+# Pares que salen del análisis (se cuentan en el informe).
+excluidos:
+  - {sesion: S03, tramite: 18, motivo: "vía manual sin las secciones 3, 6, 7, 8 y 9 anotadas"}
