@@ -20,7 +20,8 @@ de error. Tampoco van a la tesis imágenes ni fragmentos de un documento real.
 - Solo documentos que **nunca** pasaron por el prototipo. Los que se usaron para escribir o corregir reglas son del conjunto de
   desarrollo.
 - De cada tipo (RUT, certificado de cámara, certificación bancaria), personas naturales y jurídicas, y bancos y cámaras variados.
-  El protocolo de evaluación fija el tamaño deseable; si hay más documentos de los que se alcanza a etiquetar, se eligen **al
+  El número mínimo de documentos para que el intervalo de la exactitud tenga una semiamplitud de 0,05 está en
+  `resultados/tamano_conjunto_prueba.md` (`python scripts/evaluacion/tamano_conjunto_prueba.py`); si hay más documentos de los que se alcanza a etiquetar, se eligen **al
   azar con una semilla anotada**, no a ojo. Con los documentos de un tipo numerados de 1 a N, para elegir K:
 
   ```bash

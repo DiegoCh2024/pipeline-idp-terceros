@@ -1,0 +1,72 @@
+{
+ "p_supuesta": 0.9,
+ "p_alternativa": 0.95,
+ "confianza": 0.95,
+ "unidad": "documento",
+ "tabla": [
+  {
+   "n": 30,
+   "semiamplitud_p090": 0.1108,
+   "semiamplitud_p095": 0.0894,
+   "por_tipo_si_se_reparte_en_tres": 10,
+   "semiamplitud_por_tipo_p090": 0.1931
+  },
+  {
+   "n": 50,
+   "semiamplitud_p090": 0.0851,
+   "semiamplitud_p095": 0.0665,
+   "por_tipo_si_se_reparte_en_tres": 16,
+   "semiamplitud_por_tipo_p090": 0.153
+  },
+  {
+   "n": 75,
+   "semiamplitud_p090": 0.069,
+   "semiamplitud_p095": 0.0529,
+   "por_tipo_si_se_reparte_en_tres": 25,
+   "semiamplitud_por_tipo_p090": 0.1218
+  },
+  {
+   "n": 100,
+   "semiamplitud_p090": 0.0596,
+   "semiamplitud_p095": 0.0451,
+   "por_tipo_si_se_reparte_en_tres": 33,
+   "semiamplitud_por_tipo_p090": 0.1055
+  },
+  {
+   "n": 150,
+   "semiamplitud_p090": 0.0484,
+   "semiamplitud_p095": 0.0362,
+   "por_tipo_si_se_reparte_en_tres": 50,
+   "semiamplitud_por_tipo_p090": 0.0851
+  },
+  {
+   "n": 200,
+   "semiamplitud_p090": 0.0419,
+   "semiamplitud_p095": 0.0311,
+   "por_tipo_si_se_reparte_en_tres": 66,
+   "semiamplitud_por_tipo_p090": 0.0737
+  },
+  {
+   "n": 300,
+   "semiamplitud_p090": 0.0341,
+   "semiamplitud_p095": 0.0252,
+   "por_tipo_si_se_reparte_en_tres": 100,
+   "semiamplitud_por_tipo_p090": 0.0596
+  },
+  {
+   "n": 500,
+   "semiamplitud_p090": 0.0264,
+   "semiamplitud_p095": 0.0193,
+   "por_tipo_si_se_reparte_en_tres": 166,
+   "semiamplitud_por_tipo_p090": 0.046
+  }
+ ],
+ "minimo_para_semiamplitud": {
+  "0.05": 141,
+  "0.03": 388
+ },
+ "minimo_para_semiamplitud_p095": {
+  "0.05": 83,
+  "0.03": 215
+ }
+}
