@@ -7,7 +7,7 @@ Recall, F1, CER y WER, con intervalo de confianza del 95 % por bootstrap sobre l
 y de Wilson para las proporciones. Compara con el criterio fijado de antemano (F1 >= 0,90 en PDF con texto) y marca cumple o no
 cumple sin cambiarlo, y genera el análisis de los errores más frecuentes con su causa probable.
 
-Antes de medir exige que el código sea el de la etiqueta `evaluacion-congelada` y que ningún documento escaneado dependa de un
+Antes de medir exige que el código sea el de la etiqueta `evaluacion-congelada-v2` y que ningún documento escaneado dependa de un
 OCR simulado (resultados/entorno.json con la versión real de Tesseract).
 
 Uso:
@@ -20,6 +20,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 import sys
 from collections import Counter, defaultdict
 
@@ -46,6 +47,24 @@ FUENTE_PRINCIPAL = "nativo"                  # el resultado principal es sobre P
 REMUESTREOS = 2000
 SEMILLA = 2026
 UMBRAL_OCR = 60
+
+
+HOJA_CASILLA_53 = "Responsabilidades_verificadas"
+TIPOS_CON_PERSONAS = ("rut", "camara_comercio")
+
+
+def codigos_casilla_53(texto):
+    """Conjunto de códigos de la casilla 53 escritos en una celda («05, 07, 14»), con dos dígitos; el orden no importa."""
+    if texto is None or not str(texto).strip():
+        return set()
+    salida = set()
+    for t in re.split(r"[,;\s]+", str(texto).strip()):
+        if not t:
+            continue
+        if not re.fullmatch(r"\d{1,2}", t):
+            raise ValueError(f"código de la casilla 53 no válido: {t!r}")
+        salida.add(t.zfill(2))
+    return salida
 
 
 class OcrNoReal(Exception):
@@ -188,6 +207,74 @@ def analizar(documentos, gold, pred, inventario=None, remuestreos=REMUESTREOS, s
     return resultado
 
 
+def evaluar_lista(documentos, gold, pred, remuestreos=REMUESTREOS, semilla=SEMILLA):
+    """Campos de lista evaluados como conjuntos, por tipo de documento y fuente.
+
+    gold y pred: {doc_id: conjunto}. Un documento sin verdad (no está en gold) no entra; uno con la verdad y lo extraído vacíos
+    tampoco (no aplica). Elemento de la verdad que se extrajo: verdadero positivo; que no se extrajo: falso negativo; extraído
+    que no está en la verdad: falso positivo. El orden no importa. Precision, Recall y F1 sobre las sumas (micro), con el
+    intervalo del F1 por bootstrap sobre los documentos."""
+    por = defaultdict(list)
+    for d in documentos:
+        i = d["doc_id"]
+        if i not in gold:
+            continue
+        g, p = gold[i], pred.get(i, set())
+        if not g and not p:
+            continue
+        por[(d["tipo_documento"], d["fuente"])].append({"tp": len(g & p), "fp": len(p - g), "fn": len(g - p)})
+
+    def _f1(muestra):
+        return oe4._prf(*(sum(c[k] for c in muestra) for k in ("tp", "fp", "fn")))[2]
+
+    salida = {}
+    for clave, conteos in sorted(por.items()):
+        tp, fp, fn = (sum(c[k] for c in conteos) for k in ("tp", "fp", "fn"))
+        precision, recall, f1 = oe4._prf(tp, fp, fn)
+        salida[clave] = {"documentos": len(conteos), "esperados": tp + fn, "extraidos": tp + fp, "aciertos": tp,
+                         "precision": precision, "recall": recall, "f1": f1,
+                         "f1_ic": est.bootstrap(conteos, _f1, remuestreos, semilla)}
+    return salida
+
+
+def verdad_de_listas(datos, filas_53):
+    """Verdad de las personas (por número de identificación, solo dígitos) y de la casilla 53 (None si la hoja no existe)."""
+    tipos = {d["doc_id"]: d["tipo_documento"] for d in datos["Documentos"]}
+    personas = {i: set() for i, t in tipos.items() if t in TIPOS_CON_PERSONAS}
+    for f in datos.get("Personas_verificadas", []):
+        i = f.get("doc_id")
+        n = oe4.normalizar("nit", f.get("numero_identificacion"))
+        if i in personas and n:
+            personas[i].add(n)
+    casilla = None
+    if filas_53 is not None:
+        casilla = {}
+        for f in filas_53:
+            estado = str(f.get("estado") or "").strip().lower()
+            if tipos.get(f.get("doc_id")) == "rut" and estado in ("verificado", "ausente"):
+                casilla[f["doc_id"]] = codigos_casilla_53(f.get("codigos")) if estado == "verificado" else set()
+    return personas, casilla
+
+
+def casilla_53_extraida(carpeta_json, documentos):
+    salida = {}
+    for d in documentos:
+        ruta = os.path.join(carpeta_json, f"{d['doc_id']}.json")
+        if d["tipo_documento"] == "rut" and os.path.exists(ruta):
+            with io.open(ruta, encoding="utf-8") as f:
+                r = json.load(f)
+            salida[d["doc_id"]] = {str(x.get("codigo")).zfill(2) for x in (r.get("responsabilidades") or [])
+                                   if x.get("codigo") is not None}
+    return salida
+
+
+def leer_casilla_53(ruta_verificacion):
+    """Filas de la hoja de la casilla 53, o None si la plantilla no la tiene (plantillas anteriores al borrador 41)."""
+    from openpyxl import load_workbook
+    wb = load_workbook(ruta_verificacion, data_only=True)
+    return oe4.leer_hoja(wb, HOJA_CASILLA_53) if HOJA_CASILLA_53 in wb.sheetnames else None
+
+
 def distribucion_confianza_ocr(carpeta_json, documentos):
     """Confianza media del OCR de los documentos escaneados (descriptiva; el umbral de 60 no se cambia en esta fase)."""
     valores = []
@@ -244,10 +331,15 @@ def informe_md(resultado, entorno=None, confianza_ocr=None, valido=True, paramet
     fuente = {"nativo": "PDF con texto", "escaneado": "Escaneado"}
     salida = ["# Evaluación de la extracción (OE4)", ""]
     if not valido:
-        salida += ["> **No es una evaluación válida:** se corrió sin la etiqueta `evaluacion-congelada`. Sirve para ensayar la "
+        salida += ["> **No es una evaluación válida:** se corrió sin la etiqueta `evaluacion-congelada-v2`. Sirve para ensayar la "
                    "herramienta con datos sintéticos.", ""]
     salida += [f"Criterio fijado de antemano: F1 de {_p(UMBRAL_F1, 2)} o más en PDF con texto. Intervalos del 95 % por bootstrap sobre "
-               f"los documentos ({REMUESTREOS} remuestreos, semilla {SEMILLA}) y de Wilson para la exactitud.", ""]
+               f"los documentos ({REMUESTREOS} remuestreos, semilla {SEMILLA}) y de Wilson para la exactitud.", "",
+               "El F1 de cada estrato y el global son micro: suman los verdaderos positivos, los falsos positivos y los falsos "
+               "negativos de todos los campos simples y calculan Precision, Recall y F1 sobre esas sumas. Un valor correcto es un "
+               "verdadero positivo; un valor distinto, un falso positivo y un falso negativo; un campo que el documento trae y no "
+               "se extrajo, un falso negativo; uno extraído que el documento no trae, un falso positivo; y un campo vacío en la "
+               "verdad y en lo extraído no cuenta.", ""]
     if entorno:
         salida += [f"Entorno: Python {entorno.get('python')}, Tesseract {(entorno.get('tesseract') or {}).get('version')}, "
                    f"idiomas {', '.join((entorno.get('tesseract') or {}).get('idiomas') or [])}.", ""]
@@ -273,6 +365,24 @@ def informe_md(resultado, entorno=None, confianza_ocr=None, valido=True, paramet
                    "|---|---|---|---|---|---|---|"]
         for campo, v in campos.items():
             salida.append(f"| {campo} | {v['tp']} | {v['fp']} | {v['fn']} | {_p(v['precision'])} | {_p(v['recall'])} | {_p(v['f1'])} |")
+        salida.append("")
+    listas = resultado.get("listas")
+    if listas is not None:
+        salida += ["## Campos de lista", "",
+                   "Se evalúan como conjuntos: el orden no importa; un elemento de la verdad que no se extrajo es un falso negativo, "
+                   "uno extraído que no está en la verdad es un falso positivo, y una identificación o un código distinto cuenta como "
+                   "ambos. Las personas se emparejan por número de identificación (solo dígitos); el nombre no entra en esta medida. "
+                   "Un documento sin elementos en la verdad ni en lo extraído no cuenta. Estas listas no entran en el F1 global.", "",
+                   "| Lista | Documento | Fuente | Documentos | Esperados | Extraídos | Aciertos | Precision | Recall | F1 (IC) |",
+                   "|---|---|---|---|---|---|---|---|---|---|"]
+        for lista, por in listas.items():
+            if por is None:
+                salida.append(f"| {lista} | — | — | — | — | — | — | — | — | sin la hoja {HOJA_CASILLA_53}: no se evaluó |")
+                continue
+            for (tipo, f), m in por.items():
+                salida.append(f"| {lista} | {nombre[tipo]} | {fuente[f]} | {m['documentos']} | {m['esperados']} | "
+                              f"{m['extraidos']} | {m['aciertos']} | {_p(m['precision'])} | {_p(m['recall'])} | "
+                              f"{_p(m['f1'])} ({_ic(m['f1_ic'])}) |")
         salida.append("")
     salida += ["## Errores más frecuentes", "",
                f"Total de errores: {resultado['total_errores']}. La causa es una clasificación automática (escaneado → OCR; emisor que "
@@ -316,13 +426,19 @@ def main(argv=None):
         print("EVALUACIÓN BLOQUEADA: " + str(e), file=sys.stderr)
         return 3
     gold = {(f["doc_id"], f["campo"]): f["valor_verificado"] for f in datos["Campos_verificados"] if f.get("campo")}
-    pred, _ = oe4.predicciones_desde_json(args.carpeta_json, documentos)
+    pred, personas_pred = oe4.predicciones_desde_json(args.carpeta_json, documentos)
     inventario = None
     if args.inventario and os.path.exists(args.inventario):
         import yaml
         with io.open(args.inventario, encoding="utf-8") as f:
             inventario = yaml.safe_load(f)
     resultado = analizar(documentos, gold, pred, inventario)
+    verdad_personas, verdad_53 = verdad_de_listas(datos, leer_casilla_53(args.verificacion))
+    resultado["listas"] = {
+        "Representantes y socios": evaluar_lista(documentos, verdad_personas, personas_pred),
+        "Casilla 53 del RUT": (None if verdad_53 is None else
+                               evaluar_lista(documentos, verdad_53, casilla_53_extraida(args.carpeta_json, documentos))),
+    }
     primero = next((os.path.join(args.carpeta_json, n) for n in sorted(os.listdir(args.carpeta_json)) if n.endswith(".json")
                     and n != "entorno.json"), None)
     parametros = None

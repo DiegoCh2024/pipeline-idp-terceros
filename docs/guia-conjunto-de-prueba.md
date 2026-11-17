@@ -73,6 +73,10 @@ python scripts/evaluacion/preparar_verificacion.py ../privado/verificacion.xlsx 
 - Reglas de escritura: las de la Tabla C1 de la tesis y las de `docs/protocolo-evaluacion.md` (la cámara emisora es la ciudad;
   el NIT de una persona natural es su cédula; las identificaciones, con los dígitos tal como aparecen).
 - En `Personas_verificadas`, la identificación de todos los representantes y socios que trae cada documento.
+- En `Responsabilidades_verificadas`, una fila por RUT: los códigos de la casilla 53 en una celda, separados por comas
+  («05, 07, 14»), leídos del documento, y estado `verificado`; `ausente` si el RUT no trae la casilla. El orden no importa.
+- La lista de campos quedó cerrada el 16 de noviembre de 2026 (Tablas 3 y C2 de la tesis): es la de `CAMPOS_CRITICOS` más las
+  dos listas, y no cambia después de abrir el conjunto.
 - Revisar la hoja:
 
   ```bash
@@ -102,7 +106,8 @@ python scripts/evaluacion/evaluar_conjunto_de_prueba.py ../privado/verificacion.
 1. Confirma que el código es el de la etiqueta `evaluacion-congelada-v2` (la versión 1 más las correcciones C6 y T11).
 2. Revisa la hoja de verificación contra el inventario.
 3. Corre los extractores con Tesseract y poppler reales y deja un JSON por documento y `entorno.json` en `../privado/json`.
-4. Escribe en `resultados/`: `oe4_extraccion.md` (Tablas G3 y G4), `oe4_alertas.md` (G7), `oe4_clasificacion.md` (G2),
+4. Escribe en `resultados/`: `oe4_extraccion.md` (Tablas G3 y G4, con el F1 global micro de los campos simples y, aparte,
+   las listas de representantes y socios y de la casilla 53), `oe4_alertas.md` (G7), `oe4_clasificacion.md` (G2),
    `oe4_manual.md` (G5, con la prueba de McNemar, solo si la hoja `Digitacion_manual` tiene valores) e `inventario.md` (Tablas 4 y
    G1). Esos informes son lo único que se versiona y se comparte: ninguno trae valores ni códigos de documento.
 

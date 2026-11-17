@@ -8,7 +8,8 @@ Comprueba:
   - campos: una fila por cada campo crítico de su tipo; ninguno pendiente; «verificado» con valor y «ausente» sin valor;
   - formatos: NIT de 9 o 10 dígitos, dígito de verificación que corresponde al NIT (un DV que no cuadra suele ser un error de
     transcripción), fechas, correo, teléfono, número de cuenta, CIIU y año renovado;
-  - personas verificadas y la fecha de referencia de la hoja Parametros;
+  - personas verificadas, la casilla 53 de cada RUT (hoja Responsabilidades_verificadas) y la fecha de referencia de la
+    hoja Parametros;
   - con --originales: que ninguna celda contenga un identificador original (la verdad de referencia de un documento sustituido es
     el valor sintético, nunca el real);
   - que el archivo no quede dentro del repositorio sin estar ignorado por git.
@@ -43,6 +44,7 @@ def _cargar(nombre, ruta):
 
 oe4 = _cargar("evaluar_oe4", os.path.join(RAIZ, "scripts", "evaluar_oe4.py"))
 ver = _cargar("verificar_anonimizacion", os.path.join(RAIZ, "scripts", "verificar_anonimizacion.py"))
+ext = _cargar("evaluar_extraccion_val", os.path.join(AQUI, "evaluar_extraccion.py"))
 from idp_terceros.rut import calcular_dv_nit  # noqa: E402
 
 TIPOS = {"rut", "camara_comercio", "certificacion_bancaria"}
@@ -93,6 +95,44 @@ def _formato(campo, valor, fila, persona=None):
     if campo == "ultimo_ano_renovado" and not re.fullmatch(r"20\d\d", digitos):
         return "el año renovado debe ser un año de cuatro dígitos"
     return None
+
+
+def validar_casilla_53(datos):
+    """(errores, pendientes) de la hoja de la casilla 53: una fila por cada RUT, códigos de uno o dos dígitos, «verificado» con
+    códigos y «ausente» sin ellos. Si la plantilla no tiene la hoja (anterior al borrador 41), no hay nada que revisar."""
+    filas = datos.get(ext.HOJA_CASILLA_53)
+    if filas is None:
+        return [], 0
+    ruts = {str(d.get("doc_id")) for d in datos.get("Documentos", []) if d.get("tipo_documento") == "rut"}
+    errores, pendientes, vistos = [], 0, set()
+    for f in filas:
+        i, codigos = str(f.get("doc_id")), f.get("codigos")
+        estado = str(f.get("estado") or "").strip().lower() or ("pendiente" if _vacio(codigos) else "verificado")
+        if i not in ruts:
+            errores.append((i, "casilla 53 de un documento que no es un RUT de la hoja Documentos"))
+            continue
+        if i in vistos:
+            errores.append((i, "casilla 53 repetida"))
+        vistos.add(i)
+        if estado == "pendiente":
+            pendientes += 1
+            errores.append((i, "casilla 53: pendiente"))
+        elif estado == "ausente":
+            if not _vacio(codigos):
+                errores.append((i, "casilla 53: marcada ausente pero trae códigos"))
+        elif estado == "verificado":
+            if _vacio(codigos):
+                errores.append((i, "casilla 53: marcada verificada pero sin códigos"))
+            else:
+                try:
+                    ext.codigos_casilla_53(codigos)
+                except ValueError as e:
+                    errores.append((i, f"casilla 53: {e}"))
+        else:
+            errores.append((i, f"casilla 53: estado {estado!r} no válido"))
+    for i in sorted(ruts - vistos):
+        errores.append((i, "falta la fila de la casilla 53"))
+    return errores, pendientes
 
 
 def validar(datos, inventario=None, conjunto="reservado", identificadores=None, permitir_pendientes=False):
@@ -177,6 +217,9 @@ def validar(datos, inventario=None, conjunto="reservado", identificadores=None, 
             errores.append((str(f.get("doc_id")), "personas verificadas de un documento que no está en la hoja Documentos"))
         elif not re.fullmatch(r"\d{5,12}", re.sub(r"\D", "", str(f.get("numero_identificacion") or ""))):
             errores.append((str(f.get("doc_id")), "una identificación de persona no tiene forma de número de identificación"))
+    errores_53, pendientes_53 = validar_casilla_53(datos)
+    resumen["pendientes"] += pendientes_53
+    errores += [e for e in errores_53 if not (permitir_pendientes and e[1].endswith("pendiente"))]
     try:
         if oe4.fecha_referencia_de(datos) is None:
             errores.append(("-", "falta fecha_referencia en la hoja Parametros"))
@@ -209,7 +252,11 @@ def main(argv=None):
         with io.open(args.inventario, encoding="utf-8") as f:
             inventario = yaml.safe_load(f)
     identificadores = ver.cargar_identificadores(args.originales) if args.originales else None
-    errores, resumen = validar(oe4.cargar_verificacion(args.verificacion), inventario, args.conjunto, identificadores, args.permitir_pendientes)
+    datos = oe4.cargar_verificacion(args.verificacion)
+    filas_53 = ext.leer_casilla_53(args.verificacion)
+    if filas_53 is not None:
+        datos[ext.HOJA_CASILLA_53] = filas_53
+    errores, resumen = validar(datos, inventario, args.conjunto, identificadores, args.permitir_pendientes)
     for codigo, mensaje in errores:
         print(f"{codigo}  {mensaje}")
     print(f"\n{resumen['documentos']} documentos, {resumen['campos']} campos ({resumen['pendientes']} pendientes): "

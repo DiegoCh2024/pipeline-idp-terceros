@@ -38,6 +38,7 @@ oe4 = _cargar("evaluar_oe4", os.path.join(RAIZ, "scripts", "evaluar_oe4.py"))
 
 TIPO_DEL_INVENTARIO = {"rut": "rut", "cc": "camara_comercio", "cb": "certificacion_bancaria"}
 ESTADOS = "pendiente,verificado,ausente"
+HOJA_CASILLA_53 = "Responsabilidades_verificadas"
 
 
 def documentos_del_inventario(inventario, conjunto):
@@ -67,6 +68,20 @@ def preparar(inventario, ruta_salida, conjunto="reservado", fecha_referencia=Non
     validacion = DataValidation(type="list", formula1=f'"{ESTADOS}"', allow_blank=False)
     wb["Campos_verificados"].add_data_validation(validacion)
     validacion.add(f"D2:D{campos + 1}")
+    # Casilla 53 del RUT: una fila por RUT con todos sus códigos en una celda (por ejemplo «05, 07, 14»); el orden no importa.
+    # «ausente» cuando el documento no trae la casilla (vacía o en una hoja que no llegó).
+    ws = wb.create_sheet(HOJA_CASILLA_53)
+    ws.append(["doc_id", "codigos", "estado"])
+    ruts = [d for d in docs if TIPO_DEL_INVENTARIO[d["tipo"]] == "rut"]
+    for d in ruts:
+        ws.append([d["id"], None, "pendiente"])
+    if ruts:
+        v53 = DataValidation(type="list", formula1=f'"{ESTADOS}"', allow_blank=False)
+        ws.add_data_validation(v53)
+        v53.add(f"C2:C{len(ruts) + 1}")
+    wb["Instrucciones"].append([f"10. {HOJA_CASILLA_53}: los códigos de la casilla 53 de cada RUT, en una celda y separados por "
+                                "comas («05, 07, 14»), leídos del documento; estado verificado, o ausente si el RUT no trae la "
+                                "casilla."])
     if fecha_referencia:
         for fila in wb["Parametros"].iter_rows(min_row=2):
             if fila[0].value == "fecha_referencia":
