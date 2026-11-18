@@ -31,7 +31,8 @@ de error. Tampoco van a la tesis imágenes ni fragmentos de un documento real.
   (reemplazar `N` y `K` por los números; anotar la semilla y el resultado en el registro de custodia).
 - Un documento vencido sirve: la vigencia se evalúa contra `fecha_referencia`, y el prototipo extrae los campos aunque lo rechace
   por vigencia.
-- Los escaneados entran como estrato aparte (`formato: escaneado`). Las fotografías no se evalúan.
+- Solo PDF con texto (`formato: nativo`). Los PDF escaneados y las fotografías no entran: su lectura exige OCR, que se
+  retiró del alcance del trabajo (borrador 56 de la tesis).
 
 ## 2. Guardar y nombrar
 
@@ -50,7 +51,7 @@ En `docs/inventario.yaml`, una entrada por documento. Las tres filas de ejemplo 
   - id: D101
     tipo: rut              # rut | cc | cb
     origen: real
-    formato: nativo        # nativo (PDF con texto) | escaneado
+    formato: nativo        # solo nativo (PDF con texto); los escaneados no entran al conjunto
     emisor: null           # banco o cámara de comercio; vacío para el RUT
     tipo_persona: juridica # natural | juridica
     vigencia_a_la_carga: vigente
