@@ -27,7 +27,7 @@ Seis actores intervienen; el revisor es el punto central por donde pasan todas l
 | Gestor / analista        | Consulta previa manual en el ERP, genera la invitación, diligencia el formulario en el canal del gestor y hace la primera revisión documental. Puede ser la misma persona en los tres papeles. |
 | Proveedor                | Diligencia el formulario y carga los documentos a través del enlace recibido por correo (canal del proveedor).                                                                                        |
 | Revisor                  | Persona distinta al gestor. Verifica documentos (carga correcta, calidad del PDF, homogeneidad), pulsa la consulta en listas restrictivas y devuelve las correcciones a quien diligenció.        |
-| Oficial de cumplimiento  | Atiende los casos con reporte en listas o que requieren diligencia ampliada; puede solicitar corrección.                                                                                         |
+| Oficial de cumplimiento  | Atiende los casos con reporte en listas o que requieren debida diligencia intensificada; puede solicitar corrección.                                                                                         |
 | Contabilidad e impuestos | Verifica la parametrización fiscal y da el aval en todos los casos; puede rechazar y devolver al revisor.                                                                                        |
 | ERP                      | Recibe un XML generado al aprobar contabilidad y registra el proveedor automáticamente.                                                                                                          |
 
@@ -44,7 +44,7 @@ flowchart TD
   D1 -- no --> E2
   D1 -- sí --> E3["3. Consulta en listas<br/>Revisor la lanza · 1 a 10 min"]
   E3 --> D2{"¿Hay reporte?"}
-  D2 -- sí --> OC["Oficial de cumplimiento<br/>Diligencia ampliada"]
+  D2 -- sí --> OC["Oficial de cumplimiento<br/>Debida diligencia intensificada"]
   OC -- aprueba --> E4
   OC -- corrección vía revisor --> E2
   D2 -- no --> E4["4. Contabilidad e impuestos<br/>Aval fiscal"]
@@ -193,7 +193,7 @@ Después del envío, el caso pasa por dos controles documentales manuales y una 
 
 - **Ruta según el resultado:**
 
-  - Con reporte o necesidad de diligencia ampliada → oficial de cumplimiento, que aprueba (pasa a contabilidad) o solicita corrección.
+  - Con reporte o necesidad de debida diligencia intensificada → oficial de cumplimiento, que aprueba (pasa a contabilidad) o solicita corrección.
 
   - Sin reporte → contabilidad e impuestos.
 
@@ -208,7 +208,7 @@ Toda corrección vuelve al revisor, que la devuelve a quien diligenció (proveed
 | **Punto de detección** | **Quién detecta**        | **Ejemplo de causa**                                          | **Ruta de devolución**                      |
 |------------------------|--------------------------|---------------------------------------------------------------|---------------------------------------------|
 | Revisión documental    | Revisor                  | Documento equivocado, PDF de mala calidad, fuera del estándar | Revisor → proveedor o gestor                |
-| Diligencia ampliada    | Oficial de cumplimiento  | Cédula mal digitada que genera una coincidencia               | Oficial → revisor → proveedor o gestor      |
+| Debida diligencia intensificada | Oficial de cumplimiento | Cédula mal digitada que genera una coincidencia               | Oficial → revisor → proveedor o gestor      |
 | Aval fiscal            | Contabilidad e impuestos | Parametrización tributaria incorrecta                         | Contabilidad → revisor → proveedor o gestor |
 
 Un error de digitación detectado en contabilidad implica que el caso ya pasó la revisión y la consulta en listas, y que ambas se repetirán después de la corrección.
@@ -252,7 +252,7 @@ La automatización actúa desde la apertura del enlace hasta la generación de l
 |---------------------------------------------------------------------------------|------------------------------------------------------------------|
 | Autorización de tratamiento de datos al inicio, con registro de marca de tiempo | Etapa 1: consulta previa en el ERP y generación de la invitación |
 | Validaciones de carga (formato, contraseña, vigencia, NIT, calidad)             | Ejecución de la consulta en listas restrictivas y su resultado   |
-| Extracción OCR/NLP y precarga del formulario                                    | Debida diligencia ampliada del oficial de cumplimiento           |
+| Extracción OCR/NLP y precarga del formulario                                    | Debida diligencia intensificada del oficial de cumplimiento           |
 | Cruce entre documentos y consolidación de personas relacionadas                 | Generación y carga del XML al ERP                                |
 | Score de calidad documental y compuertas de la ruta automática                  | Proveedores del exterior                                         |
 | Validación tributaria contra el catálogo de la casilla 53                       | Conexión en vivo a portales DIAN o Cámara de Comercio            |
@@ -306,7 +306,7 @@ La automatización actúa desde la apertura del enlace hasta la generación de l
 | Requiere revisión documental | No cumple alguna compuerta                                                                  | Revisor confirma los campos señalados; luego, consulta en listas |
 | Requiere contabilidad        | Algún código de la casilla 53 no está parametrizado, o la combinación presenta un conflicto | Contabilidad resuelve; el escenario se incorpora al catálogo     |
 
-**Uso previsto de los paquetes (documentado, no construido).** La consulta en listas aplica a todos los casos; el estado solo determina si se hace de inmediato o después de la revisión. El resultado de listas define la ruta de forma independiente a la calidad documental: con reporte, el caso pasa obligatoriamente al oficial de cumplimiento para debida diligencia ampliada; sin reporte, el paquete para ERP se convierte en el XML de carga. La calidad documental y el riesgo de cumplimiento son dimensiones separadas y nunca se combinan en un solo indicador.
+**Uso previsto de los paquetes (documentado, no construido).** La consulta en listas aplica a todos los casos; el estado solo determina si se hace de inmediato o después de la revisión. El resultado de listas define la ruta de forma independiente a la calidad documental: con reporte, el caso pasa obligatoriamente al oficial de cumplimiento para debida diligencia intensificada; sin reporte, el paquete para ERP se convierte en el XML de carga. La calidad documental y el riesgo de cumplimiento son dimensiones separadas y nunca se combinan en un solo indicador.
 
 ### Fuentes de extracción por documento
 
