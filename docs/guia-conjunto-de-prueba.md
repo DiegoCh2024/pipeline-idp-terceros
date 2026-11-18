@@ -8,8 +8,8 @@ necesita: corre entera en el equipo del autor y de ella solo salen cifras agrega
 
 | | Qué es | Dónde queda |
 |---|---|---|
-| Nunca sale del equipo | Los documentos, la hoja con el valor correcto de cada campo, lo que extrae el prototipo, lo digitado en el sistema | Carpeta cifrada `../privado/`, fuera del repositorio y de OneDrive, Drive o similares |
-| Va al repositorio y a la tesis | Precision, Recall, F1, CER y WER por campo y por tipo de documento; conteos; códigos de documento (D101); la constancia de que la autorización existe | `resultados/`, `docs/inventario.yaml`, el informe |
+| Nunca sale del equipo | Los documentos, la hoja con el valor correcto de cada campo, lo que extrae el prototipo, lo que digitan los gestores | Carpeta cifrada `../privado/`, fuera del repositorio y de OneDrive, Drive o similares |
+| Va al repositorio y a la tesis | Precision, Recall, F1, CER y WER por campo y por tipo de documento; conteos; códigos de documento (D101); la constancia de que los consentimientos existen | `resultados/`, `docs/inventario.yaml`, el informe |
 | Lo que recibe el asistente de programación | Códigos de documento y resultados agregados | Nunca un documento, la hoja de verificación ni un JSON de extracción |
 
 El informe de la evaluación no imprime valores ni códigos de documento: de un error dice el tipo de documento, el campo y la clase
@@ -17,6 +17,8 @@ de error. Tampoco van a la tesis imágenes ni fragmentos de un documento real.
 
 ## 1. Elegir los documentos (antes de mirar qué extrae el prototipo)
 
+- Documentos de participantes (personas naturales y jurídicas, incluido el autor) que firmaron el consentimiento informado;
+  la organización participante no aporta documentos de sus proveedores.
 - Solo documentos que **nunca** pasaron por el prototipo. Los que se usaron para escribir o corregir reglas son del conjunto de
   desarrollo.
 - De cada tipo (RUT, certificado de cámara, certificación bancaria), personas naturales y jurídicas, y bancos y cámaras variados.
@@ -90,11 +92,11 @@ python scripts/evaluacion/preparar_verificacion.py ../privado/verificacion.xlsx 
   python scripts/evaluacion/acuerdo_anotadores.py transcripciones ../privado/persona_a.xlsx ../privado/persona_b.xlsx
   ```
 
-## 5. Lo que se digitó a mano (para comparar con el procesamiento manual)
+## 5. Lo que digitan los gestores (para comparar con el procesamiento manual)
 
-En la hoja `Digitacion_manual` va lo que quedó digitado en el sistema para esos mismos documentos: `doc_id`, `campo` y
-`valor_digitado`, con los mismos nombres de campo de `Campos_verificados`. Si el dato del sistema se actualizó después del documento,
-no es un error de digitación: ese campo se deja fuera y se anota. Esta hoja tampoco sale del equipo.
+Gestores de la organización digitan los documentos de los participantes en el ambiente de calidad de la plataforma, como en la
+operación y sin ver lo que extrae el prototipo. En la hoja `Digitacion_manual` va lo que digitaron: `doc_id`, `campo` y
+`valor_digitado`, con los mismos nombres de campo de `Campos_verificados`. Esta hoja tampoco sale del equipo.
 
 ## 6. Extraer y evaluar, en el equipo del autor (no en Colab)
 
