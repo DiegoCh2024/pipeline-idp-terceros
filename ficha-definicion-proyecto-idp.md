@@ -601,15 +601,15 @@ afecta a una sección específica, se referencia desde ahí también.
     de prueba (un marcador de posición sin reemplazar), no un error de extracción: el sistema
     está leyendo exactamente lo que el PDF contiene.
 
-- **Nuevo flujo en alcance: CANAL DE EXCEPCIÓN — decisión del autor a partir del
+- **Nuevo flujo en alcance: CANAL DEL GESTOR — decisión del autor a partir del
   diagnóstico del OE1. Diseño en la sección 1.8; implementado en el notebook (resultado abajo).** El
-  diagnóstico (Diagnostico_OE1_terceros_anonimizado.xlsx) mostró que el canal de excepción es el flujo de mayor
+  diagnóstico (Diagnostico_OE1_terceros_anonimizado.xlsx) mostró que el canal del gestor es el flujo de mayor
   volumen (2 230 trámites finalizados en 6 meses, 67 % de la muestra) y concentran cerca del 70 % de la
   carga estimada de transcripción (86 a 98 h/mes, con 14 a 16 min por formulario según el analista).
   Diferencias clave frente al flujo de vinculación: la carga la hace el personal interno (no el
   proveedor por enlace), no hay certificación bancaria (pago con tarjeta débito, crédito o link de
   pago). Ambos escenarios conviven: el que diligencia el proveedor (vinculación) y el que diligencia
-  el personal interno (canal de excepción) son complementarios. En ninguno se acepta un documento vencido.
+  el personal interno (canal del gestor) son complementarios. En ninguno se acepta un documento vencido.
   - **Resultado de la implementación (168 pruebas Pytest — 36 nuevas en `tests/test_flujo_exentos.py`,
     las 132 anteriores sin modificar —, regresión completa del notebook sin errores).** Sin celdas
     nuevas en el notebook (no cambió ningún índice del script de generación de `src/`):
@@ -617,7 +617,7 @@ afecta a una sección específica, se referencia desde ahí también.
       `DOCUMENTOS_POR_FLUJO`, `MEDIOS_PAGO_POR_FLUJO` (el catálogo de vinculación queda intacto) y
       `CATALOGO_MEDIO_AUTORIZACION`. Un flujo nuevo es una entrada en cada diccionario, no código nuevo.
     - **Módulo administrativo y portal:** `generar_invitacion` recibe `flujo` y `solicitante` (opcionales, con el
-      valor de vinculación por defecto); en el canal de excepción no hay correo, enlace ni vencimiento, y el
+      valor de vinculación por defecto); en el canal del gestor no hay correo, enlace ni vencimiento, y el
       portal salta el consentimiento del proveedor (`abrir_tramite_ui`). El RUT es obligatorio, la Cámara
       de Comercio solo para persona jurídica, y la certificación bancaria se rechaza si se intenta cargar.
     - **Política de vigencia por flujo** (`aplicar_politica_vigencia`, usada por los tres caminos de
@@ -631,13 +631,13 @@ afecta a una sección específica, se referencia desde ahí también.
       la Cámara de Comercio siguen rechazando. `cerrar_tramite` ahora verifica también el NIT distinto
       (antes solo lo ocultaba la interfaz), lo que además endurece el flujo de vinculación como defensa
       en profundidad.
-    - **Cierre:** `cerrar_tramite` valida los documentos exigibles del flujo y, en el canal de excepción, la
+    - **Cierre:** `cerrar_tramite` valida los documentos exigibles del flujo y, en el canal del gestor, la
       declaración de autorización de datos (Ley 1581): declarada + medio del catálogo + texto si es
       "otro". Se guarda en `tramite["autorizacion_datos"]`, en el bloque nuevo `metadatos_tramite` del
       payload (aparte de los datos del tercero) y como fila `autorizacion_datos` en `auditoria` del
       Módulo 5, solo cuando el trámite la trae.
     - **Score y enrutamiento (Módulo 4):** `completitud_documental` usa la matriz del flujo (la Cámara de
-      Comercio de una natural y la certificación bancaria no existen en el cálculo del canal de excepción);
+      Comercio de una natural y la certificación bancaria no existen en el cálculo del canal del gestor);
       `decidir_enrutamiento` recibe los motivos de revisión obligatoria y nunca aprueba en automático
       aunque el score supere el 95 %.
     - **Medición para el OE4:** `t_primer_documento` (primera carga) y `t_decision_final` (aprobación
@@ -652,7 +652,7 @@ afecta a una sección específica, se referencia desde ahí también.
       interna (la política `REVISION_OBLIGATORIA` sigue disponible por configuración y sus pruebas la
       activan a propósito: 170 pruebas en total); (2) el alcance sigue siendo solo proveedores
       nacionales — los internacionales quedan fuera; (3) la consulta a listas restrictivas sigue
-      simulada; (4) vinculación y canal de excepción son dos escenarios complementarios que deben existir
+      simulada; (4) vinculación y canal del gestor son dos escenarios complementarios que deben existir
       ambos.
     - **Anonimización de todo el repositorio (Ley 1581, decisión del autor):** además de enmascarar
       la ficha, el notebook, `src/` y las pruebas ya no contienen NIT, cédulas, números de cuenta ni
@@ -675,14 +675,14 @@ afecta a una sección específica, se referencia desde ahí también.
       marcada como `revision_humana_obligatoria` pero el enrutamiento no la leía, así que podía ir a
       aprobación automática pese a la nota "nunca auto-aprobada". El mecanismo común de revisión
       obligatoria la cubre ahora también en vinculación (cambio de comportamiento acotado a ese caso).
-      En canal de excepción la exención se acepta como alternativa a cargar la Cámara de Comercio.
+      En canal del gestor la exención se acepta como alternativa a cargar la Cámara de Comercio.
     - **Pendiente:** (1) validar el flujo con documentos reales vencidos — las pruebas usan extractores
       simulados y la política se probó contra el extractor real de Cámara de Comercio con texto simulado;
       (2) recorrer en el navegador las fases posteriores a la carga del RUT (medio de pago y declaración
       de autorización), que dependen de subir un PDF y hoy solo están cubiertas por las pruebas de
       `abrir_tramite_ui`; (3) el OE4 solo guarda las marcas de tiempo — falta el cálculo agregado frente a
       la línea base de 14 a 16 minutos; (4) la pestaña de revisión manual no distingue visualmente un
-      trámite del canal de excepción (sí sugiere la tipificación `DOC_VENCIDO`); (5) la descarga de la
+      trámite del canal del gestor (sí sugiere la tipificación `DOC_VENCIDO`); (5) la descarga de la
       Cámara de Comercio desde el RUES sigue fuera del prototipo, por costo de licenciamiento.
 
 ---
@@ -711,7 +711,7 @@ Todo lo documentado en esta ficha es la arquitectura completa del proyecto — p
 
 **Núcleo MVP — se construye, se prueba y se mide:**
 - Módulo 1 (simplificado): formulario por fases funcional — consentimiento, carga de RUT, carga condicional de Cámara de Comercio, selección de medio de pago, carga condicional de certificación bancaria, cierre. Sin panel de administración avanzado (reenvío, eliminación, métricas de gestión) ni módulo administrativo con interfaz propia — puede simularse con un script o notebook que genere el "caso" de entrada.
-- Módulo 1, flujo del canal de excepción (sección 1.8): carga interna de RUT (y Cámara de Comercio si es persona jurídica), con certificación bancaria solo si el medio de pago pactado es transferencia, con política de vigencia configurable por flujo.
+- Módulo 1, flujo del canal del gestor (sección 1.8): carga interna de RUT (y Cámara de Comercio si es persona jurídica), con certificación bancaria solo si el medio de pago pactado es transferencia, con política de vigencia configurable por flujo.
 - Módulo 2: extracción para RUT persona natural y jurídica, Cámara de Comercio y certificación bancaria, con 2-3 escenarios de robustez priorizados (PDF nativo vs. escaneado, y archivo protegido con contraseña) — los demás escenarios (documento borroso, incompleto, vencido, formato inesperado) quedan documentados como trabajo futuro, no obligatorios para el demo.
 - Módulo 3: cruce y consolidación (NIT, razón social, representantes/socios)
 - Módulo 4: score de extracción + bandera de compliance simulada + regla de enrutamiento
@@ -835,11 +835,11 @@ En lugar de una ramificación paralela, la trazabilidad se maneja como **version
 
 **Estado del trámite bajo este esquema:** pendiente → en progreso (guardado temporal) → enviado (v1) → en corrección (devuelto por revisión humana) → enviado (v2) → ... → finalizado (aprobado y actualizado en el ERP simulado).
 
-### 1.8 Flujo del canal de excepción
+### 1.8 Flujo del canal del gestor
 
 **Por qué entra al alcance.** Es el flujo de mayor impacto según el diagnóstico del OE1: 2 230 trámites
 finalizados entre abril y octubre de 2026 (67 % de la muestra), 14 a 16 minutos de transcripción por
-formulario según el analista, y presión concentrada en la última semana del mes (38,3 % de los trámites del canal de excepción
+formulario según el analista, y presión concentrada en la última semana del mes (38,3 % de los trámites del canal del gestor
 se inicia en los últimos 7 días, frente a 23 % esperado si fuera uniforme). Bajo esa presión hoy se
 omite información, en especial representantes, suplentes y accionistas de personas jurídicas.
 
@@ -857,7 +857,7 @@ interno carga los documentos a nombre del proveedor.
 | Medio de pago | Tarjeta débito, tarjeta crédito, link de pago o transferencia bancaria | Tarjeta débito, tarjeta crédito, link de pago o transferencia bancaria |
 
 > Diferencia deliberada frente al flujo de vinculación: allí el medio de pago con tarjeta se precisó
-> como "tarjeta de crédito" (ver registro de cambios); en el canal de excepción el autor indicó débito,
+> como "tarjeta de crédito" (ver registro de cambios); en el canal del gestor el autor indicó débito,
 > crédito o link de pago. Son flujos distintos y cada uno conserva su propio catálogo de medios de pago.
 
 > **Actualización (7 de octubre de 2026):** el medio de pago se define en la negociación con el proveedor
@@ -875,14 +875,14 @@ interno carga los documentos a nombre del proveedor.
 - NIT del RUT distinto al de la Cámara de Comercio → rechazo (son dos empresas distintas).
 - Extracción completa de representantes, suplentes y socios (RUT hojas 3 y 4 + Cámara de Comercio,
   consolidados en el Módulo 3): es justo la información que hoy se omite por urgencia.
-- Bandera de compliance simulada (Módulo 4.2): un proveedor del canal de excepción sigue siendo una contraparte.
+- Bandera de compliance simulada (Módulo 4.2): un proveedor del canal del gestor sigue siendo una contraparte.
 
 **Regla que cambia: política de vigencia por flujo (configurable, no fija en el código — principio 0.2).**
 
 | Flujo | Documento vencido (RUT > 90 días, Cámara de Comercio > 30 días, según la política de la organización, o último año renovado atrasado) |
 |---|---|
 | Vinculación de proveedor | `RECHAZAR` (comportamiento actual, sin cambios) |
-| Canal de excepción | `RECHAZAR` (decisión del autor, 3 de octubre de 2026): igual que vinculación |
+| Canal del gestor | `RECHAZAR` (decisión del autor, 3 de octubre de 2026): igual que vinculación |
 
 > **Decisión del autor:** en ningún flujo se acepta un documento vencido, ya sea RUT, Cámara de
 > Comercio o certificación bancaria. Si la Cámara de Comercio está vencida, el solicitante interno
@@ -895,7 +895,7 @@ pasa por la Fase 1 (consentimiento en el portal). El sistema no puede verificar 
 que en el cierre el solicitante interno debe declarar obligatoriamente que la autorización del titular
 existe y por qué medio se obtuvo (contrato, orden de servicio, formato firmado u otro). Sin esa
 declaración el trámite no se puede cerrar. Aplica sobre todo a personas naturales (1 566 de los 2 230
-del canal de excepción del diagnóstico) y a los representantes y socios personas naturales de las jurídicas.
+del canal del gestor del diagnóstico) y a los representantes y socios personas naturales de las jurídicas.
 
 **Score y enrutamiento (Módulo 4).** La completitud documental solo exige lo que aplica al flujo
 (persona natural: RUT; persona jurídica: RUT + Cámara de Comercio); la ausencia de certificación
@@ -911,7 +911,7 @@ RUES, por costo de licenciamiento.
 
 ### 1.1 Matriz de documentos requeridos por tipo de persona
 
-Tabla de referencia usada por las Fases 2-5 para decidir qué es obligatorio y qué es opcional en cada caso (flujo de vinculación de proveedor; el flujo del canal de excepción tiene su propia matriz en la sección 1.8):
+Tabla de referencia usada por las Fases 2-5 para decidir qué es obligatorio y qué es opcional en cada caso (flujo de vinculación de proveedor; el flujo del canal del gestor tiene su propia matriz en la sección 1.8):
 
 | Documento | Persona natural | Persona jurídica |
 |---|---|---|
@@ -1313,7 +1313,7 @@ Score_extracción = (w1 × Confianza_OCR_promedio_ponderada_por_prioridad)
                   − (Penalización × N_campos_ajustados_manualmente)
 ```
 
-Donde la ponderación por prioridad usa la clasificación A/B/C del punto 2.3 (los campos A pesan más que los B en la confianza promedio), y la completitud documental se calcula sobre las hojas/campos que sí eran exigibles para ese tipo de persona, flujo (vinculación o canal de excepción, ver 1.8) y trámite (no penaliza por hojas que ya eran opcionales, como Revisor Fiscal).
+Donde la ponderación por prioridad usa la clasificación A/B/C del punto 2.3 (los campos A pesan más que los B en la confianza promedio), y la completitud documental se calcula sobre las hojas/campos que sí eran exigibles para ese tipo de persona, flujo (vinculación o canal del gestor, ver 1.8) y trámite (no penaliza por hojas que ya eran opcionales, como Revisor Fiscal).
 
 ### 4.2 Escenario 2 — Evaluación de riesgo de compliance (listas restrictivas simuladas)
 

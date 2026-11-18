@@ -21,7 +21,7 @@ Lo que existe hoy es todo el alcance. No se agrega ninguna funcionalidad nueva; 
 | Extracción de RUT | PDF con texto y PDF escaneado o fotografía (OCR), hojas 1 a 4 | `rut.py` |
 | Extracción de cámara de comercio | PDF con texto; escaneado queda en revisión manual | `camara_comercio.py` |
 | Extracción de certificación bancaria | PDF con texto y OCR dirigido al membrete | `certificacion_bancaria.py` |
-| Portal de carga y módulo administrativo | Flujos del canal estándar y del canal de excepción, invitaciones, consentimiento | `modulo1.py` |
+| Portal de carga y módulo administrativo | Flujos del canal del proveedor y del canal del gestor, invitaciones, consentimiento | `modulo1.py` |
 | Cruce entre documentos | Consolidación de representantes y socios, comparación difusa | `modulo3.py` |
 | Puntaje y enrutamiento | Puntaje de extracción, compliance simulado, regla de aprobación automática | `modulo4.py` |
 | ERP simulado y trazabilidad | SQLite: maestro de terceros, auditoría, consecutivo de trámites | `modulo5.py` |
@@ -182,7 +182,7 @@ en la evaluación se reporta la distribución de la confianza y no se cambia el 
   `evaluacion-congelada` puesta): `scripts/evaluar_oe4.py` (socios del RUT, autorizada el 8 nov 2026) y el escáner de privacidad
   con su lista blanca (commits 78890a2, 970102f y 98d194a, mantenidos con autorización del 8 nov 2026). Son herramientas de
   evaluación y de privacidad; `src/` y el cuaderno no cambiaron.
-- **Términos neutros (17 nov 2026).** A pedido de la asesora, los nombres internos que la organización da a sus canales de entrada, a una campaña y a su área administrativa, que permiten rastrearla, se reemplazan en la tesis (borradores 44 y 45) y en la prosa del repositorio por canal de excepción, canal estándar, campaña de actualización documental y módulo administrativo. No se cambian los identificadores del código y de las pruebas (`FLUJO_GESTION_INTERNA`, `gestion_interna`, claves de `docs/inventario.yaml`, `tests/test_flujo_exentos.py`, hoja `Ficha_proveedor_exento`): el código está congelado y las pruebas existentes no se modifican. El historial de git conserva los términos anteriores.
+- **Términos neutros (17 nov 2026).** A pedido de la asesora, los nombres internos que la organización da a sus canales de entrada, a una campaña y a su área administrativa, que permiten rastrearla, se reemplazan en la tesis (borradores 44 y 45) y en la prosa del repositorio por canal del gestor, canal del proveedor, campaña de actualización documental y módulo administrativo. No se cambian los identificadores del código y de las pruebas (`FLUJO_GESTION_INTERNA`, `gestion_interna`, claves de `docs/inventario.yaml`, `tests/test_flujo_exentos.py`, hoja `Ficha_proveedor_exento`): el código está congelado y las pruebas existentes no se modifican. El historial de git conserva los términos anteriores.
 - **Congelamiento levantado para dos defectos (decisión del autor, 16 nov 2026).** Antes de abrir el conjunto de prueba se
   corrigen en el cuaderno, con su prueba primero, solo estos dos defectos, que tienen evidencia y no salen de mirar ese conjunto:
   - **C6. Validación de la certificación bancaria:** el extractor acepta un RUT, un certificado de cámara y documentos de otro

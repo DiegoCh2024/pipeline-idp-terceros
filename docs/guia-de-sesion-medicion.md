@@ -61,7 +61,7 @@ Reglas que mandan sobre todo lo demás:
 
 El observador crea el trámite y deja listo el punto de partida. La vía asistida empieza cuando el gestor carga el primer PDF.
 
-1. Primera pestaña (generar invitación). Tipo de flujo: el del canal de excepción, en el que carga el solicitante interno.
+1. Primera pestaña (generar invitación). Tipo de flujo: el del canal del gestor, en el que carga el solicitante interno.
 2. NIT, tipo de persona y razón social: los del tercero sintético de ese trámite (están en `verdad_kit.json`; son ficticios).
 3. Tipo de relación: «proveedor». **Solicitante interno: el código de sesión** (nunca un nombre).
 4. Generar, copiar el código de trámite y pegarlo en la pestaña **Portal del proveedor**; «Abrir enlace».
@@ -86,7 +86,7 @@ El observador crea el trámite y deja listo el punto de partida. La vía asistid
 ## 5. Vía manual (plataforma, ambiente de calidad)
 
 Se hace como indica el protocolo (sección «Qué se mide en cada vía»): trámite ya creado, PDF a la mano, una vuelta al cerrar cada
-sección, la carga de documentos como vuelta propia, las secciones sin soporte con la ficha del proveedor del canal de excepción, y todos los
+sección, la carga de documentos como vuelta propia, las secciones sin soporte con la ficha del proveedor del canal del gestor, y todos los
 representantes. **Antes de detener el cronómetro, el observador comprueba que el formulario coincida con los documentos**; si falta algo, el
 trámite se marca incompleto.
 

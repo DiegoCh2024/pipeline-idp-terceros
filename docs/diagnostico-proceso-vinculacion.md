@@ -8,7 +8,7 @@ Este documento establece la línea base (As-Is) del proceso manual de vinculaci�
 
 - **Objeto:** describir pasos, campos, roles, puntos de error y reprocesos del proceso actual, tal como opera hoy en la empresa de donde se tomó la muestra, y la forma en que el pipeline los transforma.
 
-- **Cobertura:** proveedor nacional, persona natural y persona jurídica, en los dos canales de entrada (proveedor y gestor por excepción).
+- **Cobertura:** proveedor nacional, persona natural y persona jurídica, en los dos canales de entrada (canal del proveedor y canal del gestor).
 
 - **Fuente:** levantamiento directo del autor del proyecto, quien participa en el proceso. Está pendiente la validación del flujo por al menos un actor distinto (revisor u oficial de cumplimiento). Donde un dato no fue confirmado, se registra como pendiente en la última sección.
 
@@ -24,8 +24,8 @@ Seis actores intervienen; el revisor es el punto central por donde pasan todas l
 
 | **Actor**                | **Responsabilidad en el proceso actual**                                                                                                                                                         |
 |--------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Gestor / analista        | Consulta previa manual en el ERP, genera la invitación, diligencia el formulario en el canal de excepción y hace la primera revisión documental. Puede ser la misma persona en los tres papeles. |
-| Proveedor                | Diligencia el formulario y carga los documentos a través del enlace recibido por correo (canal estándar).                                                                                        |
+| Gestor / analista        | Consulta previa manual en el ERP, genera la invitación, diligencia el formulario en el canal del gestor y hace la primera revisión documental. Puede ser la misma persona en los tres papeles. |
+| Proveedor                | Diligencia el formulario y carga los documentos a través del enlace recibido por correo (canal del proveedor).                                                                                        |
 | Revisor                  | Persona distinta al gestor. Verifica documentos (carga correcta, calidad del PDF, homogeneidad), pulsa la consulta en listas restrictivas y devuelve las correcciones a quien diligenció.        |
 | Oficial de cumplimiento  | Atiende los casos con reporte en listas o que requieren diligencia ampliada; puede solicitar corrección.                                                                                         |
 | Contabilidad e impuestos | Verifica la parametrización fiscal y da el aval en todos los casos; puede rechazar y devolver al revisor.                                                                                        |
@@ -35,7 +35,7 @@ El control del revisor existe porque los gestores con frecuencia son contratados
 
 ## Vista general del proceso actual
 
-El proceso tiene cinco etapas y dos canales de entrada que comparten el mismo formulario: el proveedor diligencia desde el enlace (canal estándar) o el gestor lo hace en su nombre (canal de excepción).
+El proceso tiene cinco etapas y dos canales de entrada que comparten el mismo formulario: el proveedor diligencia desde el enlace (canal del proveedor) o el gestor lo hace en su nombre (canal del gestor).
 
 ```mermaid
 flowchart TD
@@ -54,7 +54,7 @@ flowchart TD
 
 Proceso As-Is · 5 etapas, 2 decisiones, devoluciones
 
-Las secciones siguientes siguen esta numeración: Etapa 1 (invitación), Etapa 2 (diligenciamiento y carga, con los formularios de persona natural y jurídica y el canal de excepción) y Etapas 3 a 5 (revisión, listas, contabilidad y ERP). La ventana de medición principal es la Etapa 2. Las devoluciones de revisión, cumplimiento o contabilidad regresan a quien diligenció y el caso recorre de nuevo la revisión y la consulta en listas.
+Las secciones siguientes siguen esta numeración: Etapa 1 (invitación), Etapa 2 (diligenciamiento y carga, con los formularios de persona natural y jurídica y el canal del gestor) y Etapas 3 a 5 (revisión, listas, contabilidad y ERP). La ventana de medición principal es la Etapa 2. Las devoluciones de revisión, cumplimiento o contabilidad regresan a quien diligenció y el caso recorre de nuevo la revisión y la consulta en listas.
 
 ## Etapa 1. Generación de la invitación
 
@@ -86,7 +86,7 @@ Esta etapa se mantiene igual en la propuesta y queda fuera de la ventana de medi
 
   - Fecha de actualización (automática)
 
-- **Destino del formulario.** Al proveedor (uno o varios correos) o al gestor. Si es al gestor, se selecciona la causal de excepción en una lista desplegable. En este segundo caso el sistema identifica al gestor por su usuario en el portal y le envía el correo automáticamente.
+- **Destino del formulario.** Al proveedor (uno o varios correos) o al gestor. Si es al gestor, se selecciona la causal del canal del gestor en una lista desplegable. En este segundo caso el sistema identifica al gestor por su usuario en el portal y le envía el correo automáticamente.
 
 - **Guardar.** Se genera un consecutivo y el correo llega en 1 a 2 minutos. El enlace del correo es la única vía de acceso; el trámite no se puede buscar manualmente en la plataforma.
 
@@ -145,13 +145,13 @@ La persona jurídica comparte PEP, información financiera, tipo de pago, origen
 
 Las secciones 4, 6 y 11 son ciclos: el tiempo crece con el número de personas registradas, y es donde se reporta la omisión de representantes y miembros de junta por volumen.
 
-## Etapa 2. Canal gestor por excepción
+## Etapa 2. Canal del gestor
 
-El gestor diligencia el mismo formulario en nombre del proveedor cuando este no puede autogestionarse o no se cuenta con toda la información. Es el flujo del canal de excepción del proyecto. Se maneja una estimación inicial de 14 a 16 minutos por formulario, que debe verificarse con la medición y cuya fuente debe precisarse.
+El gestor diligencia el mismo formulario en nombre del proveedor cuando este no puede autogestionarse o no se cuenta con toda la información. Es el flujo del canal del gestor del proyecto. Se maneja una estimación inicial de 14 a 16 minutos por formulario, que debe verificarse con la medición y cuya fuente debe precisarse.
 
-**Diferencias frente al canal estándar:**
+**Diferencias frente al canal del proveedor:**
 
-- La causal de excepción se selecciona en la invitación (Etapa 1) desde una lista desplegable.
+- La causal del canal del gestor se selecciona en la invitación (Etapa 1) desde una lista desplegable.
 
 - Es el único canal que acepta un RUT incompleto; por eso existe como flujo aparte.
 
@@ -163,7 +163,7 @@ El gestor diligencia el mismo formulario en nombre del proveedor cuando este no 
 
 - Del RUT a menudo solo se tiene una foto de la página 1, porque muchos comercios solo están obligados a esa hoja.
 
-**Causales de excepción:**
+**Causales del canal del gestor:**
 
 - Arriendo de oficinas
 
@@ -221,7 +221,7 @@ Hasta ahora solo hay tiempos de sistema; el tiempo de diligenciamiento se cronom
 |-------------------------------------------------|-----------------------------------------------------|-----------------------------------------------------|
 | Consulta del NIT contra el ERP y precarga       | aprox. 1 s                                          | Reportado                                           |
 | Envío del correo con el enlace                  | 1 a 2 min                                           | Reportado                                           |
-| Diligenciamiento del formulario (canal de excepción) | 14 a 16 min                                         | Estimación inicial; por verificar y precisar fuente |
+| Diligenciamiento del formulario (canal del gestor) | 14 a 16 min                                         | Estimación inicial; por verificar y precisar fuente |
 | Consulta en listas restrictivas                 | 1 a 10 min, según el número de personas consultadas | Reportado                                           |
 
 ## Puntos de dolor identificados
@@ -276,7 +276,7 @@ La automatización actúa desde la apertura del enlace hasta la generación de l
 
 1.  **Autorización.** Al abrir el enlace, lo primero es la autorización de tratamiento de datos (Ley 1581 de 2012). Sin aceptación no se cargan documentos. Se registra con marca de tiempo, porque el responsable debe conservar prueba de la autorización.
 
-2.  **Carga y validaciones bloqueantes.** Cada documento pasa por la tabla de calidad de carga. Si no cumple, no se autollena y se pide reemplazo (salvo en el canal de excepción, como indica la tabla).
+2.  **Carga y validaciones bloqueantes.** Cada documento pasa por la tabla de calidad de carga. Si no cumple, no se autollena y se pide reemplazo (salvo en el canal del gestor, como indica la tabla).
 
 3.  **Extracción y precarga.** El sistema determina el tipo de persona y aplica la plantilla de extracción correspondiente; precarga los campos soportados en documentos.
 
@@ -312,9 +312,9 @@ La automatización actúa desde la apertura del enlace hasta la generación de l
 
 | **Documento**          | **Qué se verifica**                                                              | **Qué se extrae**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 |------------------------|----------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| RUT                    | NIT y DV (cálculo de DV), coincidencia con el formulario, fecha de generación    | La mayor parte de la información, según las casillas definidas. La estructura es similar para ambos tipos de persona, con casillas que se habilitan o deshabilitan según sea natural o jurídica; la lista exacta por tipo está por definir. Las responsabilidades tributarias se extraen de la casilla 53 (Responsabilidades, Calidades y Atributos), conservando su codificación. Persona jurídica: representantes (hoja 3) y socios o miembros de junta (hoja 4). En el canal de excepción, a menudo solo la página 1 en foto. |
+| RUT                    | NIT y DV (cálculo de DV), coincidencia con el formulario, fecha de generación    | La mayor parte de la información, según las casillas definidas. La estructura es similar para ambos tipos de persona, con casillas que se habilitan o deshabilitan según sea natural o jurídica; la lista exacta por tipo está por definir. Las responsabilidades tributarias se extraen de la casilla 53 (Responsabilidades, Calidades y Atributos), conservando su codificación. Persona jurídica: representantes (hoja 3) y socios o miembros de junta (hoja 4). En el canal del gestor, a menudo solo la página 1 en foto. |
 | Cámara de Comercio     | Que corresponda al NIT del formulario, fecha de expedición y último año renovado | NIT, fecha del documento, último año renovado, representante legal principal y suplentes, miembros de junta directiva, y socios cuando el certificado los incluya. En sociedades por acciones simplificadas (SAS) el certificado normalmente no lista accionistas; en ese caso los socios provienen de la hoja 4 del RUT o de la certificación accionaria. Tamaño empresarial (Ley 2024 de 2020): por decidir si se extrae.                                                                                        |
-| Certificación bancaria | NIT del titular y fecha de expedición                                            | Datos bancarios (canal estándar con pago por cuenta bancaria). El titular se cruza contra el nombre o razón social del tercero.                                                                                                                                                                                                                                                                                                                                                                                    |
+| Certificación bancaria | NIT del titular y fecha de expedición                                            | Datos bancarios (canal del proveedor con pago por cuenta bancaria). El titular se cruza contra el nombre o razón social del tercero.                                                                                                                                                                                                                                                                                                                                                                                    |
 
 **Socios y beneficiarios finales.** Se extraen todos los socios presentes en los documentos; el filtro de participación ≥ 5 % y la regla de respaldo del representante legal se aplican en la consolidación, no en la extracción.
 
@@ -322,13 +322,13 @@ La automatización actúa desde la apertura del enlace hasta la generación de l
 
 | **Criterio**              | **Cómo se mide**                                | **Umbral de aceptación**                                                                                                                                                     | **Acción si no cumple**                                                                                            |
 |---------------------------|-------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
-| Formato                   | Tipo de archivo                                 | PDF                                                                                                                                                                          | Bloquear y pedir PDF. Pendiente: tratamiento de la foto del RUT en el canal de excepción                                         |
+| Formato                   | Tipo de archivo                                 | PDF                                                                                                                                                                          | Bloquear y pedir PDF. Pendiente: tratamiento de la foto del RUT en el canal del gestor                                         |
 | Protección con contraseña | Apertura del archivo                            | Sin contraseña                                                                                                                                                               | Bloquear y pedir reemplazo                                                                                         |
 | Correspondencia de NIT    | NIT extraído frente al NIT del formulario       | Coincidencia exacta                                                                                                                                                          | Bloquear y pedir reemplazo                                                                                         |
 | Dígito de verificación    | DV calculado frente a DV extraído               | Coincidencia exacta                                                                                                                                                          | Revisión documental del campo                                                                                      |
 | Vigencia del documento    | Fecha extraída frente a la política de vigencia | Propuesta (política de la organización, no norma): RUT ≤ 90 días; Cámara de Comercio y certificación bancaria ≤ 30 días; Cámara de Comercio renovada en el año en curso. Por confirmar con la política de la empresa | Bloquear y pedir reemplazo                                                                                         |
 | Tipo de lectura           | PDF estructurado u OCR                          | PDF estructurado acepta directo                                                                                                                                              | OCR: aplicar criterio siguiente                                                                                    |
-| Calidad del OCR           | Confianza de lectura del OCR                    | Por definir                                                                                                                                                                  | Canal estándar: bloquear y pedir reemplazo. Canal de excepción: revisión documental (no hay mejor documento disponible) |
+| Calidad del OCR           | Confianza de lectura del OCR                    | Por definir                                                                                                                                                                  | Canal del proveedor: bloquear y pedir reemplazo. Canal del gestor: revisión documental (no hay mejor documento disponible) |
 
 ### Validación tributaria: catálogo de la casilla 53
 
@@ -359,7 +359,7 @@ Cada escenario que contabilidad resuelva se incorpora al catálogo, de modo que 
 |----------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Paquete para listas restrictivas | NIT y DV del tercero; razón social o nombre; lista consolidada de personas relacionadas con tipo de relación (representante principal, suplente, miembro de junta, socio, beneficiario final), tipo y número de documento, nombre completo, nacionalidad (si aplica), % de participación (si aplica), documento(s) fuente y nivel de confianza. |
 | Paquete para ERP                 | Datos del tercero extraídos y manuales, códigos de la casilla 53 con su mapeo a los campos del formulario, datos bancarios, y marca de origen de cada campo (extraído automáticamente, ajustado manualmente o manual por diseño).                                                                                                               |
-| Registro de trazabilidad         | Consecutivo del trámite, versión, canal y causal de excepción, autorización de tratamiento con marca de tiempo, declaración de veracidad, quién diligenció, resultado de cada validación y compuerta, estado del caso y motivo, y referencia a los documentos fuente.                                                                           |
+| Registro de trazabilidad         | Consecutivo del trámite, versión, canal y causal del canal del gestor, autorización de tratamiento con marca de tiempo, declaración de veracidad, quién diligenció, resultado de cada validación y compuerta, estado del caso y motivo, y referencia a los documentos fuente.                                                                           |
 
 El campo de resultado de la consulta en listas queda previsto en la estructura, para que lo diligencie el sistema receptor; el proyecto no lo produce.
 
@@ -402,7 +402,7 @@ La comparación no mide la integración con listas o ERP, sino la calidad y el e
 
 **Variables a registrar en cada medición:**
 
-- Canal (proveedor o gestor) y causal de excepción, si aplica.
+- Canal (proveedor o gestor) y causal del canal del gestor, si aplica.
 
 - Tipo de persona y creación o actualización.
 
@@ -428,13 +428,13 @@ Con una muestra de 10 a 15 trámites se reportan mediana y rango por estrato (ca
 
 ## Limitaciones y exclusiones
 
-- **Solo proveedor nacional.** Los proveedores del exterior existen como causal de excepción en el proceso real, pero se excluyen porque sus documentos no están estandarizados a nivel mundial.
+- **Solo proveedor nacional.** Los proveedores del exterior existen como causal del canal del gestor en el proceso real, pero se excluyen porque sus documentos no están estandarizados a nivel mundial.
 
 - **Etapa 1 sin cambios.** La consulta previa en el ERP y la generación de la invitación no se automatizan; el envío a un proveedor ya activo sigue dependiendo del gestor.
 
 - **Listas restrictivas y ERP fuera del alcance.** No se construyen ni se emulan; el proyecto entrega los paquetes estructurados para ambos destinos.
 
-- **RUT parcial en el canal de excepción.** Con solo la página 1 no se extraen representantes ni socios (hojas 3 y 4); esos campos quedan como S/I o se toman de la Cámara de Comercio cuando exista.
+- **RUT parcial en el canal del gestor.** Con solo la página 1 no se extraen representantes ni socios (hojas 3 y 4); esos campos quedan como S/I o se toman de la Cámara de Comercio cuando exista.
 
 - **OCR sobre fotos.** La extracción del RUT en foto depende de la calidad de la imagen y debe validarse con OCR real (prueba pendiente en Colab).
 
@@ -452,9 +452,9 @@ Con una muestra de 10 a 15 trámites se reportan mediana y rango por estrato (ca
 
 ## Puntos pendientes de validación
 
-☒ Campo de excepción del gestor: lista desplegable de causales en la invitación (Etapa 1).
+☒ Campo de causal del gestor: lista desplegable de causales en la invitación (Etapa 1).
 
-☒ Particularidad documental del canal de excepción: acepta RUT incompleto y la marca S/I.
+☒ Particularidad documental del canal del gestor: acepta RUT incompleto y la marca S/I.
 
 ☒ Definición de confiabilidad alta: PDF estructurado u OCR de alta calidad; lo deficiente va a revisión humana.
 
@@ -478,7 +478,7 @@ Con una muestra de 10 a 15 trámites se reportan mediana y rango por estrato (ca
 
 ☐ Definir si los campos manuales de ICA requieren regla de validación.
 
-☐ Definir el tratamiento de la foto del RUT en el canal de excepción (conversión a PDF o excepción de formato).
+☐ Definir el tratamiento de la foto del RUT en el canal del gestor (conversión a PDF o otra regla de formato).
 
 ☑ Tamaño empresarial (Ley 2024 de 2020): se extrae y se entrega en los paquetes; el cálculo del plazo de pago queda fuera del alcance.
 
