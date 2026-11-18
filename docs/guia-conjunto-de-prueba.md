@@ -94,9 +94,12 @@ python scripts/evaluacion/preparar_verificacion.py ../privado/verificacion.xlsx 
 
 ## 5. Lo que digitan los gestores (para comparar con el procesamiento manual)
 
-Gestores de la organización digitan los documentos de los participantes en el ambiente de calidad de la plataforma, como en la
-operación y sin ver lo que extrae el prototipo. En la hoja `Digitacion_manual` va lo que digitaron: `doc_id`, `campo` y
-`valor_digitado`, con los mismos nombres de campo de `Campos_verificados`. Esta hoja tampoco sale del equipo.
+Gestores de la organización digitan los documentos de los participantes en el equipo del autor, no en la plataforma: trabajan
+sobre una copia del libro que solo trae la hoja `Digitacion_manual` (sin `Campos_verificados` ni las extracciones), de modo
+que no ven la verdad de referencia ni lo que extrae el prototipo. En esa hoja va lo que digitaron: `doc_id`, `campo` y
+`valor_digitado`, con los mismos nombres de campo de `Campos_verificados`; el autor la copia después al libro de verificación.
+Ni la copia ni la hoja salen del equipo, y antes de digitar cada gestor firma el compromiso de confidencialidad (Apéndice Q de
+la tesis).
 
 ## 6. Extraer y evaluar, en el equipo del autor (no en Colab)
 
