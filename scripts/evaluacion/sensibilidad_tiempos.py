@@ -60,6 +60,40 @@ def meta_del_inventario():
     return float(bajo), float(alto)
 
 
+Z_975 = 1.959963984540054
+
+
+def hodges_lehmann(diferencias, z=Z_975):
+    """Estimador de Hodges-Lehmann (mediana de los promedios de Walsh) con su intervalo del 95 % por aproximación normal.
+
+    Es la pseudomediana que contrasta la prueba de Wilcoxon: por eso puede no coincidir con la mediana de las diferencias ni con
+    su intervalo bootstrap cuando la muestra es pequeña (revisión del 17 nov, I-02)."""
+    d = sorted(float(x) for x in diferencias)
+    n = len(d)
+    walsh = sorted((d[i] + d[j]) / 2 for i in range(n) for j in range(i, n))
+    m = len(walsh)
+    estimacion = median(walsh)
+    c = int((m / 2) - z * ((n * (n + 1) * (2 * n + 1) / 24) ** 0.5))
+    c = max(c, 0)
+    return estimacion, (walsh[c], walsh[m - 1 - c])
+
+
+def prueba_de_signos(a_favor, total):
+    """Valor p bilateral exacto de la prueba de signos (binomial con p = 0,5)."""
+    from math import comb
+    k = min(a_favor, total - a_favor)
+    cola = sum(comb(total, i) for i in range(0, k + 1)) / 2 ** total
+    return min(1.0, 2 * cola)
+
+
+def _hl(pares):
+    difs = [m - a for m, a, _, _ in pares.values()]
+    if not difs:
+        return None
+    estimacion, ic = hodges_lehmann(difs)
+    return {"n": len(difs), "estimacion": estimacion, "ic": list(ic)}
+
+
 def _sin_pares(r):
     return {k: v for k, v in r.items() if k != "pares"}
 
@@ -119,6 +153,19 @@ def analizar(captura, excluir_sesion=None, delta=None, meta=None, remuestreos=at
             alertas["campos_corregidos"] += int(m.group(2))
 
     sus = at.analizar_sus(oe4.leer_hoja(wb, "SUS"), remuestreos=remuestreos)
+    if sus.get("puntajes"):
+        # Con cuatro respuestas se informa el rango y no un intervalo (I-09); los puntajes no salen, para no ligarlos a nadie
+        sus["minimo"], sus["maximo"] = min(sus["puntajes"]), max(sus["puntajes"])
+    por_gestor = at.analizar_por_gestor(tiempos, remuestreos=remuestreos)
+    signos = None
+    if por_gestor.get("suficiente"):
+        difs_por_sesion = {}
+        for t, (m, a, _, _) in pares.items():
+            difs_por_sesion.setdefault(t.rsplit("-", 1)[1], []).append(m - a)
+        medianas = [median(v) for v in difs_por_sesion.values()]
+        a_favor = sum(1 for x in medianas if x > 0)
+        validas = sum(1 for x in medianas if x != 0)
+        signos = {"sesiones": validas, "a_favor_de_la_asistida": a_favor, "p": prueba_de_signos(a_favor, validas)}
     return {
         "principal": _sin_pares(principal),
         "sin_sesion": _sin_pares(sin_sesion),
@@ -137,7 +184,11 @@ def analizar(captura, excluir_sesion=None, delta=None, meta=None, remuestreos=at
         "alertas": alertas,
         "sus": {k: v for k, v in sus.items() if k != "puntajes"},
         "rango_diferencia": [min(difs), max(difs)] if difs else None,
-        "por_gestor": at.analizar_por_gestor(tiempos, remuestreos=remuestreos),
+        "por_gestor": por_gestor,
+        "hodges_lehmann": {"principal": _hl(pares), "sin_sesion": _hl(at.parear(sin))},
+        # Con cuatro sesiones el bootstrap por sesiones solo admite 35 remuestreos distintos: se informa la prueba de signos
+        # entre sesiones (I-03); las sesiones con mediana 0 no cuentan.
+        "prueba_de_signos_entre_sesiones": signos,
         "pares_excluidos": principal.get("pares_excluidos", 0),
         "pares_incompletos": preparado["resumen"].get("pares_incompletos", 0),
     }

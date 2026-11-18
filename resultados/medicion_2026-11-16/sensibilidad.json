@@ -255,7 +255,9 @@
    "metodo": "exacta"
   },
   "prefieren_cargar_archivos": 4,
-  "respondieron_preferencia": 4
+  "respondieron_preferencia": 4,
+  "minimo": 75.0,
+  "maximo": 95.0
  },
  "rango_diferencia": [
   -2.4333333333333327,
@@ -276,6 +278,29 @@
    1.3166666666666664,
    2.325
   ]
+ },
+ "hodges_lehmann": {
+  "principal": {
+   "n": 39,
+   "estimacion": 1.7041666666666666,
+   "ic": [
+    0.9083333333333332,
+    2.4583333333333335
+   ]
+  },
+  "sin_sesion": {
+   "n": 29,
+   "estimacion": 1.1583333333333334,
+   "ic": [
+    0.2583333333333335,
+    2.041666666666667
+   ]
+  }
+ },
+ "prueba_de_signos_entre_sesiones": {
+  "sesiones": 4,
+  "a_favor_de_la_asistida": 4,
+  "p": 0.125
  },
  "pares_excluidos": 1,
  "pares_incompletos": 0,

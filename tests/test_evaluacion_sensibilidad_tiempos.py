@@ -149,3 +149,40 @@ def test_el_json_trae_las_diferencias_de_cada_estrato_ordenadas_y_sin_codigos(ca
         assert len(lista) == r["por_estrato"][e]["pares"] and lista == sorted(lista)
         assert all(isinstance(x, float) for x in lista)
     assert sum(len(v) for v in d.values()) == r["principal"]["n"]
+
+
+def test_hodges_lehmann_y_prueba_de_signos_con_valores_conocidos():
+    # Revisión del 17 nov (I-02 e I-03): estimador de Hodges-Lehmann con su intervalo y prueba de signos entre sesiones
+    s = _sens()
+    estimacion, (bajo, alto) = s.hodges_lehmann([1.0, 2.0, 3.0])          # promedios de Walsh: 1; 1,5; 2; 2; 2,5; 3
+    assert estimacion == 2.0 and bajo <= estimacion <= alto
+    assert s.prueba_de_signos(4, 4) == pytest.approx(0.125)
+    assert s.prueba_de_signos(0, 4) == pytest.approx(0.125)
+    assert s.prueba_de_signos(3, 4) == pytest.approx(0.625)
+
+
+def test_el_json_trae_hodges_lehmann_signos_entre_sesiones_y_rango_del_sus(captura):
+    r = _sens().analizar(captura, excluir_sesion="S01", delta=2.0, meta=(1.0, 1.5), remuestreos=100)
+    hl = r["hodges_lehmann"]
+    assert set(hl) == {"principal", "sin_sesion"}
+    assert hl["principal"]["n"] == r["principal"]["n"] and hl["sin_sesion"]["n"] == r["sin_sesion"]["n"]
+    assert hl["principal"]["ic"][0] <= hl["principal"]["estimacion"] <= hl["principal"]["ic"][1]
+    sg = r["prueba_de_signos_entre_sesiones"]
+    assert (sg["sesiones"], sg["a_favor_de_la_asistida"]) == (4, 4) and sg["p"] == pytest.approx(0.125)
+    assert "puntajes" not in r["sus"]
+    if r["sus"].get("n"):                       # la hoja de prueba no trae respuestas completas del SUS
+        assert r["sus"]["minimo"] <= r["sus"]["media"] <= r["sus"]["maximo"]
+
+
+def test_el_rango_del_sus_sale_de_los_puntajes_sin_publicarlos(captura, tmp_path):
+    from openpyxl import load_workbook
+    ruta = str(tmp_path / "con_sus.xlsx")
+    wb = load_workbook(captura)
+    ws = wb["SUS"]
+    columnas = [c.value for c in ws[1]]
+    for k, respuestas in enumerate(([5, 1] * 5, [4, 2] * 5)):
+        fila = {"respondiente": f"R{k}", **{f"p{i + 1}": v for i, v in enumerate(respuestas)}}
+        ws.append([fila.get(c) for c in columnas])
+    wb.save(ruta)
+    r = _sens().analizar(ruta, excluir_sesion="S01", delta=2.0, meta=(1.0, 1.5), remuestreos=100)
+    assert (r["sus"]["minimo"], r["sus"]["maximo"]) == (75.0, 100.0) and "puntajes" not in r["sus"]
