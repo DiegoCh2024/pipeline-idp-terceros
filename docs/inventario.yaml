@@ -22,6 +22,10 @@ version: 1
 #   conjunto:          desarrollo | reservado     (reservado = nunca pasó por el pipeline antes de la evaluación; ver C4)
 #   motivo_regla_nueva: si | no                   (si el documento obligó a escribir o cambiar una regla del código)
 #   commit_regla:      hash corto del commit de esa regla, si motivó una; vacío si no
+#   plantilla_en_kit:  si | no   (opcional; solo cc y cb del conjunto de prueba: si la plantilla del banco o de la cámara está
+#                      representada en el kit de desarrollo. Si falta, la evaluación la deriva del emisor: uno que no figura
+#                      entre los documentos de desarrollo cuenta como plantilla nueva. La anota el autor al registrar el
+#                      documento, antes de procesarlo; sirve para separar en la Tabla G4 los errores de plantillas nuevas)
 
 documentos:
   - id: D001

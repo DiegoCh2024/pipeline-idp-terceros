@@ -159,6 +159,20 @@ def causa_probable(tipo, fuente, emisor, emisores_de_desarrollo):
     return "regla"
 
 
+def plantilla_en_kit(d, emisores_de_desarrollo):
+    """«si» o «no» según la plantilla de un certificado o una certificación (fila del inventario) esté representada en el kit
+    con que se desarrolló el prototipo; None para el RUT, que tiene un solo formato. Manda el campo `plantilla_en_kit` que
+    anota el autor; sin él, se deriva del emisor: uno que no figura entre los documentos de desarrollo es una plantilla nueva."""
+    if d.get("tipo") not in ("cc", "cb"):
+        return None
+    valor = d.get("plantilla_en_kit")
+    if valor in (True, False):        # YAML 1.1 lee «si» y «no» sin comillas como booleanos
+        valor = "si" if valor else "no"
+    if valor in ("si", "no"):
+        return valor
+    return "si" if d.get("emisor") in emisores_de_desarrollo.get(d["tipo"], set()) else "no"
+
+
 def analizar(documentos, gold, pred, inventario=None, remuestreos=REMUESTREOS, semilla=SEMILLA):
     """Resultado completo de la evaluación (diccionario listo para el informe)."""
     por_doc = {d["doc_id"]: contar_documento(d["doc_id"], gold, pred) for d in documentos}
@@ -190,16 +204,26 @@ def analizar(documentos, gold, pred, inventario=None, remuestreos=REMUESTREOS, s
 
     emisores_dev = defaultdict(set)
     emisor_de = {}
-    for d in (inventario or {}).get("documentos", []) or []:
+    filas_inv = (inventario or {}).get("documentos", []) or []
+    for d in filas_inv:
         emisor_de[d["id"]] = (d.get("emisor"), d.get("tipo"))
         if d.get("conjunto") == "desarrollo" and d.get("emisor"):
             emisores_dev[d["tipo"]].add(d["emisor"])
+    # N-14: plantilla representada o no en el kit, para certificados y certificaciones del inventario
+    plantilla = {d["id"]: plantilla_en_kit(d, emisores_dev) for d in filas_inv if d.get("conjunto") != "desarrollo"}
+    resultado["por_plantilla"] = {}
+    for valor in ("si", "no"):
+        ids = [i for i in por_doc if plantilla.get(i) == valor]
+        if ids:
+            resultado["por_plantilla"][valor] = con_intervalos([por_doc[i] for i in ids], remuestreos, semilla)
     tipo_inv = {"rut": "rut", "camara_comercio": "cc", "certificacion_bancaria": "cb"}
     causas = Counter()
     for doc_id, c in por_doc.items():
         d = info_doc[doc_id]
         emisor, _ = emisor_de.get(doc_id, (None, None))
         causa = causa_probable(tipo_inv[d["tipo_documento"]], d["fuente"], emisor, emisores_dev)
+        if causa != "OCR" and plantilla.get(doc_id) is not None:
+            causa = "plantilla nueva" if plantilla[doc_id] == "no" else "regla"
         for campo, clase in c["errores"]:
             causas[(d["tipo_documento"], campo, clase, d["fuente"], causa)] += 1
     resultado["errores"] = causas.most_common(10)
@@ -358,6 +382,18 @@ def informe_md(resultado, entorno=None, confianza_ocr=None, valido=True, paramet
     for f, m in resultado["global_por_fuente"].items():
         salida.append(f"| {fuente[f]} | {m['documentos']} | {m['campos']} | {_p(m['f1'])} ({_ic(m['f1_ic'])}) | "
                       f"{_p(m['cer'])} ({_ic(m['cer_ic'])}) | {_cumple(m['cumple'])} |")
+    por_plantilla = resultado.get("por_plantilla") or {}
+    if por_plantilla:
+        salida += ["", "## Según la plantilla (Tabla G4)", "",
+                   "Certificados de cámara y certificaciones bancarias, según su plantilla esté representada en el kit con que se "
+                   "desarrolló el prototipo (campo `plantilla_en_kit` del inventario o, si falta, emisor presente entre los "
+                   "documentos de desarrollo).", "",
+                   "| Plantilla | Documentos | Campos | F1 (IC) | CER (IC) |", "|---|---|---|---|---|"]
+        for valor, etiqueta in (("si", "Plantilla del kit"), ("no", "Plantilla nueva")):
+            m = por_plantilla.get(valor)
+            if m:
+                salida.append(f"| {etiqueta} | {m['documentos']} | {m['campos']} | {_p(m['f1'])} ({_ic(m['f1_ic'])}) | "
+                              f"{_p(m['cer'])} ({_ic(m['cer_ic'])}) |")
     salida += ["", "## Por campo crítico", "",
                "Sin intervalo: con tan pocos documentos por campo un intervalo diría más de lo que los datos sostienen.", ""]
     for (tipo, f), campos in resultado["por_campo"].items():
@@ -385,8 +421,8 @@ def informe_md(resultado, entorno=None, confianza_ocr=None, valido=True, paramet
                               f"{_p(m['f1'])} ({_ic(m['f1_ic'])}) |")
         salida.append("")
     salida += ["## Errores más frecuentes", "",
-               f"Total de errores: {resultado['total_errores']}. La causa es una clasificación automática (escaneado → OCR; emisor que "
-               "no está entre los documentos de desarrollo → plantilla nueva; el resto → regla) que el autor confirma al revisarla.", "",
+               f"Total de errores: {resultado['total_errores']}. La causa es una clasificación automática (escaneado → OCR; plantilla que "
+               "no está en el kit, según el campo `plantilla_en_kit` o, si falta, el emisor → plantilla nueva; el resto → regla) que el autor confirma al revisarla.", "",
                "| # | Documento | Campo | Clase de error | Fuente | Causa probable | Veces |", "|---|---|---|---|---|---|---|"]
     for i, ((tipo, campo, clase, f, causa), veces) in enumerate(resultado["errores"], 1):
         salida.append(f"| {i} | {nombre[tipo]} | {campo} | {clase} | {fuente[f]} | {causa} | {veces} |")
