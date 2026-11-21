@@ -68,5 +68,61 @@
  "minimo_para_semiamplitud_p095": {
   "0.05": 83,
   "0.03": 215
- }
+ },
+ "potencia": {
+  "p0": 0.9,
+  "p1": 0.95,
+  "alfa_unilateral": 0.025,
+  "potencia": 0.8,
+  "n_requerido": 239,
+  "potencia_con": {
+   "141": 0.51,
+   "388": 0.966,
+   "500": 0.992
+  }
+ },
+ "micro_f1": {
+  "campos_por_tipo": {
+   "rut": 9,
+   "camara_comercio": 7,
+   "certificacion_bancaria": 6
+  },
+  "campos_promedio": 7.33,
+  "documentos_para_n_efectivo_requerido": {
+   "0.1": 54,
+   "0.2": 74,
+   "0.3": 95
+  },
+  "n_efectivo_con_141": {
+   "0.1": 633.1,
+   "0.2": 456.2,
+   "0.3": 356.6
+  }
+ },
+ "connor": [
+  {
+   "discordantes": 0.1,
+   "diferencia": 0.05,
+   "pares_de_campos": 312,
+   "documentos_con_rho_0_1": 70
+  },
+  {
+   "discordantes": 0.1,
+   "diferencia": 0.03,
+   "pares_de_campos": 870,
+   "documentos_con_rho_0_1": 194
+  },
+  {
+   "discordantes": 0.2,
+   "diferencia": 0.05,
+   "pares_de_campos": 626,
+   "documentos_con_rho_0_1": 140
+  },
+  {
+   "discordantes": 0.2,
+   "diferencia": 0.03,
+   "pares_de_campos": 1742,
+   "documentos_con_rho_0_1": 388
+  }
+ ]
 }
