@@ -87,6 +87,78 @@
    "pares_que_ahorran": 10
   }
  },
+ "por_tipo_de_persona": {
+  "natural": {
+   "suficiente": true,
+   "n": 19,
+   "trámites_con_una_sola_via": 0,
+   "pares_excluidos": 1,
+   "mediana_manual": 2.683333333333333,
+   "mediana_asistida": 3.233333333333333,
+   "mediana_diferencia": -0.10000000000000009,
+   "mediana_diferencia_ic": [
+    -1.333333333333333,
+    0.783333333333333
+   ],
+   "desviacion_diferencias": 1.4014577484400905,
+   "wilcoxon": {
+    "n": 19,
+    "w_mas": 76.0,
+    "w_menos": 114.0,
+    "p": 0.4653167724609375,
+    "r": 0.1754116038614058,
+    "metodo": "exacta"
+   },
+   "diferencia_minima_detectable": 0.921733474667468,
+   "n_alcanza": false,
+   "proporcion_que_ahorra": 0.3684210526315789,
+   "estratos": [
+    "E1",
+    "E2"
+   ],
+   "sesiones": {
+    "sesiones": 4,
+    "a_favor_de_la_asistida": 1,
+    "mediana_minima": -1.6333333333333337,
+    "mediana_maxima": 1.3499999999999999
+   }
+  },
+  "juridica": {
+   "suficiente": true,
+   "n": 20,
+   "trámites_con_una_sola_via": 0,
+   "pares_excluidos": 0,
+   "mediana_manual": 6.6416666666666675,
+   "mediana_asistida": 3.95,
+   "mediana_diferencia": 3.416666666666667,
+   "mediana_diferencia_ic": [
+    2.6166666666666667,
+    4.2
+   ],
+   "desviacion_diferencias": 1.312613125172177,
+   "wilcoxon": {
+    "n": 20,
+    "w_mas": 210.0,
+    "w_menos": 0,
+    "p": 9.555744839073732e-05,
+    "r": 0.8765994268472804,
+    "metodo": "aproximación normal"
+   },
+   "diferencia_minima_detectable": 0.8414414391133531,
+   "n_alcanza": true,
+   "proporcion_que_ahorra": 1.0,
+   "estratos": [
+    "E3",
+    "E4"
+   ],
+   "sesiones": {
+    "sesiones": 4,
+    "a_favor_de_la_asistida": 4,
+    "mediana_minima": 2.5666666666666664,
+    "mediana_maxima": 4.466666666666667
+   }
+  }
+ },
  "diferencias_por_estrato": {
   "E1": [
    -2.4333333333333327,

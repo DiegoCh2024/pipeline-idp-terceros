@@ -32,6 +32,15 @@ Pares en el análisis principal: 39; excluidos por la hoja de apuntes: 1; incomp
 | E3, persona jurídica, 1 o 2 personas relacionadas | 10 | 6,42 | 3,70 | 2,93 | 10 de 10 |
 | E4, persona jurídica, 4 o más personas relacionadas | 10 | 7,57 | 4,09 | 3,44 | 10 de 10 |
 
+### Por tipo de persona (exploratorio)
+
+Los estratos se planificaron; la comparación por tipo de persona se decidió después de ver los datos. De las sesiones solo se informa cuántas tienen una mediana a favor de la vía asistida y el rango de esas medianas.
+
+| Tipo de persona | Pares | Mediana de la diferencia | Intervalo bootstrap del 95 % | Pares que ahorran | Sesiones a favor | Rango de las medianas por sesión |
+|---|---|---|---|---|---|---|
+| Persona natural (E1 y E2) | 19 | -0,10 | -1,33 a 0,78 | 37 % | 1 de 4 | -1,63 a 1,35 |
+| Persona jurídica (E3 y E4) | 20 | 3,42 | 2,62 a 4,20 | 100 % | 4 de 4 | 2,57 a 4,47 |
+
 ### Antes y después de la pausa (descriptivo)
 
 | Momento de la sesión | Pares | Mediana manual | Mediana asistida | Mediana de la diferencia | Pares que ahorran |

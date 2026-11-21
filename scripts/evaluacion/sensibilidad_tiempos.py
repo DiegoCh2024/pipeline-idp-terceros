@@ -107,6 +107,28 @@ def _descriptivo(lista):
             "pares_que_ahorran": sum(1 for d in difs if d > 0)}
 
 
+TIPOS_DE_PERSONA = {"natural": ["E1", "E2"], "juridica": ["E3", "E4"]}
+
+
+def _por_tipo_de_persona(tiempos, remuestreos):
+    """S-02 (ronda 5): análisis por tipo de persona, exploratorio (los estratos se planificaron; la comparación por tipo de
+    persona se decidió después de ver los datos). De las sesiones solo sale un resumen agregado, nunca una fila por sesión."""
+    salida = {}
+    for tipo, estratos in TIPOS_DE_PERSONA.items():
+        filas = [f for f in tiempos if str(f.get("estrato")) in estratos]
+        r = _sin_pares(at.analizar_tiempos(filas, remuestreos=remuestreos))
+        por_sesion = {}
+        for t, (m, a, _, _) in at.parear(filas).items():
+            por_sesion.setdefault(t.rsplit("-", 1)[1], []).append(m - a)
+        medianas = [median(v) for v in por_sesion.values()]
+        r["estratos"] = estratos
+        r["sesiones"] = {"sesiones": len(medianas), "a_favor_de_la_asistida": sum(1 for x in medianas if x > 0),
+                         "mediana_minima": min(medianas) if medianas else None,
+                         "mediana_maxima": max(medianas) if medianas else None}
+        salida[tipo] = r
+    return salida
+
+
 def analizar(captura, excluir_sesion=None, delta=None, meta=None, remuestreos=at.REMUESTREOS):
     from openpyxl import load_workbook
     delta = delta_del_inventario() if delta is None else delta
@@ -170,6 +192,7 @@ def analizar(captura, excluir_sesion=None, delta=None, meta=None, remuestreos=at
         "principal": _sin_pares(principal),
         "sin_sesion": _sin_pares(sin_sesion),
         "por_estrato": {e: _descriptivo(v) for e, v in sorted(por_estrato.items())},
+        "por_tipo_de_persona": _por_tipo_de_persona(tiempos, remuestreos),
         # Una diferencia (manual menos asistida) por par, ordenada, sin el par ni la sesión: para la figura de la tesis
         "diferencias_por_estrato": {e: sorted(float(m - a) for m, a in v) for e, v in sorted(por_estrato.items())},
         "por_mitad": {k: _descriptivo(v) for k, v in por_mitad.items()},
@@ -240,6 +263,19 @@ def informe_md(r, motivo):
     nombres = {"E1": "E1, persona natural, solo RUT", "E2": "E2, persona natural, RUT y certificación bancaria",
                "E3": "E3, persona jurídica, 1 o 2 personas relacionadas", "E4": "E4, persona jurídica, 4 o más personas relacionadas"}
     s += [_fila(nombres.get(e, e), v) for e, v in r["por_estrato"].items()]
+    tipos = r.get("por_tipo_de_persona") or {}
+    if tipos:
+        s += ["", "### Por tipo de persona (exploratorio)", "",
+              "Los estratos se planificaron; la comparación por tipo de persona se decidió después de ver los datos. De las "
+              "sesiones solo se informa cuántas tienen una mediana a favor de la vía asistida y el rango de esas medianas.", "",
+              "| Tipo de persona | Pares | Mediana de la diferencia | Intervalo bootstrap del 95 % | Pares que ahorran | "
+              "Sesiones a favor | Rango de las medianas por sesión |", "|---|---|---|---|---|---|---|"]
+        etiquetas = {"natural": "Persona natural (E1 y E2)", "juridica": "Persona jurídica (E3 y E4)"}
+        for tipo, g in tipos.items():
+            ic, ses = g.get("mediana_diferencia_ic") or (None, None), g["sesiones"]
+            s.append(f"| {etiquetas[tipo]} | {g.get('n')} | {_p(g.get('mediana_diferencia'))} | {_p(ic[0])} a {_p(ic[1])} | "
+                     f"{_p(100 * g['proporcion_que_ahorra'], 0)} % | {ses['a_favor_de_la_asistida']} de {ses['sesiones']} | "
+                     f"{_p(ses['mediana_minima'])} a {_p(ses['mediana_maxima'])} |")
     s += ["", "### Antes y después de la pausa (descriptivo)", "",
           "| Momento de la sesión | Pares | Mediana manual | Mediana asistida | Mediana de la diferencia | Pares que ahorran |",
           "|---|---|---|---|---|---|"]
