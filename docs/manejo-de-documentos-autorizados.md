@@ -1,8 +1,9 @@
-# Manejo de los documentos autorizados por los proveedores
+# Manejo de los documentos donados por los participantes
 
-Aplica a los documentos que el autor pidió y recibió **directamente de los proveedores**, con una autorización firmada para usarlos
-con fines académicos. Esa autorización permite usarlos; no quita el deber de protegerlos: traen identificaciones, direcciones y
-números de cuenta (Ley 1581 de 2012: finalidad, acceso y circulación restringida, seguridad y confidencialidad).
+Aplica a los documentos reales que los participantes **donan** con un consentimiento informado (Apéndice Q de la tesis) para los
+conjuntos de prueba y de sustentación; la organización participante no aporta documentos de sus proveedores. El consentimiento
+permite usarlos; no quita el deber de protegerlos: traen identificaciones, direcciones y números de cuenta (Ley 1581 de 2012:
+finalidad, acceso y circulación restringida, seguridad y confidencialidad).
 
 ## Reglas
 
@@ -10,7 +11,7 @@ números de cuenta (Ley 1581 de 2012: finalidad, acceso y circulación restringi
 |---|---|---|
 | El equipo del autor, en una carpeta cifrada y sin sincronización | Los originales | Una carpeta de OneDrive, Drive, Dropbox o similar; el repositorio |
 | Colab, el repositorio, la tesis | Solo documentos **enmascarados** (con los identificadores sustituidos por valores sintéticos) y resultados agregados | Un original; un valor real; la tabla que relaciona un valor real con su sustituto |
-| El ambiente de calidad de la empresa | Documentos enmascarados (sirven igual para medir tiempos: conservan la estructura) o, si el consentimiento lo cubre, originales mientras dure el ejercicio | Datos que persistan después de la prueba |
+| El ambiente de calidad de la empresa | Solo documentos sintéticos del kit, para medir tiempos. Los documentos donados no se cargan: los gestores los digitan en el equipo del autor (`docs/guia-conjunto-de-prueba.md`, sección 5) | Un documento donado, original o enmascarado; datos que persistan después de la prueba |
 | El asistente de programación | Códigos de documento y resultados agregados | El contenido de un documento o de un archivo de verdad de referencia |
 
 El ambiente de calidad tiene acceso restringido por perfil (solo administradores tienen acceso total) y se usa para pruebas de
@@ -18,6 +19,9 @@ desarrollo: es un lugar controlado, no un lugar sin riesgo. Antes de cargar algo
 persisten en respaldos y quién puede verlos, y borrar lo cargado al terminar el ejercicio.
 
 ## Flujo
+
+En este trabajo los documentos donados no se enmascaran ni se suben a Colab: la evaluación corre entera en el equipo del autor. Los
+pasos 5, 6, 7 y 9 solo aplican si alguna vez hiciera falta usar uno de ellos fuera de ese equipo.
 
 1. **Antes de empezar.** Leer cada autorización: fin, si cubre servicios en línea, si cubre publicar valores o solo resultados,
    conservación y revocación. Archivar las autorizaciones fuera del repositorio; en el informe se documenta que existen y cuántas son.
@@ -62,7 +66,7 @@ persisten en respaldos y quién puede verlos, y borrar lo cargado al terminar el
 
 Sirve para medir el tiempo y los errores de la vía manual sobre documentos conocidos, sin divulgar nada:
 
-1. Cargar en calidad documentos enmascarados (o sintéticos de `scripts/generar_documentos_sinteticos.py`, que traen la verdad conocida).
+1. Cargar en calidad solo documentos sintéticos del kit (`scripts/evaluacion/armar_kit_medicion.py`), que traen la verdad conocida.
 2. Los gestores diligencian el formulario como lo hacen hoy; el autor cronometra (hoja `Tiempos`, vía manual, con el orden) y
    registra lo que cada gestor digitó (hoja `Digitacion_manual`), con códigos de documento y de sesión, nunca nombres.
 3. El prototipo procesa los mismos documentos y el autor cronometra la vía asistida alternando cuál se hace primero.
@@ -74,5 +78,4 @@ optimista; el ejercicio compara el tiempo y los errores manuales frente a los as
 ## Si algo se expone
 
 Si un original llega a un servicio en línea o a un lugar no previsto: dejarlo por escrito (qué, cuándo, dónde), borrarlo si es
-posible, avisar a la asesora y, si es de un proveedor, informarle. Es lo que corresponde hacer con el documento real que se procesó en
-Colab antes de definir este flujo.
+posible, avisar a la asesora e informar al participante que lo donó.
