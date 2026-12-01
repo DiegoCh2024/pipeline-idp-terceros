@@ -1,8 +1,9 @@
 # Medición de tiempos del 16 de noviembre de 2026
 
-Medición con gestores y cronómetro, vía manual frente a vía asistida, con el kit de documentos sintéticos de la semilla 3104
-(`--gestores 4`: cuatro sesiones S01 a S04 de 10 pares). Los códigos de sesión no identifican a nadie: cada gestor sacó uno al
-azar y nadie anotó quién recibió cuál. Solo hay duraciones; ninguna hora del día ni atributo de los gestores.
+Medición con gestores y cronómetro, vía manual frente a vía asistida, en cuatro sesiones S01 a S04 de 10 pares. El orden de las
+sesiones y la hoja de apuntes salieron del kit de la semilla 3104 (`--gestores 4`); los documentos fueron los del kit del 8 de
+noviembre, semilla 3102 (ver Desviaciones). Los códigos de sesión no identifican a nadie: cada gestor sacó uno al azar y nadie
+anotó quién recibió cuál. Solo hay duraciones; ninguna hora del día ni atributo de los gestores.
 
 ## Procedencia
 
@@ -26,3 +27,10 @@ python scripts/evaluacion/sensibilidad_tiempos.py captura.xlsx --excluir-sesion 
 - En una sesión el gestor dejó de revisar los campos señalados en la vía asistida; desde la segunda sesión se dio a todos la misma
   instrucción de revisarlos. Esa diferencia acorta los tiempos asistidos de esa sesión.
 - Un par excluido por secciones manuales sin anotar.
+- Documentos del kit del 8 de noviembre (semilla 3102) con la hoja y el orden del kit de cuatro gestores (semilla 3104). Se
+  estableció el 22 de noviembre, al emparejar por el NIT los formularios del ambiente de calidad: los 40 de la vía manual
+  (trámites 327847 a 327886) son del kit 3102, y las 80 filas de la hoja coinciden con la asignación del kit 3104. Los dos kits
+  tienen la misma estructura por par (tipo de persona, documentos y estrato), de modo que cada tiempo quedó en su estrato; cambia
+  el número exacto de personas relacionadas dentro del estrato (E3, 1 a 2; E4, 4 a 6).
+- La vía manual se hizo siempre sobre el gemelo «a» y la asistida siempre sobre el «b», no con el reparto de la hoja (20 y 20).
+  Ningún gestor procesó el mismo documento en las dos vías.

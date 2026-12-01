@@ -9,6 +9,9 @@ Qué busca (en las líneas que cada commit agrega):
   correo   direcciones de correo que no sean de dominios reservados para pruebas;
   binario  archivos binarios que suelen contener datos personales (PDF, imágenes, Excel, Word, bases de datos).
 
+Los identificadores de publicaciones (DOI y URN) se quitan de cada línea antes de buscar, en cualquier archivo: identifican una
+obra, no a una persona.
+
 Excepción: los Word de `informe/` (la tesis) se versionan a propósito. No se informan como binarios: se extrae su texto (cuerpo,
 encabezados, pies, notas, comentarios y metadatos) y se revisa con las mismas reglas, sin los códigos de campo ni los DOI. Un Word
 de `informe/` que no se puede leer se informa como «ilegible». Las imágenes PNG de `informe/figuras/` se permiten: las generan los
@@ -41,6 +44,12 @@ PATRON_NIT = re.compile(r"(?<![\d.])(\d{3}\.?\d{3}\.?\d{3,4})(?:-\d)?(?!\d|\.\d)
 PATRON_CEDULA = re.compile(r"(?:\bc\.?\s?c\.?\b|\bc[eé]dula\b)[^\d\n]{0,25}(\d[\d.]{4,12}\d)", re.IGNORECASE)
 PATRON_CUENTA = re.compile(r"(?<![\d.])(\d{10,20})(?!\d|\.\d)")
 PATRON_CORREO = re.compile(r"[\w.+-]+@([\w-]+(?:\.[\w-]+)+)")
+# Un identificador de publicación (DOI o URN, en un enlace o suelto) identifica una obra, no a una persona: se quita de la línea
+# antes de buscar, en los Word del informe, en los archivos de texto y en el historial.
+PATRON_PUBLICACION = re.compile(r"(?:https?://(?:dx\.)?doi\.org/|\bdoi:\s*|https?://urn\.fi/|\bURN:NBN:)\S+", re.IGNORECASE)
+# Una huella SHA-1 (40) o SHA-256 (64) en hexadecimal identifica un archivo o un commit, no a una persona; sus tramos de dígitos
+# parecerían números de cuenta.
+PATRON_HUELLA = re.compile(r"\b(?:[0-9a-f]{64}|[0-9a-f]{40})\b", re.IGNORECASE)
 
 DOMINIOS_DE_PRUEBA = {"ejemplo.test", "example.com", "example.org", "example.net", "anthropic.com", "prueba.com",
                       "test.com", "localhost", "b.co", "b.com", "x.com", "correo.com", "proveedor.com",
@@ -49,7 +58,18 @@ SUFIJOS_DE_PRUEBA = (".test", ".example", ".invalid", ".localhost")
 EXTENSIONES_BINARIAS_SENSIBLES = {".pdf", ".png", ".jpg", ".jpeg", ".tif", ".tiff", ".xlsx", ".xls", ".docx", ".doc",
                                   ".db", ".sqlite", ".zip"}
 # Binarios que el proyecto versiona a propósito (plantilla de consentimiento sin datos de nadie).
-BINARIOS_PERMITIDOS = {"docs/consentimiento-informado-prueba-real.docx"}
+BINARIOS_PERMITIDOS = {"docs/consentimiento-informado-prueba-real.docx",
+                       # Ejemplos sintéticos con la leyenda de documento sintético (scripts/evaluacion/ejemplos_sinteticos.py)
+                       "docs/ejemplos/ejemplo_rut.pdf", "docs/ejemplos/ejemplo_camara_de_comercio.pdf",
+                       "docs/ejemplos/ejemplo_certificacion_bancaria.pdf",
+                       # Matriz de observaciones de la asesora llenada por el autor: 447 celdas de texto revisadas con
+                       # valores_en_linea sin hallazgos y sin correos; solo nombra al autor
+                       "informe/Matriz_de_correcciones_108.xlsx",
+                       # La misma matriz actualizada al borrador 115 (informe/herramientas/matriz_115.py): 447 celdas revisadas
+                       # con valores_en_linea sin hallazgos
+                       "informe/Matriz_de_correcciones_115.xlsx",
+                       # Gráfica de tiempo por trámite de la medición del 16 nov: solo los 39 pares, sin nombres ni códigos
+                       "resultados/medicion_2026-11-16/oe4_tiempos.png"}
 # Carpeta del informe: sus Word se revisan por dentro en lugar de rechazarse.
 CARPETA_INFORME = "informe/"
 PARTES_DE_TEXTO_DEL_WORD = re.compile(r"^(word/(document|footnotes|endnotes|comments|header\d*|footer\d*)\.xml|docProps/(core|app)\.xml)$")
@@ -79,6 +99,7 @@ def _correo_de_prueba(dominio):
 def valores_en_linea(linea, lista_blanca):
     """Pares (tipo, valor) de lo que parece dato personal en la línea. Solo para exportar los reemplazos: el informe nunca
     imprime el valor."""
+    linea = PATRON_HUELLA.sub(" ", PATRON_PUBLICACION.sub(" ", linea))
     pares = []
     for m in PATRON_CEDULA.finditer(linea):
         valor = _digitos(m.group(1))
@@ -164,7 +185,7 @@ def escanear_historial(ruta_repo, lista_blanca, valores=None):
     comando = ["git", "-C", ruta_repo, "log", "-p", "--all", "--no-color", "--no-textconv", "-U0", "--format=@@commit %H"]
     proceso = subprocess.Popen(comando, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     hallazgos = Counter()
-    commit, completo, archivo = None, None, None
+    commit, completo, archivo, binario = None, None, None, False
     words = []
     for bruta in proceso.stdout:
         linea = bruta.decode("utf-8", errors="replace").rstrip("\r\n")
@@ -178,7 +199,12 @@ def escanear_historial(ruta_repo, lista_blanca, valores=None):
             # Por extensión y no por cómo git muestre el diff: un PDF puede salir como texto según la configuración.
             if _ruta_binaria_sensible(archivo):
                 hallazgos[(commit, archivo, "binario")] += 1
+            # Un binario se informa como tal (o pasa si su ruta está autorizada); su contenido no se lee como texto: la tabla
+            # interna de un PDF trae números de 10 dígitos que parecerían cuentas. Los Word del informe se leen aparte.
+            binario = os.path.splitext(archivo)[1].lower() in EXTENSIONES_BINARIAS_SENSIBLES
         elif linea.startswith("+") and not linea.startswith("+++"):
+            if binario:
+                continue
             for tipo, valor in valores_en_linea(linea[1:], lista_blanca):
                 hallazgos[(commit, archivo or "?", tipo)] += 1
                 if valores is not None:

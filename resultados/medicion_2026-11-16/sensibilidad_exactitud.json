@@ -1,0 +1,164 @@
+{
+  "registrada": {
+    "campos": 377,
+    "correctos": 285,
+    "omisiones": 92,
+    "distintos": 0,
+    "exactitud": 0.7559681697612732,
+    "exactitud_ic": [
+      0.7101719776574198,
+      0.7966005796099531
+    ],
+    "prototipo_correctos": 377
+  },
+  "regla_original_de_la_ciudad": {
+    "campos": 377,
+    "correctos": 283,
+    "omisiones": 92,
+    "distintos": 2,
+    "exactitud": 0.7506631299734748,
+    "exactitud_ic": [
+      0.7046110485442094,
+      0.7916584505414561
+    ],
+    "prototipo_correctos": 377
+  },
+  "con_el_par_excluido": {
+    "campos": 388,
+    "correctos": 292,
+    "omisiones": 96,
+    "distintos": 0,
+    "exactitud": 0.7525773195876289,
+    "exactitud_ic": [
+      0.7073038537389302,
+      0.7928984489727111
+    ],
+    "prototipo_correctos": 388
+  },
+  "excluido_solo": {
+    "campos": 11,
+    "correctos": 7,
+    "omisiones": 4,
+    "distintos": 0,
+    "exactitud": 0.6363636363636364,
+    "exactitud_ic": [
+      0.35380117450784904,
+      0.8483352890463243
+    ],
+    "prototipo_correctos": 11
+  },
+  "por_sesion": {
+    "S01": {
+      "campos": 101,
+      "correctos": 69,
+      "omisiones": 32,
+      "distintos": 0,
+      "exactitud": 0.6831683168316832,
+      "exactitud_ic": [
+        0.5871490857227591,
+        0.7657647368832342
+      ],
+      "prototipo_correctos": 101
+    },
+    "S02": {
+      "campos": 94,
+      "correctos": 74,
+      "omisiones": 20,
+      "distintos": 0,
+      "exactitud": 0.7872340425531915,
+      "exactitud_ic": [
+        0.6940820730069563,
+        0.8578312023149222
+      ],
+      "prototipo_correctos": 94
+    },
+    "S03": {
+      "campos": 87,
+      "correctos": 67,
+      "omisiones": 20,
+      "distintos": 0,
+      "exactitud": 0.7701149425287356,
+      "exactitud_ic": [
+        0.6714172271485064,
+        0.8459676828931757
+      ],
+      "prototipo_correctos": 87
+    },
+    "S04": {
+      "campos": 95,
+      "correctos": 75,
+      "omisiones": 20,
+      "distintos": 0,
+      "exactitud": 0.7894736842105263,
+      "exactitud_ic": [
+        0.697068523805465,
+        0.8593781399348401
+      ],
+      "prototipo_correctos": 95
+    }
+  },
+  "tramites": {
+    "principal": 39,
+    "excluido": 1
+  },
+  "denominadores_kit": {
+    "RUT": {
+      "documentos": 80,
+      "campos_con_valor": 720
+    },
+    "CAMARA": {
+      "documentos": 40,
+      "campos_con_valor": 280
+    },
+    "BANCO": {
+      "documentos": 60,
+      "campos_con_valor": 360
+    }
+  },
+  "denominadores_comparacion": {
+    "RUT": {
+      "documentos": 39,
+      "campos_que_aplican": 234,
+      "ausente_por_construccion": 0,
+      "excluido_por_regla": 22,
+      "comparado": 212
+    },
+    "BANCO": {
+      "documentos": 29,
+      "campos_que_aplican": 145,
+      "ausente_por_construccion": 0,
+      "excluido_por_regla": 0,
+      "comparado": 145
+    },
+    "CAMARA": {
+      "documentos": 20,
+      "campos_que_aplican": 20,
+      "ausente_por_construccion": 0,
+      "excluido_por_regla": 0,
+      "comparado": 20
+    }
+  },
+  "denominadores_con_el_excluido": {
+    "RUT": {
+      "documentos": 40,
+      "campos_que_aplican": 240,
+      "ausente_por_construccion": 0,
+      "excluido_por_regla": 22,
+      "comparado": 218
+    },
+    "BANCO": {
+      "documentos": 30,
+      "campos_que_aplican": 150,
+      "ausente_por_construccion": 0,
+      "excluido_por_regla": 0,
+      "comparado": 150
+    },
+    "CAMARA": {
+      "documentos": 20,
+      "campos_que_aplican": 20,
+      "ausente_por_construccion": 0,
+      "excluido_por_regla": 0,
+      "comparado": 20
+    }
+  }
+}

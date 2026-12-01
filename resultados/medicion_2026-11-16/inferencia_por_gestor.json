@@ -1,0 +1,25 @@
+{
+ "alfa": 0.05,
+ "global": {
+  "sesiones": 4,
+  "a_favor_de_la_asistida": 4,
+  "p": 0.125,
+  "p_minimo_alcanzable": 0.125,
+  "puede_alcanzar_alfa": false
+ },
+ "sesiones_minimas_para_alfa": 6,
+ "natural": {
+  "sesiones": 4,
+  "a_favor_de_la_asistida": 1,
+  "p": 0.625,
+  "p_minimo_alcanzable": 0.125,
+  "puede_alcanzar_alfa": false
+ },
+ "juridica": {
+  "sesiones": 4,
+  "a_favor_de_la_asistida": 4,
+  "p": 0.125,
+  "p_minimo_alcanzable": 0.125,
+  "puede_alcanzar_alfa": false
+ }
+}

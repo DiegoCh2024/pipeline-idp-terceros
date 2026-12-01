@@ -1,0 +1,178 @@
+{
+ "version_esquema": "1.0",
+ "tipo_paquete": "erp",
+ "codigo_tramite": "EJEMPLO-0001",
+ "version_paquete": 1,
+ "generado_en": "2026-11-08T12:00:00",
+ "huella_sha256": "b63c7c8558e10d0aa0c81110de22297f31da18928af0dc7bad3589634be5c0da",
+ "tercero": {
+  "nit": "944435649",
+  "dv": "1",
+  "tipo_persona": "juridica",
+  "razon_social_o_nombre": "EMPRESA SINTETICA TORRES S.A.S.",
+  "direccion": "CALLE 82 # 65-66 OFICINA 762",
+  "ciudad": "Bogotá, D.C.",
+  "correo_electronico": "contactogo90952p@ejemplo.test",
+  "telefono": "3091141707",
+  "actividad_economica_principal_ciiu": "1020",
+  "tamano_empresa": "MEDIANA EMPRESA"
+ },
+ "tributario": {
+  "responsabilidades": [
+   "05",
+   "07",
+   "42",
+   "48",
+   "52"
+  ],
+  "banderas_tributarias": {
+   "aplica_impuesto_renta_regimen_ordinario": true,
+   "aplica_retencion_en_la_fuente_renta": true,
+   "debe_reportar_informacion_exogena": false,
+   "obligado_a_llevar_contabilidad": true,
+   "pertenece_regimen_simple_tributacion": false,
+   "responsable_iva_debe_facturar_iva": true,
+   "obligado_facturacion_electronica": true,
+   "informante_beneficiarios_finales_rub": false
+  },
+  "hallazgos_matriz": [],
+  "ica": {
+   "aplica": true,
+   "actividad": "principal",
+   "ciudad_ica": "Bogotá D.C.",
+   "alcance": "Empresa ubicada en Bogotá",
+   "aviso": "Tarifas del listado oficial de la Secretaría Distrital de Hacienda de Bogotá (última columna: 2024 y siguientes), para una empresa ubicada en Bogotá. Sujetas a cambios en la regulación tributaria de Bogotá y nacional.",
+   "codigo_ciiu_consultado": "1020",
+   "anio_solicitado": 2024,
+   "advertencias": [
+    "El CIIU se desagrega en 2 códigos de Bogotá con tarifas distintas; el CIIU del RUT no basta para elegir y debe definirse la actividad."
+   ],
+   "codigo_bogota": null,
+   "candidatos": [
+    {
+     "codigo_bogota": "10201",
+     "descripcion": "Procesamiento y conservación de frutas, legumbres, hortalizas y tubérculos (excepto elaboración de jugos de frutas)",
+     "tarifa_por_mil": 4.14
+    },
+    {
+     "codigo_bogota": "10202",
+     "descripcion": "Elaboración de jugos de frutas",
+     "tarifa_por_mil": 11.04
+    }
+   ],
+   "anio_tarifa": 2024,
+   "estado": "AMBIGUA",
+   "tarifa_por_mil": null,
+   "tarifas_posibles": [
+    4.14,
+    11.04
+   ],
+   "origen": "manual",
+   "campos_formulario": null
+  }
+ },
+ "pago": {
+  "medio_pago": "transferencia",
+  "certificacion_bancaria": {
+   "banco": "BANCOLOMBIA",
+   "tipo_cuenta": "CUENTA_AHORROS",
+   "numero_cuenta": "819672731778486",
+   "nombre_titular": "EMPRESA SINTETICA TORRES S.A.S"
+  }
+ },
+ "origen_de_campos": {
+  "nit": {
+   "origen": "extraido",
+   "documento": "rut",
+   "confianza": 0.98
+  },
+  "razon_social_o_nombre": {
+   "origen": "extraido",
+   "documento": "rut",
+   "confianza": 0.95
+  },
+  "direccion": {
+   "origen": "extraido",
+   "documento": "rut",
+   "confianza": 0.85
+  },
+  "ciudad": {
+   "origen": "extraido",
+   "documento": "rut",
+   "confianza": 0.85
+  },
+  "correo_electronico": {
+   "origen": "extraido",
+   "documento": "rut",
+   "confianza": 0.9
+  },
+  "telefono": {
+   "origen": "extraido",
+   "documento": "rut",
+   "confianza": 0.85
+  },
+  "actividad_economica_principal_ciiu": {
+   "origen": "extraido",
+   "documento": "rut",
+   "confianza": 0.9
+  },
+  "tamano_empresa": {
+   "origen": "extraido",
+   "documento": "camara_comercio",
+   "confianza": 0.85
+  },
+  "responsabilidades": {
+   "origen": "extraido",
+   "documento": "rut",
+   "confianza": 0.85
+  },
+  "ica": {
+   "origen": "manual",
+   "documento": "rut",
+   "confianza": null
+  },
+  "medio_pago": {
+   "origen": "manual",
+   "documento": null,
+   "confianza": null
+  },
+  "banco": {
+   "origen": "extraido",
+   "documento": "certificacion_bancaria",
+   "confianza": 0.85
+  },
+  "tipo_cuenta": {
+   "origen": "extraido",
+   "documento": "certificacion_bancaria",
+   "confianza": 0.75
+  },
+  "numero_cuenta": {
+   "origen": "extraido",
+   "documento": "certificacion_bancaria",
+   "confianza": 0.65
+  },
+  "nombre_titular": {
+   "origen": "extraido",
+   "documento": "certificacion_bancaria",
+   "confianza": 0.85
+  }
+ },
+ "cobertura": {
+  "fuentes_leidas": [
+   "rut",
+   "camara_comercio",
+   "certificacion_bancaria"
+  ],
+  "fuentes_faltantes": [],
+  "campos_ausentes": []
+ },
+ "estado": "LISTO_CON_ALERTAS",
+ "alertas": [
+  {
+   "codigo": "CAMPO_CRITICO_CONFIANZA_BAJA",
+   "severidad": "ALERTA",
+   "mensaje": "El número de cuenta se leyó con confianza 0.65; confirmar contra el documento.",
+   "id_persona": null
+  }
+ ]
+}

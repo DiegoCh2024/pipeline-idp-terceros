@@ -37,7 +37,8 @@ from datetime import datetime, timedelta
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(os.path.dirname(AQUI))
-sys.path.insert(0, os.path.join(RAIZ, "src"))
+sys.path.insert(0, os.path.join(os.environ.get("IDP_CODIGO") or RAIZ, "src"))
+import idp_terceros  # noqa: E402,F401  el prototipo queda fijado en la copia evaluada (IDP_CODIGO) aunque otro script agregue después su src/
 sys.path.insert(0, os.path.join(RAIZ, "scripts"))
 
 import generar_documentos_sinteticos as gen  # noqa: E402
@@ -138,6 +139,16 @@ def _tercero(rng, indice, hoy):
     t["fecha_cc"] = hoy - timedelta(days=1)
     t["fecha_cb"] = hoy - timedelta(days=1)
     return t
+
+
+def casilla_del_defecto(causal, k):
+    """Casilla en que _caso siembra la causal del caso k (la elige k % 3), o None si la causal no va en una casilla."""
+    if causal in ("Documento vencido", "Documento en blanco o de otro proveedor", "Archivo protegido con clave",
+                  "Documento de otro tipo"):
+        return DOCUMENTOS[k % 3]
+    if causal == "NIT distinto entre documentos":
+        return "Certificado de cámara"
+    return None
 
 
 def _caso(causal, k, rng, hoy, carpeta):
@@ -246,15 +257,19 @@ def ejecutar(casos_por_causal=25, semilla=11, hoy=None, carpeta=None):
     por_causal = {}
     k = 0
     for causal in [CONTROL] + CAUSALES:
-        detectados, por_documento = 0, {}
+        detectados, por_documento, casos_por_documento = 0, {}, {}
         for _ in range(casos_por_causal):
             k += 1
+            casilla = casilla_del_defecto(causal, k)
+            if casilla:
+                casos_por_documento[casilla] = casos_por_documento.get(casilla, 0) + 1
             t, rutas, fecha = _caso(causal, k, rng, hoy, carpeta)
             donde = _correr_flujo(modulo1, t, rutas, fecha)
             if donde:
                 detectados += 1
                 por_documento[donde] = por_documento.get(donde, 0) + 1
         por_causal[causal] = {"casos": casos_por_causal, "detectados": detectados, "por_documento": por_documento,
+                              "casos_por_documento": casos_por_documento,
                               "fuente": "flujo del prototipo congelado con casos sintéticos sembrados"}
     por_causal[LISTADO] = _listado_de_representantes()
     return {"semilla": semilla, "fecha_de_generacion": f"{hoy:%Y-%m-%d}", "casos_por_causal": casos_por_causal,
@@ -267,11 +282,13 @@ def informe_md(r):
          "gestión interna, pasado por el flujo real del prototipo congelado. Un caso cuenta como detectado si alguna carga no deja "
          "pasar a la fase siguiente. Ningún dato es real.", "",
          f"Versión del código: etiqueta `{r.get('version_del_codigo') or 'ninguna (código sin congelar)'}`.", "",
-         "| Causal | Casos sembrados | Detectados | Recall | Documento en que se detuvo |", "|---|---|---|---|---|"]
+         "| Causal | Casos sembrados | Casos por casilla | Detectados | Recall | Documento en que se detuvo |",
+         "|---|---|---|---|---|---|"]
     for causal, v in r["por_causal"].items():
         recall = f"{100 * v['detectados'] / v['casos']:.0f} %" if v["casos"] else "—"
         donde = "; ".join(f"{d}: {n}" for d, n in sorted(v["por_documento"].items())) or ("Paquetes de salida" if causal == LISTADO else "—")
-        s.append(f"| {causal} | {v['casos']} | {v['detectados']} | {recall} | {donde} |")
+        casillas = "; ".join(f"{d}: {n}" for d, n in sorted(v.get("casos_por_documento", {}).items())) or "—"
+        s.append(f"| {causal} | {v['casos']} | {casillas} | {v['detectados']} | {recall} | {donde} |")
     s += ["", "## Notas", "",
           f"- El control son trámites limpios: un caso detectado ahí es una falsa alarma.",
           f"- «{LISTADO}» no se detecta al cargar: lo detectan los paquetes de salida al cruzar las fuentes. Su fila viene de "

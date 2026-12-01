@@ -1,0 +1,33 @@
+{
+  "kit": {
+    "carpeta": "sinteticos_kit_medicion_2026-11-08",
+    "semilla": 3102,
+    "hoy": "2026-11-08",
+    "commit_del_generador": "d1ba2e0",
+    "huellas": {
+      "verdad_kit.json": "6d50c53fa7092ea8e8ded73f79351e71cb235eb9f04f6a5cb59aa1a89f78cabf",
+      "manifiesto_sha256.csv": "3ba7d4fafd5e2e867a1995319bb78ada828e3aa0ed830982a7b13565e4358ba8",
+      "registro_del_kit.json": "56e8996ca19a22607da832ff65d67d9b137ad67121ce21687c4f258dffb40acb",
+      "pdfs_por_doc_id": "6e9e3770a92360113ae2b0761f9ad73b827402bd817a1788dfffb8c7664cb33f",
+      "json_prototipo_v1": "d2c60e24095b8d6bd0e61bb54ce6e1f15267bfc633e233f61f2353cdb519e217"
+    }
+  },
+  "externos": {
+    "hoja_de_apuntes": {
+      "huella": "7eb9100051259888e529d649355785196f0b14d8a8213abcb4bd4bebe97aedbc",
+      "tipo": "archivo"
+    },
+    "formularios_calidad": {
+      "huella": "05d3e192da20125fb7711437504e36522110f245bd1d28d8a107bdb74321daaa",
+      "tipo": "carpeta (PDF)"
+    },
+    "libro_tamano": {
+      "huella": "9b63af5c76f6cedcc670582568e660e7c21f0c505fbfb51936324ba5a18e5092",
+      "tipo": "archivo"
+    },
+    "libro_a1": {
+      "huella": "09a8658ec1aa1eb76f2ef7ee8dd7e63994a5bd4b69a6b9fb1c00d20b2d3f02a7",
+      "tipo": "archivo"
+    }
+  }
+}

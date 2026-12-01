@@ -148,12 +148,49 @@ def llenar(kit, libro=None, carpeta_pdfs=None):
     return resumen
 
 
+HOJA_CASILLA_53 = "Responsabilidades_verificadas"
+
+
+def llenar_casilla_53(kit, libro=None):
+    """Agrega la hoja Responsabilidades_verificadas: los códigos de la casilla 53 de cada RUT del kit, desde la verdad del
+    generador, en una celda («05, 07, 14»), con estado verificado, o ausente si el RUT no trae la casilla. No sobrescribe una
+    hoja con datos. Devuelve cuántos RUT se escribieron."""
+    from openpyxl import load_workbook
+
+    libro = libro or os.path.join(kit, "3_hoja_de_captura.xlsx")
+    with open(os.path.join(kit, "4_verdad_y_manifiesto", "verdad_kit.json"), encoding="utf-8") as f:
+        verdad = json.load(f)
+    wb = load_workbook(libro)
+    if HOJA_CASILLA_53 in wb.sheetnames:
+        if oe4.leer_hoja(wb, HOJA_CASILLA_53):
+            raise ValueError(f"La hoja {HOJA_CASILLA_53} ya tiene datos: no se sobrescribe.")
+        hoja = wb[HOJA_CASILLA_53]
+    else:
+        hoja = wb.create_sheet(HOJA_CASILLA_53)
+        hoja.append(["doc_id", "codigos", "estado"])
+    n = 0
+    for fila in sorted(_manifiesto(kit), key=lambda f: f["archivo"]):
+        doc_id = os.path.splitext(os.path.basename(fila["archivo"]))[0]
+        if TIPO_DEL_ARCHIVO[doc_id.rsplit("_", 1)[1]] != "rut":
+            continue
+        codigos = sorted({str(c).zfill(2) for c in verdad[fila["codigo"]].get("responsabilidades") or []})
+        hoja.append([doc_id, ", ".join(codigos) or None, "verificado" if codigos else "ausente"])
+        n += 1
+    wb.save(libro)
+    return n
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("kit", help="carpeta del kit (la que armó armar_kit_medicion.py)")
     ap.add_argument("--libro", help="libro a llenar (por omisión, KIT/3_hoja_de_captura.xlsx)")
     ap.add_argument("--pdfs", help="carpeta donde copiar los PDF como <doc_id>.pdf, para evaluar_oe4.py extraer")
+    ap.add_argument("--casilla-53", action="store_true",
+                    help="solo agrega la hoja Responsabilidades_verificadas a un libro ya lleno")
     args = ap.parse_args(argv)
+    if args.casilla_53:
+        print(f"RUT con la casilla 53 escrita: {llenar_casilla_53(args.kit, args.libro)}")
+        return 0
     r = llenar(args.kit, args.libro, args.pdfs)
     print(f"Documentos: {r['documentos']} | campos verificados: {r['campos_verificados']} | ausentes: {r['campos_ausentes']} | "
           f"personas: {r['personas']} | filas de digitación manual por transcribir: {r['filas_digitacion']}")

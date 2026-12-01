@@ -1,0 +1,85 @@
+{
+  "perdidas_supuestas": 0.1,
+  "alfa": 0.05,
+  "potencia": 0.8,
+  "canales": {
+    "canal del gestor": {
+      "formularios": 1657,
+      "con_posible_correccion": 156,
+      "p1": 0.09414604707302354,
+      "m": 28.084745762711865,
+      "reduccion_50": {
+        "p2": 0.04707302353651177,
+        "n_sin_combinar": 461,
+        "n_combinada": 464,
+        "n_con_perdidas": 516,
+        "n_con_de_y_perdidas": {
+          "0.01": 656,
+          "0.05": 1214
+        }
+      },
+      "reduccion_30": {
+        "p2": 0.06590223295111647,
+        "n_sin_combinar": 1445,
+        "n_combinada": 1448,
+        "n_con_perdidas": 1609,
+        "n_con_de_y_perdidas": {
+          "0.01": 2045,
+          "0.05": 3788
+        }
+      }
+    },
+    "todos": {
+      "formularios": 2168,
+      "con_posible_correccion": 278,
+      "p1": 0.1282287822878229,
+      "m": 25.80952380952381,
+      "reduccion_50": {
+        "p2": 0.06411439114391145,
+        "n_sin_combinar": 329,
+        "n_combinada": 331,
+        "n_con_perdidas": 368,
+        "n_con_de_y_perdidas": {
+          "0.01": 460,
+          "0.05": 824
+        }
+      },
+      "reduccion_30": {
+        "p2": 0.08976014760147602,
+        "n_sin_combinar": 1027,
+        "n_combinada": 1029,
+        "n_con_perdidas": 1144,
+        "n_con_de_y_perdidas": {
+          "0.01": 1427,
+          "0.05": 2562
+        }
+      }
+    },
+    "canal del proveedor": {
+      "formularios": 511,
+      "con_posible_correccion": 122,
+      "p1": 0.23874755381604695,
+      "m": 9.462962962962964,
+      "reduccion_50": {
+        "p2": 0.11937377690802348,
+        "n_sin_combinar": 159,
+        "n_combinada": 161,
+        "n_con_perdidas": 179,
+        "n_con_de_y_perdidas": {
+          "0.01": 195,
+          "0.05": 255
+        }
+      },
+      "reduccion_30": {
+        "p2": 0.16712328767123286,
+        "n_sin_combinar": 492,
+        "n_combinada": 494,
+        "n_con_perdidas": 549,
+        "n_con_de_y_perdidas": {
+          "0.01": 596,
+          "0.05": 782
+        }
+      }
+    }
+  }
+}

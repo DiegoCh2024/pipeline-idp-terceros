@@ -1,0 +1,71 @@
+# Registro del conjunto de prueba (R-01): lo que la evaluación necesita y ningún script produce.
+#
+# PLANTILLA SIN USAR. El conjunto de prueba con documentos reales no se conformó (borrador 84): la exactitud se midió con el kit
+# de la medición de tiempos (docs/medicion-2026-11-16-exactitud.md y resultados/medicion_2026-11-16/). Se conserva para la
+# validación posterior con documentos reales; ninguna cifra de la tesis sale de este archivo.
+#
+# Lo llena el autor en su equipo (docs/guia-conjunto-de-prueba.md, sección 7). Solo conteos, fechas, sí/no y rutas de informes
+# de resultados/. NUNCA un nombre, NIT, cédula, número de cuenta, valor extraído ni el código de un documento junto a su error.
+# null = sin llenar. Si algo no se hizo, se pone hecho: no y el motivo; la tesis lo declara así, no lo deja «Por medir».
+
+corrida:                          # Metodología (registro previo frente a la corrida) y nota de Resultados
+  commit: null                    # salida de `git rev-parse --short HEAD` al correr la evaluación
+  etiqueta: null                  # la que confirmó el paso 1 del comando: evaluacion-congelada-v2
+  fecha: null                     # AAAA-MM-DD de la corrida que produjo los informes de resultados/
+  con_el_comando_unico: null      # si | no (si no, describir en «notas» cómo se evaluó)
+  corridas_anteriores: null       # cuántas hubo antes de esta y por qué
+  etiquetas_corregidas: null      # valores de la verdad corregidos después de ver resultados (guía, sección 6)
+  notas: null
+
+recoleccion:                      # Metodología, Plan de recolección (los marcadores [PENDIENTE]) y Tabla 4
+  participantes:
+    naturales: null
+    juridicas: null
+  consentimientos_firmados: null  # debe coincidir con el total de participantes
+  documentos:                     # deben coincidir con resultados/inventario.md
+    rut: null
+    cc: null
+    cb: null
+    otro: null                    # carpeta --otros (clase «otro» de la Tabla G2)
+  primer_documento_recibido: null # AAAA-MM-DD
+  conjunto_abierto: null          # AAAA-MM-DD: primera vez que el prototipo procesó un documento del conjunto
+  sorteo:                         # solo si había más documentos de los que se alcanzaba a etiquetar
+    hubo: null                    # si | no
+    semilla: null
+    elegidos: null                # K
+    disponibles: null             # N
+
+transcripcion:                    # Metodología (verdad de referencia) y Tabla 7
+  transcribio: autor
+  segunda_transcripcion: null     # si | no
+  documentos_en_la_muestra: null
+  informe_acuerdo: null           # ruta en resultados/ si se corrió acuerdo_anotadores.py
+
+digitacion_manual:                # Tabla G5
+  hecha: null                     # si | no
+  gestores: null
+  documentos_digitados: null
+  motivo: null                    # si no se hizo
+
+pendientes_fuera_del_comando:
+  G8_contabilidad:                # validación de la matriz tributaria (escenarios de la Tabla I3)
+    hecho: null
+    informe: null
+    motivo: null
+  G9_paquetes:                    # validez, completitud y omisiones de los paquetes de salida
+    hecho: null
+    informe: null
+    motivo: null
+  G11_aprobacion_automatica:      # por medio de pago, con el umbral congelado
+    hecho: null
+    informe: null
+    motivo: null
+  prueba_en_vivo:                 # A-4: Tabla 4, Tabla N1, Tabla G12 y Apéndice N
+    hecha: null
+    version_del_prototipo: null   # v1 | v2
+    participantes:
+      natural: null
+      juridica: null
+      juridica_rut_parcial: null
+    informe: null
+    motivo: null

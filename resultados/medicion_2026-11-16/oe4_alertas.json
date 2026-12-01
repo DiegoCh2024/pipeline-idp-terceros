@@ -1,0 +1,38 @@
+{
+ "umbral": 0.8,
+ "por_campo": {
+  "nit": {
+   "nombre": "NIT con dígito de verificación",
+   "casos": 80,
+   "errores": 0,
+   "errores_senalados": 0,
+   "enviados_a_revision": 0,
+   "errores_que_pasan": 0
+  },
+  "numero_cuenta": {
+   "nombre": "Número de cuenta",
+   "casos": 60,
+   "errores": 0,
+   "errores_senalados": 0,
+   "enviados_a_revision": 60,
+   "errores_que_pasan": 0
+  },
+  "titular": {
+   "nombre": "Identificación y nombre del titular",
+   "casos": 60,
+   "errores": 0,
+   "errores_senalados": 0,
+   "enviados_a_revision": 0,
+   "errores_que_pasan": 0
+  },
+  "representantes": {
+   "nombre": "Representantes legales",
+   "casos": 142,
+   "errores": 0,
+   "errores_senalados": 0,
+   "enviados_a_revision": 0,
+   "errores_que_pasan": 0
+  }
+ },
+ "valido": true
+}

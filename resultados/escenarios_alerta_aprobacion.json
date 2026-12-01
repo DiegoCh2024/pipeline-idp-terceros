@@ -1,0 +1,1102 @@
+{
+  "codigo_congelado": true,
+  "semilla": 41,
+  "cantidad_por_tipo": 30,
+  "umbral": 92,
+  "estados_paquete_permitidos": [
+    "LISTO"
+  ],
+  "pesos": {
+    "confianza": 0.5,
+    "completitud": 0.3,
+    "cruce": 0.2
+  },
+  "lista_simulada": {
+    "nits": 1,
+    "nombres": 1
+  },
+  "escenarios": [
+    {
+      "n": 30,
+      "alerta_confianza": 30,
+      "estado_listas": {
+        "LISTO": 30
+      },
+      "estado_erp": {
+        "LISTO_CON_ALERTAS": 30
+      },
+      "puntaje": {
+        "minimo": 94.8,
+        "mediana": 94.8,
+        "maximo": 94.8
+      },
+      "decision": {
+        "revision_humana": 30
+      },
+      "regla": {
+        "condición de los paquetes": 30
+      },
+      "cierre_directo": {},
+      "alertas": {
+        "CAMPO_CRITICO_CONFIANZA_BAJA": 30
+      },
+      "coincidencias_lista": 0,
+      "grupo": "Apéndice H: limpios",
+      "id": "limpio",
+      "nombre": "Sin defecto",
+      "tipo": "juridica",
+      "medio": "transferencia",
+      "confianza": "—"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 0,
+      "estado_listas": {
+        "LISTO": 30
+      },
+      "estado_erp": {
+        "LISTO": 30
+      },
+      "puntaje": {
+        "minimo": 95.3,
+        "mediana": 95.3,
+        "maximo": 95.3
+      },
+      "decision": {
+        "aprobacion_automatica": 30
+      },
+      "regla": {
+        "todas las condiciones": 30
+      },
+      "cierre_directo": {},
+      "alertas": {},
+      "coincidencias_lista": 0,
+      "grupo": "Apéndice H: limpios",
+      "id": "limpio",
+      "nombre": "Sin defecto",
+      "tipo": "juridica",
+      "medio": "tarjeta_credito",
+      "confianza": "—"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 30,
+      "estado_listas": {
+        "LISTO": 30
+      },
+      "estado_erp": {
+        "LISTO_CON_ALERTAS": 30
+      },
+      "puntaje": {
+        "minimo": 84.6,
+        "mediana": 85.3,
+        "maximo": 87.6
+      },
+      "decision": {
+        "revision_humana": 30
+      },
+      "regla": {
+        "puntaje bajo el umbral": 30
+      },
+      "cierre_directo": {},
+      "alertas": {
+        "CAMPO_CRITICO_CONFIANZA_BAJA": 30,
+        "TITULAR_CUENTA_NOMBRE_DISTINTO": 30
+      },
+      "coincidencias_lista": 0,
+      "grupo": "Apéndice H: limpios",
+      "id": "limpio",
+      "nombre": "Sin defecto",
+      "tipo": "natural",
+      "medio": "transferencia",
+      "confianza": "—"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 0,
+      "estado_listas": {
+        "LISTO": 30
+      },
+      "estado_erp": {
+        "LISTO": 30
+      },
+      "puntaje": {
+        "minimo": 95.2,
+        "mediana": 95.2,
+        "maximo": 95.2
+      },
+      "decision": {
+        "aprobacion_automatica": 30
+      },
+      "regla": {
+        "todas las condiciones": 30
+      },
+      "cierre_directo": {},
+      "alertas": {},
+      "coincidencias_lista": 0,
+      "grupo": "Apéndice H: limpios",
+      "id": "limpio",
+      "nombre": "Sin defecto",
+      "tipo": "natural",
+      "medio": "tarjeta_credito",
+      "confianza": "—"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 0,
+      "estado_listas": {
+        "sin paquete": 30
+      },
+      "estado_erp": {
+        "sin paquete": 30
+      },
+      "puntaje": null,
+      "decision": {
+        "rechazo en la carga": 30
+      },
+      "regla": {
+        "el portal no deja continuar (cámara de comercio)": 30
+      },
+      "cierre_directo": {
+        "no se puede cerrar (faltan documentos o un documento no apto)": 30
+      },
+      "alertas": {},
+      "coincidencias_lista": 0,
+      "grupo": "Apéndice H: un defecto",
+      "id": "nit_camara",
+      "nombre": "NIT distinto en la cámara",
+      "tipo": "juridica",
+      "medio": "transferencia",
+      "confianza": "de lectura"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 0,
+      "estado_listas": {
+        "sin paquete": 30
+      },
+      "estado_erp": {
+        "sin paquete": 30
+      },
+      "puntaje": null,
+      "decision": {
+        "rechazo en la carga": 30
+      },
+      "regla": {
+        "el portal no deja continuar (cámara de comercio)": 30
+      },
+      "cierre_directo": {
+        "no se puede cerrar (faltan documentos o un documento no apto)": 30
+      },
+      "alertas": {},
+      "coincidencias_lista": 0,
+      "grupo": "Apéndice H: un defecto",
+      "id": "nit_camara",
+      "nombre": "NIT distinto en la cámara",
+      "tipo": "juridica",
+      "medio": "tarjeta_credito",
+      "confianza": "de lectura"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 30,
+      "estado_listas": {
+        "LISTO": 30
+      },
+      "estado_erp": {
+        "LISTO_CON_ALERTAS": 30
+      },
+      "puntaje": {
+        "minimo": 90.1,
+        "mediana": 90.5,
+        "maximo": 90.8
+      },
+      "decision": {
+        "revision_humana": 30
+      },
+      "regla": {
+        "puntaje bajo el umbral": 30
+      },
+      "cierre_directo": {},
+      "alertas": {
+        "CAMPO_CRITICO_CONFIANZA_BAJA": 30
+      },
+      "coincidencias_lista": 0,
+      "grupo": "Apéndice H: un defecto",
+      "id": "razon_social",
+      "nombre": "Razón social distinta en la cámara",
+      "tipo": "juridica",
+      "medio": "transferencia",
+      "confianza": "de lectura"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 0,
+      "estado_listas": {
+        "LISTO": 30
+      },
+      "estado_erp": {
+        "LISTO": 30
+      },
+      "puntaje": {
+        "minimo": 86.1,
+        "mediana": 86.8,
+        "maximo": 87.4
+      },
+      "decision": {
+        "revision_humana": 30
+      },
+      "regla": {
+        "puntaje bajo el umbral": 30
+      },
+      "cierre_directo": {},
+      "alertas": {},
+      "coincidencias_lista": 0,
+      "grupo": "Apéndice H: un defecto",
+      "id": "razon_social",
+      "nombre": "Razón social distinta en la cámara",
+      "tipo": "juridica",
+      "medio": "tarjeta_credito",
+      "confianza": "de lectura"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 30,
+      "estado_listas": {
+        "LISTO": 30
+      },
+      "estado_erp": {
+        "LISTO_CON_ALERTAS": 30
+      },
+      "puntaje": {
+        "minimo": 88.0,
+        "mediana": 88.35,
+        "maximo": 88.9
+      },
+      "decision": {
+        "revision_humana": 30
+      },
+      "regla": {
+        "puntaje bajo el umbral": 30
+      },
+      "cierre_directo": {},
+      "alertas": {
+        "CAMPO_CRITICO_CONFIANZA_BAJA": 30,
+        "TITULAR_CUENTA_NOMBRE_DISTINTO": 30
+      },
+      "coincidencias_lista": 0,
+      "grupo": "Apéndice H: un defecto",
+      "id": "titular",
+      "nombre": "Titular de la cuenta distinto",
+      "tipo": "juridica",
+      "medio": "transferencia",
+      "confianza": "de lectura"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 30,
+      "estado_listas": {
+        "LISTO": 30
+      },
+      "estado_erp": {
+        "LISTO_CON_ALERTAS": 30
+      },
+      "puntaje": {
+        "minimo": 94.8,
+        "mediana": 94.8,
+        "maximo": 94.8
+      },
+      "decision": {
+        "revision_humana": 30
+      },
+      "regla": {
+        "condición de los paquetes": 30
+      },
+      "cierre_directo": {},
+      "alertas": {
+        "CAMPO_CRITICO_CONFIANZA_BAJA": 30
+      },
+      "coincidencias_lista": 0,
+      "grupo": "Apéndice H: un defecto",
+      "id": "cuenta",
+      "nombre": "Número de cuenta equivocado",
+      "tipo": "juridica",
+      "medio": "transferencia",
+      "confianza": "de lectura"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 30,
+      "estado_listas": {
+        "LISTO_CON_ALERTAS": 30
+      },
+      "estado_erp": {
+        "LISTO_CON_ALERTAS": 30
+      },
+      "puntaje": {
+        "minimo": 94.8,
+        "mediana": 94.8,
+        "maximo": 94.8
+      },
+      "decision": {
+        "revision_humana": 30
+      },
+      "regla": {
+        "condición de los paquetes": 30
+      },
+      "cierre_directo": {},
+      "alertas": {
+        "CAMPO_CRITICO_CONFIANZA_BAJA": 30,
+        "PERSONA_EN_UNA_SOLA_FUENTE": 30
+      },
+      "coincidencias_lista": 0,
+      "grupo": "Apéndice H: un defecto",
+      "id": "cedulas_rut",
+      "nombre": "Cédulas de los representantes equivocadas en el RUT",
+      "tipo": "juridica",
+      "medio": "transferencia",
+      "confianza": "de lectura"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 0,
+      "estado_listas": {
+        "LISTO_CON_ALERTAS": 30
+      },
+      "estado_erp": {
+        "LISTO": 30
+      },
+      "puntaje": {
+        "minimo": 95.3,
+        "mediana": 95.3,
+        "maximo": 95.3
+      },
+      "decision": {
+        "revision_humana": 30
+      },
+      "regla": {
+        "condición de los paquetes": 30
+      },
+      "cierre_directo": {},
+      "alertas": {
+        "PERSONA_EN_UNA_SOLA_FUENTE": 30
+      },
+      "coincidencias_lista": 0,
+      "grupo": "Apéndice H: un defecto",
+      "id": "cedulas_rut",
+      "nombre": "Cédulas de los representantes equivocadas en el RUT",
+      "tipo": "juridica",
+      "medio": "tarjeta_credito",
+      "confianza": "de lectura"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 30,
+      "estado_listas": {
+        "LISTO": 30
+      },
+      "estado_erp": {
+        "LISTO_CON_ALERTAS": 30
+      },
+      "puntaje": {
+        "minimo": 94.8,
+        "mediana": 94.8,
+        "maximo": 94.8
+      },
+      "decision": {
+        "revision_humana": 30
+      },
+      "regla": {
+        "condición de los paquetes": 30
+      },
+      "cierre_directo": {},
+      "alertas": {
+        "CAMPO_CRITICO_CONFIANZA_BAJA": 30
+      },
+      "coincidencias_lista": 0,
+      "grupo": "Apéndice H: un defecto",
+      "id": "socios",
+      "nombre": "Socios omitidos en el RUT",
+      "tipo": "juridica",
+      "medio": "transferencia",
+      "confianza": "—"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 0,
+      "estado_listas": {
+        "LISTO": 30
+      },
+      "estado_erp": {
+        "LISTO": 30
+      },
+      "puntaje": {
+        "minimo": 95.3,
+        "mediana": 95.3,
+        "maximo": 95.3
+      },
+      "decision": {
+        "aprobacion_automatica": 30
+      },
+      "regla": {
+        "todas las condiciones": 30
+      },
+      "cierre_directo": {},
+      "alertas": {},
+      "coincidencias_lista": 0,
+      "grupo": "Apéndice H: un defecto",
+      "id": "socios",
+      "nombre": "Socios omitidos en el RUT",
+      "tipo": "juridica",
+      "medio": "tarjeta_credito",
+      "confianza": "—"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 30,
+      "estado_listas": {
+        "LISTO": 30
+      },
+      "estado_erp": {
+        "LISTO_CON_ALERTAS": 30
+      },
+      "puntaje": {
+        "minimo": 94.8,
+        "mediana": 94.8,
+        "maximo": 94.8
+      },
+      "decision": {
+        "revision_humana": 30
+      },
+      "regla": {
+        "condición de los paquetes": 30
+      },
+      "cierre_directo": {},
+      "alertas": {
+        "CAMPO_CRITICO_CONFIANZA_BAJA": 30
+      },
+      "coincidencias_lista": 0,
+      "grupo": "Errores críticos",
+      "id": "cuenta_lectura",
+      "nombre": "Número de cuenta equivocado",
+      "tipo": "juridica",
+      "medio": "transferencia",
+      "confianza": "de lectura"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 30,
+      "estado_listas": {
+        "LISTO": 30
+      },
+      "estado_erp": {
+        "LISTO_CON_ALERTAS": 30
+      },
+      "puntaje": {
+        "minimo": 84.6,
+        "mediana": 85.3,
+        "maximo": 87.6
+      },
+      "decision": {
+        "revision_humana": 30
+      },
+      "regla": {
+        "puntaje bajo el umbral": 30
+      },
+      "cierre_directo": {},
+      "alertas": {
+        "CAMPO_CRITICO_CONFIANZA_BAJA": 30,
+        "TITULAR_CUENTA_NOMBRE_DISTINTO": 30
+      },
+      "coincidencias_lista": 0,
+      "grupo": "Errores críticos",
+      "id": "cuenta_lectura",
+      "nombre": "Número de cuenta equivocado",
+      "tipo": "natural",
+      "medio": "transferencia",
+      "confianza": "de lectura"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 0,
+      "estado_listas": {
+        "LISTO": 30
+      },
+      "estado_erp": {
+        "LISTO": 30
+      },
+      "puntaje": {
+        "minimo": 94.9,
+        "mediana": 94.9,
+        "maximo": 94.9
+      },
+      "decision": {
+        "aprobacion_automatica": 30
+      },
+      "regla": {
+        "todas las condiciones": 30
+      },
+      "cierre_directo": {},
+      "alertas": {},
+      "coincidencias_lista": 0,
+      "grupo": "Errores críticos",
+      "id": "cuenta_alta",
+      "nombre": "Número de cuenta equivocado",
+      "tipo": "juridica",
+      "medio": "transferencia",
+      "confianza": "alta (0,95)"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 0,
+      "estado_listas": {
+        "LISTO": 30
+      },
+      "estado_erp": {
+        "LISTO_CON_ALERTAS": 30
+      },
+      "puntaje": {
+        "minimo": 84.9,
+        "mediana": 85.6,
+        "maximo": 87.9
+      },
+      "decision": {
+        "revision_humana": 30
+      },
+      "regla": {
+        "puntaje bajo el umbral": 30
+      },
+      "cierre_directo": {},
+      "alertas": {
+        "TITULAR_CUENTA_NOMBRE_DISTINTO": 30
+      },
+      "coincidencias_lista": 0,
+      "grupo": "Errores críticos",
+      "id": "cuenta_alta",
+      "nombre": "Número de cuenta equivocado",
+      "tipo": "natural",
+      "medio": "transferencia",
+      "confianza": "alta (0,95)"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 30,
+      "estado_listas": {
+        "LISTO_CON_ALERTAS": 30
+      },
+      "estado_erp": {
+        "LISTO_CON_ALERTAS": 30
+      },
+      "puntaje": {
+        "minimo": 94.8,
+        "mediana": 94.8,
+        "maximo": 94.8
+      },
+      "decision": {
+        "revision_humana": 30
+      },
+      "regla": {
+        "condición de los paquetes": 30
+      },
+      "cierre_directo": {},
+      "alertas": {
+        "CAMPO_CRITICO_CONFIANZA_BAJA": 30,
+        "PERSONA_EN_UNA_SOLA_FUENTE": 30
+      },
+      "coincidencias_lista": 0,
+      "grupo": "Errores críticos",
+      "id": "cedula_una",
+      "nombre": "Cédula de un representante equivocada en la cámara (una fuente)",
+      "tipo": "juridica",
+      "medio": "transferencia",
+      "confianza": "de lectura"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 0,
+      "estado_listas": {
+        "LISTO_CON_ALERTAS": 30
+      },
+      "estado_erp": {
+        "LISTO": 30
+      },
+      "puntaje": {
+        "minimo": 95.3,
+        "mediana": 95.3,
+        "maximo": 95.3
+      },
+      "decision": {
+        "revision_humana": 30
+      },
+      "regla": {
+        "condición de los paquetes": 30
+      },
+      "cierre_directo": {},
+      "alertas": {
+        "PERSONA_EN_UNA_SOLA_FUENTE": 30
+      },
+      "coincidencias_lista": 0,
+      "grupo": "Errores críticos",
+      "id": "cedula_una",
+      "nombre": "Cédula de un representante equivocada en la cámara (una fuente)",
+      "tipo": "juridica",
+      "medio": "tarjeta_credito",
+      "confianza": "de lectura"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 30,
+      "estado_listas": {
+        "LISTO_CON_ALERTAS": 30
+      },
+      "estado_erp": {
+        "LISTO_CON_ALERTAS": 30
+      },
+      "puntaje": {
+        "minimo": 94.8,
+        "mediana": 94.8,
+        "maximo": 94.8
+      },
+      "decision": {
+        "revision_humana": 30
+      },
+      "regla": {
+        "condición de los paquetes": 30
+      },
+      "cierre_directo": {},
+      "alertas": {
+        "CAMPO_CRITICO_CONFIANZA_BAJA": 30,
+        "CONFIANZA_BAJA": 30,
+        "PERSONA_EN_UNA_SOLA_FUENTE": 30
+      },
+      "coincidencias_lista": 0,
+      "grupo": "Errores críticos",
+      "id": "cedula_una_baja",
+      "nombre": "Cédula de un representante equivocada en la cámara (una fuente)",
+      "tipo": "juridica",
+      "medio": "transferencia",
+      "confianza": "baja (0,5)"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 30,
+      "estado_listas": {
+        "LISTO_CON_ALERTAS": 30
+      },
+      "estado_erp": {
+        "LISTO": 30
+      },
+      "puntaje": {
+        "minimo": 95.3,
+        "mediana": 95.3,
+        "maximo": 95.3
+      },
+      "decision": {
+        "revision_humana": 30
+      },
+      "regla": {
+        "condición de los paquetes": 30
+      },
+      "cierre_directo": {},
+      "alertas": {
+        "CONFIANZA_BAJA": 30,
+        "PERSONA_EN_UNA_SOLA_FUENTE": 30
+      },
+      "coincidencias_lista": 0,
+      "grupo": "Errores críticos",
+      "id": "cedula_una_baja",
+      "nombre": "Cédula de un representante equivocada en la cámara (una fuente)",
+      "tipo": "juridica",
+      "medio": "tarjeta_credito",
+      "confianza": "baja (0,5)"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 30,
+      "estado_listas": {
+        "LISTO": 30
+      },
+      "estado_erp": {
+        "LISTO_CON_ALERTAS": 30
+      },
+      "puntaje": {
+        "minimo": 94.8,
+        "mediana": 94.8,
+        "maximo": 94.8
+      },
+      "decision": {
+        "revision_humana": 30
+      },
+      "regla": {
+        "condición de los paquetes": 30
+      },
+      "cierre_directo": {},
+      "alertas": {
+        "CAMPO_CRITICO_CONFIANZA_BAJA": 30
+      },
+      "coincidencias_lista": 0,
+      "grupo": "Errores críticos",
+      "id": "cedula_dos",
+      "nombre": "Cédula de un representante equivocada en el RUT y en la cámara (las dos)",
+      "tipo": "juridica",
+      "medio": "transferencia",
+      "confianza": "de lectura"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 0,
+      "estado_listas": {
+        "LISTO": 30
+      },
+      "estado_erp": {
+        "LISTO": 30
+      },
+      "puntaje": {
+        "minimo": 95.3,
+        "mediana": 95.3,
+        "maximo": 95.3
+      },
+      "decision": {
+        "aprobacion_automatica": 30
+      },
+      "regla": {
+        "todas las condiciones": 30
+      },
+      "cierre_directo": {},
+      "alertas": {},
+      "coincidencias_lista": 0,
+      "grupo": "Errores críticos",
+      "id": "cedula_dos",
+      "nombre": "Cédula de un representante equivocada en el RUT y en la cámara (las dos)",
+      "tipo": "juridica",
+      "medio": "tarjeta_credito",
+      "confianza": "de lectura"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 30,
+      "estado_listas": {
+        "LISTO_CON_ALERTAS": 30
+      },
+      "estado_erp": {
+        "LISTO_CON_ALERTAS": 30
+      },
+      "puntaje": {
+        "minimo": 94.8,
+        "mediana": 94.8,
+        "maximo": 94.8
+      },
+      "decision": {
+        "revision_humana": 30
+      },
+      "regla": {
+        "condición de los paquetes": 30
+      },
+      "cierre_directo": {},
+      "alertas": {
+        "CAMPO_CRITICO_CONFIANZA_BAJA": 30,
+        "CONFIANZA_BAJA": 30
+      },
+      "coincidencias_lista": 0,
+      "grupo": "Errores críticos",
+      "id": "cedula_dos_baja",
+      "nombre": "Cédula de un representante equivocada en el RUT y en la cámara (las dos)",
+      "tipo": "juridica",
+      "medio": "transferencia",
+      "confianza": "baja (0,5)"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 30,
+      "estado_listas": {
+        "LISTO_CON_ALERTAS": 30
+      },
+      "estado_erp": {
+        "LISTO": 30
+      },
+      "puntaje": {
+        "minimo": 95.3,
+        "mediana": 95.3,
+        "maximo": 95.3
+      },
+      "decision": {
+        "revision_humana": 30
+      },
+      "regla": {
+        "condición de los paquetes": 30
+      },
+      "cierre_directo": {},
+      "alertas": {
+        "CONFIANZA_BAJA": 30
+      },
+      "coincidencias_lista": 0,
+      "grupo": "Errores críticos",
+      "id": "cedula_dos_baja",
+      "nombre": "Cédula de un representante equivocada en el RUT y en la cámara (las dos)",
+      "tipo": "juridica",
+      "medio": "tarjeta_credito",
+      "confianza": "baja (0,5)"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 0,
+      "estado_listas": {
+        "sin paquete": 30
+      },
+      "estado_erp": {
+        "sin paquete": 30
+      },
+      "puntaje": null,
+      "decision": {
+        "rechazo en la carga": 30
+      },
+      "regla": {
+        "el portal no deja continuar (cámara de comercio)": 30
+      },
+      "cierre_directo": {
+        "no se puede cerrar (faltan documentos o un documento no apto)": 30
+      },
+      "alertas": {},
+      "coincidencias_lista": 0,
+      "grupo": "Errores críticos",
+      "id": "nit_dv",
+      "nombre": "NIT alterado con dígito de verificación válido, en el RUT",
+      "tipo": "juridica",
+      "medio": "transferencia",
+      "confianza": "de lectura"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 0,
+      "estado_listas": {
+        "sin paquete": 30
+      },
+      "estado_erp": {
+        "sin paquete": 30
+      },
+      "puntaje": null,
+      "decision": {
+        "rechazo en la carga": 30
+      },
+      "regla": {
+        "el portal no deja continuar (cámara de comercio)": 30
+      },
+      "cierre_directo": {
+        "no se puede cerrar (faltan documentos o un documento no apto)": 30
+      },
+      "alertas": {},
+      "coincidencias_lista": 0,
+      "grupo": "Errores críticos",
+      "id": "nit_dv",
+      "nombre": "NIT alterado con dígito de verificación válido, en el RUT",
+      "tipo": "juridica",
+      "medio": "tarjeta_credito",
+      "confianza": "de lectura"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 0,
+      "estado_listas": {
+        "sin paquete": 30
+      },
+      "estado_erp": {
+        "sin paquete": 30
+      },
+      "puntaje": null,
+      "decision": {
+        "rechazo en la carga": 30
+      },
+      "regla": {
+        "el portal no deja continuar (certificación bancaria)": 30
+      },
+      "cierre_directo": {
+        "revisión (puntaje bajo el umbral)": 30
+      },
+      "alertas": {},
+      "coincidencias_lista": 0,
+      "grupo": "Errores críticos",
+      "id": "nit_dv",
+      "nombre": "NIT alterado con dígito de verificación válido, en el RUT",
+      "tipo": "natural",
+      "medio": "transferencia",
+      "confianza": "de lectura"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 0,
+      "estado_listas": {
+        "LISTO": 30
+      },
+      "estado_erp": {
+        "LISTO": 30
+      },
+      "puntaje": {
+        "minimo": 95.2,
+        "mediana": 95.2,
+        "maximo": 95.2
+      },
+      "decision": {
+        "aprobacion_automatica": 30
+      },
+      "regla": {
+        "todas las condiciones": 30
+      },
+      "cierre_directo": {},
+      "alertas": {},
+      "coincidencias_lista": 0,
+      "grupo": "Errores críticos",
+      "id": "nit_dv",
+      "nombre": "NIT alterado con dígito de verificación válido, en el RUT",
+      "tipo": "natural",
+      "medio": "tarjeta_credito",
+      "confianza": "de lectura"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 0,
+      "estado_listas": {
+        "sin paquete": 30
+      },
+      "estado_erp": {
+        "sin paquete": 30
+      },
+      "puntaje": null,
+      "decision": {
+        "rechazo en la carga": 30
+      },
+      "regla": {
+        "el portal no deja continuar (cámara de comercio)": 30
+      },
+      "cierre_directo": {
+        "no se puede cerrar (faltan documentos o un documento no apto)": 30
+      },
+      "alertas": {},
+      "coincidencias_lista": 0,
+      "grupo": "Errores críticos",
+      "id": "nit_dv_baja",
+      "nombre": "NIT alterado con dígito de verificación válido, en el RUT",
+      "tipo": "juridica",
+      "medio": "transferencia",
+      "confianza": "baja (0,5)"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 0,
+      "estado_listas": {
+        "sin paquete": 30
+      },
+      "estado_erp": {
+        "sin paquete": 30
+      },
+      "puntaje": null,
+      "decision": {
+        "rechazo en la carga": 30
+      },
+      "regla": {
+        "el portal no deja continuar (cámara de comercio)": 30
+      },
+      "cierre_directo": {
+        "no se puede cerrar (faltan documentos o un documento no apto)": 30
+      },
+      "alertas": {},
+      "coincidencias_lista": 0,
+      "grupo": "Errores críticos",
+      "id": "nit_dv_baja",
+      "nombre": "NIT alterado con dígito de verificación válido, en el RUT",
+      "tipo": "juridica",
+      "medio": "tarjeta_credito",
+      "confianza": "baja (0,5)"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 0,
+      "estado_listas": {
+        "sin paquete": 30
+      },
+      "estado_erp": {
+        "sin paquete": 30
+      },
+      "puntaje": null,
+      "decision": {
+        "rechazo en la carga": 30
+      },
+      "regla": {
+        "el portal no deja continuar (certificación bancaria)": 30
+      },
+      "cierre_directo": {
+        "revisión (puntaje bajo el umbral)": 30
+      },
+      "alertas": {},
+      "coincidencias_lista": 0,
+      "grupo": "Errores críticos",
+      "id": "nit_dv_baja",
+      "nombre": "NIT alterado con dígito de verificación válido, en el RUT",
+      "tipo": "natural",
+      "medio": "transferencia",
+      "confianza": "baja (0,5)"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 30,
+      "estado_listas": {
+        "LISTO": 30
+      },
+      "estado_erp": {
+        "LISTO_CON_ALERTAS": 30
+      },
+      "puntaje": {
+        "minimo": 93.6,
+        "mediana": 93.6,
+        "maximo": 93.6
+      },
+      "decision": {
+        "revision_humana": 30
+      },
+      "regla": {
+        "condición de los paquetes": 30
+      },
+      "cierre_directo": {},
+      "alertas": {
+        "CAMPO_CRITICO_CONFIANZA_BAJA": 30
+      },
+      "coincidencias_lista": 0,
+      "grupo": "Errores críticos",
+      "id": "nit_dv_baja",
+      "nombre": "NIT alterado con dígito de verificación válido, en el RUT",
+      "tipo": "natural",
+      "medio": "tarjeta_credito",
+      "confianza": "baja (0,5)"
+    },
+    {
+      "n": 30,
+      "alerta_confianza": 0,
+      "estado_listas": {
+        "LISTO": 30
+      },
+      "estado_erp": {
+        "LISTO": 30
+      },
+      "puntaje": {
+        "minimo": 95.2,
+        "mediana": 95.2,
+        "maximo": 95.2
+      },
+      "decision": {
+        "revision_humana": 30
+      },
+      "regla": {
+        "coincidencia en la lista simulada": 30
+      },
+      "cierre_directo": {},
+      "alertas": {},
+      "coincidencias_lista": 30,
+      "grupo": "Control de la lista simulada",
+      "id": "lista",
+      "nombre": "Nombre del tercero igual al de la lista simulada",
+      "tipo": "natural",
+      "medio": "tarjeta_credito",
+      "confianza": "—"
+    }
+  ],
+  "nits_sinteticos_en_la_lista": 0
+}

@@ -1,5 +1,9 @@
 # Guía para evaluar la exactitud con el conjunto de prueba sin revelar ningún dato
 
+> **Estado (30 de noviembre de 2026, R20): no se ejecuta.** La asesora decidió que no se hacen mediciones nuevas y que la tesis
+> se sostiene con los datos ya recogidos y con la versión 1 del prototipo. La guía se conserva como registro del procedimiento
+> previsto; su paso 1 se refiere a la versión 2, que no se evalúa.
+
 Complementa `docs/protocolo-evaluacion.md` y `docs/manejo-de-documentos-autorizados.md`. La usa el autor, en su equipo. Toda la
 cadena de comandos se ensayó con documentos sintéticos el 15 de noviembre de 2026.
 
@@ -128,7 +132,24 @@ porque en la operación el tipo lo da la casilla en que se carga cada documento.
   reporta. Si se descubre un error de transcripción, se corrige la etiqueta, se anota y se vuelve a correr la evaluación, sin tocar
   el código.
 
-## 7. Al terminar
+## 7. Entregar los resultados para la tesis (R-01)
+
+**Estado.** El conjunto de prueba con documentos reales no se conformó: la exactitud de la tesis (borrador 84) se midió con el kit
+de la medición de tiempos y con lo que los gestores guardaron en el ambiente de calidad (`docs/medicion-2026-11-16-exactitud.md`).
+Esta guía y su paquete quedan para la validación posterior con documentos reales.
+
+El paquete tiene tres partes, y todas quedan en el repositorio; nada sale de `../privado/`.
+
+| Parte | Qué | Llena en la tesis |
+|---|---|---|
+| Informes del comando | `resultados/oe4_extraccion.md`, `oe4_clasificacion.md` y `.json`, `oe4_alertas.md` y `.json`, `oe4_manual.md` (si hubo digitación) e `inventario.md`; además, una copia de `../privado/json/entorno.json` como `resultados/entorno_conjunto_prueba.json` (solo trae versiones de programas) | Tablas G2, G3, G4, G5, G7, 4 y G1 |
+| Inventario | `docs/inventario.yaml` con una entrada por documento del conjunto de prueba (sección 3), con `plantilla_en_kit` en cámaras y bancos y `participante` (P01, P02…) en todos; sin las filas de ejemplo | Tabla G1, filas de plantilla de la G4 y remuestreo por participante |
+| Registro | `resultados/registro_conjunto_prueba.yaml`: commit y fecha de la corrida, participantes, fechas de recolección, transcripción, digitación y lo que no cubre el comando (G8, G9, G11 y la prueba en vivo), con el motivo de lo que no se hizo | Plan de recolección, registro previo frente a la corrida, Tabla N1 y G12, y las tablas que se declaran no medidas |
+
+Antes del commit: `python scripts/privacidad/escanear_historial.py --arbol`. El commit lleva el formato `[R-01] Resultados del
+conjunto de prueba`; a partir de él se arma el borrador siguiente y cada cifra se agrega a la auditoría.
+
+## 8. Al terminar
 
 - Correr `python scripts/privacidad/escanear_historial.py --arbol` antes de cada commit.
 - Borrar los originales, la hoja de verificación y los JSON cuando la tesis esté sustentada, y dejar constancia de la fecha en el

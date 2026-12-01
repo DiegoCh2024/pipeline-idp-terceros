@@ -110,8 +110,8 @@ hallazgo, tampoco imprime el nombre.
 
 ## 5. Estructura de un documento real sin mostrar sus datos
 
-Cuando un extractor falla con un documento real (por ejemplo, la hoja 4 del RUT no recupera el nombre ni el
-porcentaje de los socios), el diseño del documento es lo que hay que ver, no sus datos.
+Cuando un extractor falla con un documento real (por ejemplo, si no recupera el nombre o el porcentaje de un socio),
+el diseño del documento es lo que hay que ver, no sus datos.
 `scripts/estructura_sin_datos.py` lee el texto de cada página como lo reciben los extractores y lo enmascara:
 
 ```bash

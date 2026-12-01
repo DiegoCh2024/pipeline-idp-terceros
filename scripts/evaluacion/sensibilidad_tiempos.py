@@ -8,7 +8,11 @@ Además del análisis principal (el mismo de analizar_tiempos.py), informa:
   - el resultado por estrato y antes y después de la pausa de la sesión (descriptivo);
   - la diferencia mínima de interés (Δ) y la meta de la vía asistida, juzgadas con el intervalo, como fija el protocolo;
   - la composición del tiempo de la vía manual por grupo de secciones;
-  - las alertas y los campos corregidos anotados en la vía asistida.
+  - las alertas y los campos corregidos anotados en la vía asistida;
+  - los pares excluidos de vuelta, con su vía manual tomada como cota inferior (la suma de las secciones con soporte documental que
+    sí se anotaron), con el mismo método de intervalos (revisión de la asesora, R09);
+  - el método de cada intervalo (remuestreos, semilla y tipo de bootstrap; Hodges-Lehmann tal como está en el código), y Wilcoxon
+    rotulado «sin ajustar».
 
 Solo agregados: ningún código de sesión ni de par, y ninguna fila por gestor (con pocos gestores una fila por persona permitiría
 reconocerlos). La sesión que se excluye se nombra por su motivo, no por su código. Δ y la meta salen de docs/inventario.yaml.
@@ -94,6 +98,40 @@ def _hl(pares):
     return {"n": len(difs), "estimacion": estimacion, "ic": list(ic)}
 
 
+def pares_con_excluidos_como_cota(tiempos, secciones):
+    """Los pares del análisis más los excluidos, con la vía manual de cada excluido tomada como cota inferior: la suma de sus
+    secciones con soporte documental que sí se anotaron (la misma medida de la vía manual del análisis). Un excluido sin la vía
+    asistida o sin ninguna sección con soporte anotada no entra."""
+    pares = dict(at.parear(tiempos))
+    for t in sorted(at.excluidos(tiempos)):
+        filas = [f for f in tiempos if str(f.get("tramite_id")) == t]
+        asistida = next((f for f in filas if f["via"] == "asistida" and f.get("minutos") is not None), None)
+        manual = next((f for f in filas if f["via"] == "manual"), None)
+        if asistida is None or manual is None:
+            continue
+        clave = (str(manual.get("par")), str(manual.get("gestor")))
+        cota = sum(float(x["minutos"]) for x in secciones
+                   if (str(x.get("par")), str(x.get("codigo_sesion"))) == clave and str(x.get("via")) == "manual"
+                   and str(x.get("con_soporte_documental")).strip().lower() == "si" and x.get("minutos") not in (None, ""))
+        if cota > 0:
+            pares[t] = (cota, float(asistida["minutos"]), manual.get("orden"), asistida.get("orden"))
+    return pares
+
+
+def analisis_de_pares(pares, remuestreos=at.REMUESTREOS, semilla=at.SEMILLA):
+    """Mediana de las diferencias con su intervalo, Wilcoxon y Hodges-Lehmann, con el mismo método que el análisis principal
+    (analizar_tiempos.analizar_tiempos) sobre un conjunto de pares dado."""
+    difs = [m - a for m, a, _, _ in pares.values()]
+    if len(difs) < 2:
+        return {"n": len(difs), "suficiente": False}
+    estimacion, ic_hl = hodges_lehmann(difs)
+    return {"suficiente": True, "n": len(difs), "mediana_manual": median([m for m, _, _, _ in pares.values()]),
+            "mediana_asistida": median([a for _, a, _, _ in pares.values()]), "mediana_diferencia": median(difs),
+            "mediana_diferencia_ic": list(at.est.bootstrap(difs, median, remuestreos, semilla)),
+            "proporcion_que_ahorra": sum(1 for d in difs if d > 0) / len(difs), "wilcoxon": at.est.wilcoxon_pareado(difs),
+            "hodges_lehmann": {"estimacion": estimacion, "ic": list(ic_hl)}}
+
+
 def _sin_pares(r):
     return {k: v for k, v in r.items() if k != "pares"}
 
@@ -143,6 +181,7 @@ def analizar(captura, excluir_sesion=None, delta=None, meta=None, remuestreos=at
     # Los pares excluidos y los incompletos tampoco entran a la composición de la vía manual
     fuera = {(str(f["par"]), str(f["gestor"])) for f in tiempos if str(f["tramite_id"]) in at.excluidos(tiempos)}
     validos = {(str(f["par"]), str(f["gestor"])) for f in tiempos}
+    secciones_anotadas = secciones
     secciones = [s for s in secciones if (str(s.get("par")), str(s.get("codigo_sesion"))) in validos - fuera]
 
     principal = at.analizar_tiempos(tiempos, remuestreos=remuestreos)
@@ -213,6 +252,8 @@ def analizar(captura, excluir_sesion=None, delta=None, meta=None, remuestreos=at
         # entre sesiones (I-03); las sesiones con mediana 0 no cuentan.
         "prueba_de_signos_entre_sesiones": signos,
         "pares_excluidos": principal.get("pares_excluidos", 0),
+        "con_los_excluidos_como_cota": analisis_de_pares(pares_con_excluidos_como_cota(tiempos, secciones_anotadas),
+                                                         remuestreos=remuestreos),
         "pares_incompletos": preparado["resumen"].get("pares_incompletos", 0),
     }
 
@@ -236,7 +277,26 @@ def _bloque(titulo, t):
             f"- Pares: {t['n']}. Mediana de la vía manual: {_p(t['mediana_manual'])} min; de la asistida: {_p(t['mediana_asistida'])} min.",
             f"- Mediana de la diferencia: {_p(t['mediana_diferencia'])} min, intervalo bootstrap del 95 % {_p(ic[0])} a {_p(ic[1])}.",
             f"- Pares en que la vía asistida ahorra tiempo: {_p(100 * t['proporcion_que_ahorra'], 0)} %.",
-            f"- Wilcoxon ({w['metodo']}): p = {_p(w['p'], 4)}; r = {_p(w['r'])}.", ""]
+            f"- Wilcoxon ({w['metodo']}), sin ajustar: p = {_p(w['p'], 4)}; r = {_p(w['r'])}.", ""]
+
+
+def metodos_md():
+    """El método de cada intervalo, tal como está en el código."""
+    return ["### Métodos de los intervalos", "",
+            f"- Mediana de la diferencia (manual menos asistida): intervalo bootstrap percentil del 95 %, remuestreando los pares (cada "
+            f"par aporta su diferencia), {at.REMUESTREOS} remuestreos con semilla {at.SEMILLA}; los percentiles 2,5 y 97,5 se toman "
+            "con interpolación lineal (estadistica.bootstrap). El mismo método se usa por tipo de persona y con los pares excluidos "
+            "como cota inferior.",
+            "- Hodges-Lehmann: la mediana de los n(n + 1)/2 promedios de Walsh de las diferencias; su intervalo del 95 % es por "
+            "aproximación normal: con los m promedios ordenados, c = ⌊m/2 − 1,96·√(n(n + 1)(2n + 1)/24)⌋ y el intervalo va del "
+            "promedio c + 1 al m − c, sin corrección por empates ni por continuidad.",
+            "- Wilcoxon de rangos con signo, bilateral, sin las diferencias nulas: exacta con n ≤ 25 y sin empates; si no, "
+            "aproximación normal con corrección por empates y por continuidad. r = |Z|/√n. El valor p y r se informan sin ajustar "
+            "por comparaciones múltiples.",
+            "- Prueba de signos entre sesiones: binomial exacta bilateral (p = 0,5) sobre las medianas por sesión distintas de cero. "
+            "Reemplaza al bootstrap que remuestrea sesiones (en oe4_tiempos_sus.md), que con cuatro sesiones solo admite 35 "
+            "remuestreos distintos.",
+            ""]
 
 
 def informe_md(r, motivo):
@@ -248,6 +308,22 @@ def informe_md(r, motivo):
          f"incompletos: {r['pares_incompletos']}.", ""]
     s += _bloque("Análisis principal", r["principal"])
     s += _bloque(f"Sin la sesión en que {motivo}", r["sin_sesion"])
+    c40 = r.get("con_los_excluidos_como_cota") or {}
+    if c40.get("suficiente") and r["pares_excluidos"]:
+        ic, w, hl = c40["mediana_diferencia_ic"], c40["wilcoxon"], c40["hodges_lehmann"]
+        s += ["### Con los pares excluidos, su vía manual como cota inferior", "",
+              f"- Pares: {c40['n']} (los {r['principal'].get('n')} del análisis y {c40['n'] - r['principal'].get('n')} excluido, con la "
+              "vía manual igual a la suma de sus secciones con soporte documental que sí se anotaron: subestima su tiempo).",
+              f"- Mediana de la diferencia: {_p(c40['mediana_diferencia'])} min, intervalo bootstrap del 95 % {_p(ic[0])} a "
+              f"{_p(ic[1])}. Hodges-Lehmann: {_p(hl['estimacion'])} min ({_p(hl['ic'][0])} a {_p(hl['ic'][1])}).",
+              f"- Wilcoxon ({w['metodo']}), sin ajustar: p = {_p(w['p'], 4)}; r = {_p(w['r'])}.", ""]
+    hl = r.get("hodges_lehmann") or {}
+    if hl.get("principal"):
+        filas_hl = [("Análisis principal", hl["principal"]), (f"Sin la sesión en que {motivo}", hl.get("sin_sesion"))]
+        s += ["### Hodges-Lehmann", "", "| Pares | n | Estimación | IC 95 % |", "|---|---|---|---|"]
+        s += [f"| {nombre} | {v['n']} | {_p(v['estimacion'])} | {_p(v['ic'][0])} a {_p(v['ic'][1])} |" for nombre, v in filas_hl if v]
+        s.append("")
+    s += metodos_md()
     s += ["### Diferencia mínima de interés y meta", "",
           f"- Diferencia mínima de interés (Δ), fijada antes del piloto: {_p(d['delta_min'], 0)} minutos por trámite. Pares con una "
           f"diferencia de al menos Δ: {d['pares_con_diferencia_mayor_o_igual']} de {d['pares']}. Límite inferior del intervalo de la "

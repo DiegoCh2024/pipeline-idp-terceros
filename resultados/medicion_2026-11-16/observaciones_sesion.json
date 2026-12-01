@@ -1,0 +1,196 @@
+{
+ "manual": {
+  "tramites": 40,
+  "incompleto": {
+   "no": 39,
+   "sí": 0,
+   "sin marca": 1
+  },
+  "con_observaciones": 12
+ },
+ "asistida": {
+  "tramites": 40,
+  "incompleto": {
+   "no": 40,
+   "sí": 0,
+   "sin marca": 0
+  },
+  "con_observaciones": 17
+ },
+ "observaciones": [
+  {
+   "sesion": "S01",
+   "tramite": 1,
+   "via": "manual",
+   "texto": "Guardado temporal. Menciona que es facil porque todo esta en una sola hoja para cada documento anexo."
+  },
+  {
+   "sesion": "S01",
+   "tramite": 2,
+   "via": "asistida",
+   "texto": "La pregunta surge porque no sale mensaje al final, en el prototipo solo el codigo de salida del paquete para del ERP."
+  },
+  {
+   "sesion": "S01",
+   "tramite": 3,
+   "via": "asistida",
+   "texto": "pregunta porque en el panel no aparece los casos pendientes y procesados, no ay forma de validar si no el un panel o un registro de casos creados, se verifica sobre consecutivos regustrado."
+  },
+  {
+   "sesion": "S01",
+   "tramite": 4,
+   "via": "manual",
+   "texto": "Se le informo que debe registrar toda la informacion en ambiente calidad ya que solo iba a colocar 1 representante antes de iniciar medicion, se observa que abrio bloc de notas para quitar los puntos de las cedulas de los representantes"
+  },
+  {
+   "sesion": "S01",
+   "tramite": 8,
+   "via": "manual",
+   "texto": "Se observa que el gestor retira pega en bloc de notas y quita los espacios para que los numeros queden seguidos."
+  },
+  {
+   "sesion": "S01",
+   "tramite": 9,
+   "via": "manual",
+   "texto": "se observa ajustes menores de forma para ingresar documentos."
+  },
+  {
+   "sesion": "S01",
+   "tramite": 10,
+   "via": "asistida",
+   "texto": "menciona antes de pausa que es muy rapida la extraccion de los documentos."
+  },
+  {
+   "sesion": "S01",
+   "tramite": 11,
+   "via": "asistida",
+   "texto": "S observa que no revisa si esta, solo carga archivos."
+  },
+  {
+   "sesion": "S01",
+   "tramite": 12,
+   "via": "manual",
+   "texto": "Particularmente en la empresa participante ay varias marcaciones que de respuestas de si y no."
+  },
+  {
+   "sesion": "S01",
+   "tramite": 14,
+   "via": "manual",
+   "texto": "Se observa que el campo de representantes no aplica por ser persona natural."
+  },
+  {
+   "sesion": "S02",
+   "tramite": 1,
+   "via": "manual",
+   "texto": "pregunta se debe guardar como temporal"
+  },
+  {
+   "sesion": "S02",
+   "tramite": 2,
+   "via": "asistida",
+   "texto": "prgunta sobre el manejo de la aplicación en gradio, menciona que porque va a pedir revision manual si es persona natural y solicita elegir una causar de porque no tiene camara de comercio."
+  },
+  {
+   "sesion": "S02",
+   "tramite": 3,
+   "via": "asistida",
+   "texto": "pregunta donde se puede ver que el formulario fue enviado con éxito."
+  },
+  {
+   "sesion": "S02",
+   "tramite": 5,
+   "via": "asistida",
+   "texto": "pregunta porque sale el mensaje de causal por aprobacion manual, piensa que es no deberia estar en esa zona"
+  },
+  {
+   "sesion": "S02",
+   "tramite": 6,
+   "via": "manual",
+   "texto": "Edita informacion en bloc de notas."
+  },
+  {
+   "sesion": "S02",
+   "tramite": 10,
+   "via": "manual",
+   "texto": "Pregunta si debe transcribir toda la informacion de representantes o con una basta"
+  },
+  {
+   "sesion": "S02",
+   "tramite": 12,
+   "via": "asistida",
+   "texto": "Se observa que es mas habil con el uso de la herramienta reconociendo los pasos"
+  },
+  {
+   "sesion": "S02",
+   "tramite": 15,
+   "via": "manual",
+   "texto": "se onserva que no revisa los adjuntos, asume que si esta bien los deja pasar."
+  },
+  {
+   "sesion": "S02",
+   "tramite": 20,
+   "via": "manual",
+   "texto": "al finalizar menciona que es mas rapido porque no tiene que digitar toda lla informacion, sobre todo cuando tiene muchos representantes suplentes"
+  },
+  {
+   "sesion": "S03",
+   "tramite": 1,
+   "via": "asistida",
+   "texto": "solicita informacion del tramite que va realizar ya que no se puede consultar formulario de casos abiertos."
+  },
+  {
+   "sesion": "S03",
+   "tramite": 4,
+   "via": "asistida",
+   "texto": "Indica que deberia ser mas facil la aplicación, porque no sale que el formulario fue finalizado."
+  },
+  {
+   "sesion": "S03",
+   "tramite": 7,
+   "via": "asistida",
+   "texto": "Se observa que a mayor usoi del aplicativo entiende como se debe diligenciar"
+  },
+  {
+   "sesion": "S03",
+   "tramite": 13,
+   "via": "asistida",
+   "texto": "Se observa que no revisan documentos, si los deja pasar esta bien"
+  },
+  {
+   "sesion": "S03",
+   "tramite": 20,
+   "via": "asistida",
+   "texto": "Al finalizar sesion indica que es bueno pero que requiere mas desarrollo"
+  },
+  {
+   "sesion": "S04",
+   "tramite": 1,
+   "via": "asistida",
+   "texto": "Consultas generadas porque no entiende que debe marcar en la camara de comercio y como finalizarlo ya que no ve mensaje"
+  },
+  {
+   "sesion": "S04",
+   "tramite": 2,
+   "via": "manual",
+   "texto": "Se observa uso de bloc de notas, copia del pdf y pega en el bloc de notas"
+  },
+  {
+   "sesion": "S04",
+   "tramite": 3,
+   "via": "asistida",
+   "texto": "menciona que dice que si quiere cambiar o completar algun dato extraido como lo debe hacer?"
+  },
+  {
+   "sesion": "S04",
+   "tramite": 5,
+   "via": "asistida",
+   "texto": "revisa la calificacion pero no entiende para que es"
+  },
+  {
+   "sesion": "S04",
+   "tramite": 12,
+   "via": "asistida",
+   "texto": "Se observa que no revisa ajuntos"
+  }
+ ]
+}

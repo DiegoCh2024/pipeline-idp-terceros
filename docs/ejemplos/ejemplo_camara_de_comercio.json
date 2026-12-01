@@ -1,0 +1,145 @@
+{
+ "estado": "OK",
+ "num_paginas": 1,
+ "campos": {
+  "camara_comercio_emisora": {
+   "valor": "Bogotá",
+   "categoria": "A",
+   "confianza": 0.95,
+   "seccion": "encabezado"
+  },
+  "fecha_expedicion": {
+   "valor": "02-11-2026",
+   "categoria": "A",
+   "confianza": 0.95,
+   "seccion": "encabezado"
+  },
+  "codigo_verificacion": {
+   "valor": "K79ZNS9795",
+   "categoria": "B",
+   "confianza": 0.9,
+   "seccion": "encabezado"
+  },
+  "razon_social": {
+   "valor": "EMPRESA SINTETICA TORRES S.A.S.",
+   "categoria": "A",
+   "confianza": 0.95,
+   "seccion": "identificacion"
+  },
+  "nit": {
+   "valor": "944435649",
+   "categoria": "A",
+   "confianza": 0.95,
+   "seccion": "identificacion"
+  },
+  "dv": {
+   "valor": "1",
+   "categoria": "A",
+   "confianza": 0.95,
+   "seccion": "identificacion"
+  },
+  "domicilio": {
+   "valor": "Bogotá, D.C.",
+   "categoria": "B",
+   "confianza": 0.85,
+   "seccion": "identificacion"
+  },
+  "matricula_no": {
+   "valor": "87663440",
+   "categoria": "A",
+   "confianza": 0.95,
+   "seccion": "matricula"
+  },
+  "fecha_matricula": {
+   "valor": "12-03-2024",
+   "categoria": "A",
+   "confianza": 0.95,
+   "seccion": "matricula"
+  },
+  "ultimo_ano_renovado": {
+   "valor": "2026",
+   "categoria": "A",
+   "confianza": 0.95,
+   "seccion": "matricula"
+  },
+  "fecha_renovacion": {
+   "valor": "27-07-2026",
+   "categoria": "A",
+   "confianza": 0.95,
+   "seccion": "matricula"
+  },
+  "termino_duracion_texto": {
+   "valor": "La sociedad no se encuentra disuelta y su duración es indefinida.",
+   "categoria": "B",
+   "confianza": 0.85,
+   "seccion": "vigencia_societaria"
+  },
+  "sociedad_disuelta": {
+   "valor": false,
+   "categoria": "A",
+   "confianza": 0.9,
+   "seccion": "vigencia_societaria"
+  },
+  "ciiu_principal": {
+   "valor": "1020",
+   "categoria": "B",
+   "confianza": 0.85,
+   "seccion": "ciiu"
+  },
+  "tamano_empresa": {
+   "valor": "MEDIANA EMPRESA",
+   "categoria": "B",
+   "confianza": 0.85,
+   "seccion": "tamano_empresa"
+  },
+  "ingresos_actividad_ordinaria": {
+   "valor": "1.234.567.890",
+   "categoria": "B",
+   "confianza": 0.85,
+   "seccion": "tamano_empresa"
+  },
+  "capital_autorizado": {
+   "valor": "100.000.000",
+   "categoria": "B",
+   "confianza": 0.85,
+   "seccion": "capital"
+  }
+ },
+ "advertencias": [],
+ "representantes": [
+  {
+   "cargo": "Presidente",
+   "nombre": "Jimena Monica Uribe Bermudez",
+   "tipo_documento": "CC",
+   "numero_identificacion": "1830624324",
+   "categoria": "B",
+   "confianza": 0.85
+  },
+  {
+   "cargo": "Suplente Del Gerente",
+   "nombre": "Zulma Zulma Gaviria Echeverri",
+   "tipo_documento": "CC",
+   "numero_identificacion": "204742841",
+   "categoria": "B",
+   "confianza": 0.85
+  }
+ ],
+ "revisores_fiscales": [],
+ "vigencia": {
+  "vigente": true,
+  "dias_transcurridos": 6,
+  "limite_dias": 30
+ },
+ "ultimo_ano_renovado_vigente": {
+  "al_dia": true,
+  "anio_renovado": 2026,
+  "anio_actual": 2026,
+  "dentro_de_plazo_legal_de_renovacion": false,
+  "motivo": null
+ },
+ "fecha_referencia": "2026-11-08T00:00:00",
+ "parametros": {
+  "archivo": "config\\parametros.yaml",
+  "hash": "11e225a84396d2c7"
+ }
+}

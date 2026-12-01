@@ -1,0 +1,59 @@
+{
+  "kit": "sinteticos_kit_medicion_2026-11-08",
+  "codigo_congelado": true,
+  "esquemas_publicados_iguales_al_codigo": true,
+  "terceros": 80,
+  "por_tipo": {
+    "natural": 40,
+    "juridica": 40
+  },
+  "con_certificacion": 60,
+  "validos": {
+    "listas": 80,
+    "erp": 80
+  },
+  "validos_segun_el_prototipo": {
+    "listas": 80,
+    "erp": 80
+  },
+  "trazables": {
+    "listas": 80,
+    "erp": 80
+  },
+  "estados": {
+    "listas": {
+      "LISTO": 80
+    },
+    "erp": {
+      "LISTO": 20,
+      "LISTO_CON_ALERTAS": 60
+    }
+  },
+  "alertas": {
+    "listas": {},
+    "erp": {
+      "CAMPO_CRITICO_CONFIANZA_BAJA": 60,
+      "TITULAR_CUENTA_NOMBRE_DISTINTO": 20
+    }
+  },
+  "juridicas_con_todas_sus_personas": 40,
+  "juridicas": 40,
+  "personas_halladas": 128,
+  "personas_esperadas": 128,
+  "campos_con_origen": 1080,
+  "campos_con_entrada_de_origen": 1120,
+  "origen_ausente": {
+    "natural tamano_empresa": 40
+  },
+  "alertas_por_tipo": {
+    "listas": {},
+    "erp": {
+      "natural CAMPO_CRITICO_CONFIANZA_BAJA": 20,
+      "natural TITULAR_CUENTA_NOMBRE_DISTINTO": 20,
+      "juridica CAMPO_CRITICO_CONFIANZA_BAJA": 40
+    }
+  },
+  "titular_mismas_palabras_en_otro_orden": 20,
+  "omisiones_silenciosas": {},
+  "terceros_con_omision_silenciosa": 0
+}

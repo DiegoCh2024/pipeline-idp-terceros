@@ -9,14 +9,34 @@ Pares en el análisis principal: 39; excluidos por la hoja de apuntes: 1; incomp
 - Pares: 39. Mediana de la vía manual: 5,47 min; de la asistida: 3,78 min.
 - Mediana de la diferencia: 1,52 min, intervalo bootstrap del 95 % 0,78 a 2,67.
 - Pares en que la vía asistida ahorra tiempo: 69 %.
-- Wilcoxon (aproximación normal): p = 0,0003; r = 0,58.
+- Wilcoxon (aproximación normal), sin ajustar: p = 0,0003; r = 0,58.
 
 ### Sin la sesión en que el gestor dejó de revisar los campos señalados en la vía asistida
 
 - Pares: 29. Mediana de la vía manual: 6,18 min; de la asistida: 3,97 min.
 - Mediana de la diferencia: 1,42 min, intervalo bootstrap del 95 % -0,10 a 2,57.
 - Pares en que la vía asistida ahorra tiempo: 59 %.
-- Wilcoxon (aproximación normal): p = 0,0154; r = 0,45.
+- Wilcoxon (aproximación normal), sin ajustar: p = 0,0154; r = 0,45.
+
+### Con los pares excluidos, su vía manual como cota inferior
+
+- Pares: 40 (los 39 del análisis y 1 excluido, con la vía manual igual a la suma de sus secciones con soporte documental que sí se anotaron: subestima su tiempo).
+- Mediana de la diferencia: 1,47 min, intervalo bootstrap del 95 % 0,70 a 2,62. Hodges-Lehmann: 1,58 min (0,77 a 2,39).
+- Wilcoxon (aproximación normal), sin ajustar: p = 0,0005; r = 0,55.
+
+### Hodges-Lehmann
+
+| Pares | n | Estimación | IC 95 % |
+|---|---|---|---|
+| Análisis principal | 39 | 1,70 | 0,91 a 2,46 |
+| Sin la sesión en que el gestor dejó de revisar los campos señalados en la vía asistida | 29 | 1,16 | 0,26 a 2,04 |
+
+### Métodos de los intervalos
+
+- Mediana de la diferencia (manual menos asistida): intervalo bootstrap percentil del 95 %, remuestreando los pares (cada par aporta su diferencia), 2000 remuestreos con semilla 2026; los percentiles 2,5 y 97,5 se toman con interpolación lineal (estadistica.bootstrap). El mismo método se usa por tipo de persona y con los pares excluidos como cota inferior.
+- Hodges-Lehmann: la mediana de los n(n + 1)/2 promedios de Walsh de las diferencias; su intervalo del 95 % es por aproximación normal: con los m promedios ordenados, c = ⌊m/2 − 1,96·√(n(n + 1)(2n + 1)/24)⌋ y el intervalo va del promedio c + 1 al m − c, sin corrección por empates ni por continuidad.
+- Wilcoxon de rangos con signo, bilateral, sin las diferencias nulas: exacta con n ≤ 25 y sin empates; si no, aproximación normal con corrección por empates y por continuidad. r = |Z|/√n. El valor p y r se informan sin ajustar por comparaciones múltiples.
+- Prueba de signos entre sesiones: binomial exacta bilateral (p = 0,5) sobre las medianas por sesión distintas de cero. Reemplaza al bootstrap que remuestrea sesiones (en oe4_tiempos_sus.md), que con cuatro sesiones solo admite 35 remuestreos distintos.
 
 ### Diferencia mínima de interés y meta
 

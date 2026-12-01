@@ -7,7 +7,7 @@ Recall, F1, CER y WER, con intervalo de confianza del 95 % por bootstrap sobre l
 y de Wilson para las proporciones. Compara con el criterio fijado de antemano (F1 >= 0,90 en PDF con texto) y marca cumple o no
 cumple sin cambiarlo, y genera el análisis de los errores más frecuentes con su causa probable.
 
-Antes de medir exige que el código sea el de la etiqueta `evaluacion-congelada-v2` y que ningún documento escaneado dependa de un
+Antes de medir exige que el código sea el de la etiqueta `evaluacion-congelada` y que ningún documento escaneado dependa de un
 OCR simulado (resultados/entorno.json con la versión real de Tesseract).
 
 Uso:
@@ -355,7 +355,7 @@ def informe_md(resultado, entorno=None, confianza_ocr=None, valido=True, paramet
     fuente = {"nativo": "PDF con texto", "escaneado": "Escaneado"}
     salida = ["# Evaluación de la extracción (OE4)", ""]
     if not valido:
-        salida += ["> **No es una evaluación válida:** se corrió sin la etiqueta `evaluacion-congelada-v2`. Sirve para ensayar la "
+        salida += ["> **No es una evaluación válida:** se corrió sin la etiqueta `evaluacion-congelada`. Sirve para ensayar la "
                    "herramienta con datos sintéticos.", ""]
     salida += [f"Criterio fijado de antemano: F1 de {_p(UMBRAL_F1, 2)} o más en PDF con texto. Intervalos del 95 % por bootstrap sobre "
                f"los documentos ({REMUESTREOS} remuestreos, semilla {SEMILLA}) y de Wilson para la exactitud.", "",

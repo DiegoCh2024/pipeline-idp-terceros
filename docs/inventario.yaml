@@ -26,6 +26,8 @@ version: 1
 #                      representada en el kit de desarrollo. Si falta, la evaluación la deriva del emisor: uno que no figura
 #                      entre los documentos de desarrollo cuenta como plantilla nueva. La anota el autor al registrar el
 #                      documento, antes de procesarlo; sirve para separar en la Tabla G4 los errores de plantillas nuevas)
+#   participante:      P01 | P02 ...  (opcional; solo conjunto de prueba: código anónimo del participante que aportó el
+#                      documento. Sirve para el remuestreo por participante, una sensibilidad decidida después de la evaluación)
 
 documentos:
   - id: D001
@@ -82,9 +84,26 @@ organizacion:
       tramites: 37
       gestores: 10
       mediana_min: 6.6
+  # m del efecto de diseño de la Tabla H2 (B-04): N/G por canal en el extracto de la bandeja (Organización participante,
+  # 2026a), en resultados/linea_base/efecto_diseno_extracto.json (scripts/evaluacion/efecto_diseno_extracto.py). El valor 42
+  # que se registró antes era el número de códigos de solicitante del Log 1, no formularios por gestor.
 
 # Parámetros de la medición de tiempos, manual frente a asistida (M4), fijados antes del piloto y que no cambian después de ver
 # datos. Los cita la Metodología de la tesis (borrador 35 en adelante).
 medicion_tiempos:
   diferencia_minima_de_interes_min: 2   # Δ: el menor ahorro por trámite que justificaría implementar el prototipo (D-2, 18 oct 2026)
   meta_asistida_min: [1.0, 1.5]          # meta del prototipo: secciones con soporte en 1 a 1,5 min por formulario (18 oct 2026)
+
+# Puntaje de extracción y aprobación automática que citan la Metodología y el Apéndice H (revisión de la asesora, R12). Son copia de
+# config/parametros.yaml de la versión 1 congelada (etiqueta evaluacion-congelada; igual en la v2); manda config/parametros.yaml y
+# tests/test_evaluacion_escenarios_y_paquetes.py falla si dejan de coincidir. Valores iniciales fijados por criterio del autor, no
+# derivados de errores medidos.
+puntaje_extraccion:
+  peso_confianza_ocr: 0.5          # confianza que el extractor asigna a cada campo
+  peso_completitud: 0.3            # documentos y campos exigidos presentes
+  peso_cruce_modulo3: 0.2          # coincidencia entre documentos (módulo 3)
+  peso_categoria: {A: 2, B: 1}     # los campos de categoría A pesan el doble en la confianza
+  penalizacion_por_campo_ajustado: 5
+  umbral_aprobacion_automatica: 92 # 95 hasta el 11 de octubre de 2026 (docs/umbral-aprobacion-automatica.md)
+  estados_paquete_permitidos: [LISTO]
+  umbral_confianza_alerta: 0.8     # paquetes.umbral_confianza_persona: campo crítico o persona por debajo va a revisión

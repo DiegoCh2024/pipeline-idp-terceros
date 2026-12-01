@@ -1,0 +1,45 @@
+{
+  "semilla": 11,
+  "denominadores": {
+    "casos_limpios": {
+      "json": 200,
+      "esperado": 200,
+      "coincide": true
+    },
+    "casos_detectables": {
+      "json": 750,
+      "esperado": 750,
+      "coincide": true
+    },
+    "casos_parcialmente_detectables": {
+      "json": 50,
+      "esperado": 50,
+      "coincide": true
+    },
+    "casos_indetectables_por_diseno": {
+      "json": 75,
+      "esperado": 75,
+      "coincide": true
+    }
+  },
+  "conjunto_coincide_con_el_csv": true,
+  "pesos_sin_multiplos_de_11": true,
+  "diferencias_contiguas_sin_multiplos_de_11": true,
+  "parciales": 50,
+  "parciales_detectados": 49,
+  "parciales_con_dv_conservado": 1,
+  "detectados_con_dv_distinto": true,
+  "no_detectados": [
+    {
+      "id": "SEM-00262",
+      "defecto": "T03",
+      "detectado": false,
+      "residuo_original": 10,
+      "dv_original": 1,
+      "residuo_alterado": 1,
+      "dv_alterado": 1,
+      "dv_conservado": true
+    }
+  ],
+  "no_detectados_son_par_1_10": true
+}

@@ -1,0 +1,62 @@
+{
+  "clasificacion": {
+    "matriz": {
+      "rut": {
+        "rut": 80,
+        "camara_comercio": 0,
+        "certificacion_bancaria": 0,
+        "otro": 0
+      },
+      "camara_comercio": {
+        "rut": 0,
+        "camara_comercio": 40,
+        "certificacion_bancaria": 0,
+        "otro": 0
+      },
+      "certificacion_bancaria": {
+        "rut": 0,
+        "camara_comercio": 0,
+        "certificacion_bancaria": 60,
+        "otro": 0
+      },
+      "otro": {
+        "rut": 0,
+        "camara_comercio": 0,
+        "certificacion_bancaria": 0,
+        "otro": 0
+      }
+    },
+    "bien_clasificados": 180,
+    "documentos": 180,
+    "wilson_95": [
+      0.979104502078387,
+      1.0
+    ]
+  },
+  "extraccion": {
+    "campos_simples": {
+      "aciertos": 1360,
+      "evaluados": 1360,
+      "wilson_95": [
+        0.9971833538305723,
+        1.0
+      ]
+    },
+    "personas": {
+      "aciertos": 199,
+      "evaluados": 199,
+      "wilson_95": [
+        0.981061766943365,
+        1.0
+      ]
+    },
+    "codigos_casilla_53": {
+      "aciertos": 236,
+      "evaluados": 236,
+      "wilson_95": [
+        0.983983341163856,
+        1.0
+      ]
+    }
+  }
+}

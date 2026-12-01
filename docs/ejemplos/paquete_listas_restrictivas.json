@@ -1,0 +1,140 @@
+{
+ "version_esquema": "1.0",
+ "tipo_paquete": "listas_restrictivas",
+ "codigo_tramite": "EJEMPLO-0001",
+ "version_paquete": 1,
+ "generado_en": "2026-11-08T12:00:00",
+ "huella_sha256": "4acbaa553fcc199e94e743fb63daf4f109ea17f227ea7ff0e4d4ca9290713f62",
+ "tercero": {
+  "nit": "944435649",
+  "dv": "1",
+  "tipo_persona": "juridica",
+  "razon_social_o_nombre": "EMPRESA SINTETICA TORRES S.A.S."
+ },
+ "personas_relacionadas": [
+  {
+   "id_persona": "P01",
+   "relaciones": [
+    "representante_legal"
+   ],
+   "nombre": "URIBE BERMUDEZ JIMENA MONICA",
+   "tipo_documento_codigo": "13",
+   "numero_identificacion": "1830624324",
+   "dv": null,
+   "identificacion_cruda": null,
+   "participacion_porcentaje": null,
+   "nacionalidad": null,
+   "fuentes": [
+    "rut",
+    "camara_comercio"
+   ],
+   "confianza": 0.85,
+   "estado_revision": "VERIFICADA_ENTRE_FUENTES",
+   "alertas": []
+  },
+  {
+   "id_persona": "P02",
+   "relaciones": [
+    "representante_legal_suplente"
+   ],
+   "nombre": "GAVIRIA ECHEVERRI ZULMA ZULMA",
+   "tipo_documento_codigo": "13",
+   "numero_identificacion": "204742841",
+   "dv": null,
+   "identificacion_cruda": null,
+   "participacion_porcentaje": null,
+   "nacionalidad": null,
+   "fuentes": [
+    "rut",
+    "camara_comercio"
+   ],
+   "confianza": 0.85,
+   "estado_revision": "VERIFICADA_ENTRE_FUENTES",
+   "alertas": []
+  },
+  {
+   "id_persona": "P03",
+   "relaciones": [
+    "socio_o_miembro_de_junta_directiva"
+   ],
+   "nombre": "JIMENEZ RESTREPO HELENA DIANA",
+   "tipo_documento_codigo": "13",
+   "numero_identificacion": "1889979039",
+   "dv": null,
+   "identificacion_cruda": null,
+   "participacion_porcentaje": 90.85,
+   "nacionalidad": "COLOMBIA",
+   "fuentes": [
+    "rut"
+   ],
+   "confianza": 0.8,
+   "estado_revision": "UNA_FUENTE",
+   "alertas": []
+  },
+  {
+   "id_persona": "P04",
+   "relaciones": [
+    "socio_o_miembro_de_junta_directiva"
+   ],
+   "nombre": "DELGADO OCHOA JAVIER RAUL",
+   "tipo_documento_codigo": "13",
+   "numero_identificacion": "1999070475",
+   "dv": null,
+   "identificacion_cruda": null,
+   "participacion_porcentaje": 5.12,
+   "nacionalidad": "COLOMBIA",
+   "fuentes": [
+    "rut"
+   ],
+   "confianza": 0.8,
+   "estado_revision": "UNA_FUENTE",
+   "alertas": []
+  },
+  {
+   "id_persona": "P05",
+   "relaciones": [
+    "socio_o_miembro_de_junta_directiva"
+   ],
+   "nombre": "BERMUDEZ OCHOA INES JAVIER",
+   "tipo_documento_codigo": "13",
+   "numero_identificacion": "492163473",
+   "dv": null,
+   "identificacion_cruda": null,
+   "participacion_porcentaje": 4.03,
+   "nacionalidad": "COLOMBIA",
+   "fuentes": [
+    "rut"
+   ],
+   "confianza": 0.8,
+   "estado_revision": "UNA_FUENTE",
+   "alertas": []
+  }
+ ],
+ "cobertura": {
+  "fuentes_leidas": [
+   "rut",
+   "camara_comercio",
+   "certificacion_bancaria"
+  ],
+  "fuentes_faltantes": [],
+  "rut": {
+   "hojas_en_el_documento": 4,
+   "hoja_representantes_leida": true,
+   "hoja_socios_leida": true
+  },
+  "personas_por_fuente": {
+   "rut": 5,
+   "camara_comercio": 2
+  },
+  "personas_halladas": 5,
+  "personas_a_revisar": 0,
+  "completitud_personas": 1.0,
+  "no_extraido_por_el_prototipo": [
+   "beneficiarios_finales",
+   "diferenciacion_entre_socios_y_miembros_de_junta_directiva (el RUT, hoja 4, los reúne)"
+  ]
+ },
+ "estado": "LISTO",
+ "alertas": [],
+ "resultado_consulta_listas": null
+}

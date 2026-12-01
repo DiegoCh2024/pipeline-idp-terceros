@@ -1,0 +1,78 @@
+{
+  "formularios": 40,
+  "validacion_de_la_segunda_lectura": {
+    "ciudad": {
+      "con_valor": 13,
+      "presente_en_la_segunda_lectura": 13
+    },
+    "actividad_principal_codigo": {
+      "con_valor": 13,
+      "presente_en_la_segunda_lectura": 13
+    },
+    "banco": {
+      "con_valor": 9,
+      "presente_en_la_segunda_lectura": 9
+    },
+    "tipo_cuenta": {
+      "con_valor": 9,
+      "presente_en_la_segunda_lectura": 9
+    }
+  },
+  "vacios_todos": 96,
+  "vacios_principal": 92,
+  "segunda_lectura_con_valor_en_vacios": 0,
+  "clases_principal": {
+    "vacío en el impreso, sin revisar en pantalla": 76,
+    "vacío en el impreso, guardado en la plataforma": 16
+  },
+  "clases_todos": {
+    "vacío en el impreso, sin revisar en pantalla": 80,
+    "vacío en el impreso, guardado en la plataforma": 16
+  },
+  "por_sesion": {
+    "S01": {
+      "tramites": 10,
+      "tramites_con_vacios": 9,
+      "vacios": 32
+    },
+    "S02": {
+      "tramites": 10,
+      "tramites_con_vacios": 5,
+      "vacios": 20
+    },
+    "S03": {
+      "tramites": 9,
+      "tramites_con_vacios": 6,
+      "vacios": 20
+    },
+    "S04": {
+      "tramites": 10,
+      "tramites_con_vacios": 6,
+      "vacios": 20
+    }
+  },
+  "por_documento_y_tipo": {
+    "RUT|natural": 26,
+    "RUT|juridica": 26,
+    "BANCO|juridica": 26,
+    "BANCO|natural": 14
+  },
+  "documentos_por_vacios": {
+    "RUT|2_de_2": 27,
+    "BANCO|2_de_2": 21,
+    "RUT|0_de_2": 13,
+    "BANCO|0_de_2": 9
+  },
+  "fecha_rut_y_listas_del_rut": {
+    "fecha_admitida|listas_del_rut_vacias": 14,
+    "fecha_no_admitida|listas_del_rut_vacias": 13,
+    "fecha_admitida|listas_del_rut_con_valor": 4,
+    "fecha_no_admitida|listas_del_rut_con_valor": 9
+  },
+  "tramites_con_certificacion_rut_y_banco": {
+    "ambas_vacias": 21,
+    "ambas_con_valor": 9
+  },
+  "pantalla_revisada": 7,
+  "conclusion": "no_se_puede_separar"
+}

@@ -1,0 +1,51 @@
+{
+  "meses": [
+    {
+      "mes": "2026-04",
+      "calendario": 0.23333333333333334,
+      "habiles": 0.25,
+      "dias_habiles_del_mes": 20
+    },
+    {
+      "mes": "2026-05",
+      "calendario": 0.22580645161290322,
+      "habiles": 0.2631578947368421,
+      "dias_habiles_del_mes": 19
+    },
+    {
+      "mes": "2026-06",
+      "calendario": 0.23333333333333334,
+      "habiles": 0.21052631578947367,
+      "dias_habiles_del_mes": 19
+    },
+    {
+      "mes": "2026-07",
+      "calendario": 0.22580645161290322,
+      "habiles": 0.22727272727272727,
+      "dias_habiles_del_mes": 22
+    },
+    {
+      "mes": "2026-08",
+      "calendario": 0.22580645161290322,
+      "habiles": 0.2631578947368421,
+      "dias_habiles_del_mes": 19
+    },
+    {
+      "mes": "2026-09",
+      "calendario": 0.23333333333333334,
+      "habiles": 0.22727272727272727,
+      "dias_habiles_del_mes": 22
+    }
+  ],
+  "calendario": {
+    "minimo": 0.22580645161290322,
+    "maximo": 0.23333333333333334,
+    "promedio": 0.2295698924731183
+  },
+  "habiles": {
+    "minimo": 0.21052631578947367,
+    "maximo": 0.2631578947368421,
+    "promedio": 0.24023125996810205
+  },
+  "nota_octubre": "Octubre solo aporta los días 1 y 2, que no están en la ventana de los últimos siete días: si el 38,3 % los incluye en el denominador, la proporción esperada de esos días es 0."
+}

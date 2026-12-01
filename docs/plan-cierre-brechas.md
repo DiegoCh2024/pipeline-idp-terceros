@@ -202,6 +202,48 @@ en la evaluación se reporta la distribución de la confianza y no se cambia el 
 - **Pendiente:** el protocolo versión 2 en `docs/protocolo-medicion-tiempos.md` (con su registro de desviaciones), y la confirmación de
   la consulta de ética con la asesora.
 
+## Revisión de la asesora del 27 de noviembre de 2026
+
+Los 47 comentarios de la asesora sobre el borrador 104 se ordenan en tres pedidos: delimitar las afirmaciones, consolidar el rigor
+metodológico y aportar evidencia reproducible. El plan detallado está en el archivo del autor «plan-correcciones-asesora-2026-11-29.md»
+(sección indicada entre paréntesis). Ninguna tarea toca `src/` ni el cuaderno ni agrega funcionalidad al prototipo; las nuevas
+herramientas van en `scripts/evaluacion/` y solo publican agregados.
+
+| Código | Tarea | Sección del plan |
+|---|---|---|
+| R01 | Registro de desviaciones, análisis según su origen y estado de cada criterio | B11, 7 |
+| R02 | Conciliación de los kits 3102 y 3104 y carga de los gemelos de cada par | B11, 7 |
+| R03 | Proporción esperada de trámites en los últimos siete días del mes, con días hábiles y festivos | B4, 7 |
+| R04 | Tamaño de muestra del seguimiento (Tabla C2) con proporción combinada, agrupamiento y pérdidas | B19, 7 |
+| R05 | Prueba de desafío prerregistrada (generador escrito sin consultar las reglas; una sola corrida con la versión 2). **Cancelada el 30 nov (R20)**: el protocolo queda como registro de lo que no se ejecutó | A9, B12, 7 |
+| R06 | Auditoría independiente de la verdad de referencia del kit | A8, 7 |
+| R07 | Auditoría del lector de formularios y origen de los 92 vacíos (con la prueba de persistencia del autor) | B13, 7, 9 |
+| R08 | Sensibilidades y denominadores de la exactitud | B10, B13, 7 |
+| R09 | Sensibilidades del tiempo, método de los intervalos y flujo de inclusión | B11, B14, 7 |
+| R10 | Matriz de confusión e intervalo de Wilson de la clasificación | B12, 7 |
+| R11 | Extracción por grupo (campos simples, personas, códigos) con denominadores e intervalos de Wilson | B12, 7 |
+| R12 | Escenarios de alerta y de aprobación con casos sembrados | B9, B15, 7 |
+| R13 | Validación de los paquetes frente al esquema y trazabilidad, con sintéticos | B15, 7 |
+| R14 | Casos sembrados: denominadores y el caso del dígito de verificación no detectado | B15, 7 |
+| R15 | Línea base: nueve registros faltantes y conciliación de 1 869 con 2 230 (lo corre el autor). **Sin los registros de la plataforma (R20)**: queda como limitación documentada | B3, B19, 7 |
+| R16 | Paquete de reproducibilidad (guía, diccionario de campos, ejemplos y script de reproducción) | B8, 7 |
+| R17 | Referencias y normas (Circular Externa 100-000020 de 2026, Decreto 1625 de 2016, Fleiss et al., 2003) | 8 |
+| R18 | Edición del informe (borrador nuevo con los bloques A y B) | 5, 6 |
+| R19 | Respuesta a la asesora | 11 |
+| R20 | Solo la versión 1 y los datos actuales: los resultados obtenidos con la versión 2 se regeneran con la versión 1 (`scripts/evaluacion/con_version_1.py`), sin tocar `src/`; no se hacen mediciones ni recolecciones nuevas | decisión del 30 nov |
+
+### Decisiones del autor ante la revisión (plan de correcciones, sección 3)
+
+| Tema | Decisión | Fecha |
+|---|---|---|
+| Exactitud del 100 % | Se mantiene como verificación interna y se agrega una prueba de desafío prerregistrada, corrida una sola vez con la versión 2, sin cifra objetivo (R05) | 29-nov-2026 |
+| Objetivos específicos | Se mantienen; la Tabla 2 agrega estado, evidencia verificable y limitación por objetivo | 29-nov-2026 |
+| Nueva medición con gestores | No es posible. El tiempo se presenta como comparación parcial y descriptiva, con análisis de sensibilidad sobre los datos existentes | 29-nov-2026 |
+| Lenguaje inferencial | McNemar, Wilcoxon e intervalos se conservan, porque estaban en el plan y omitirlos sería informar de forma selectiva, pero se rotulan como descriptivos y condicionados a la muestra; el texto no habla de generalizar ni de significancia | 29-nov-2026 |
+| Plazo | Una a dos semanas; la sección 10 del plan de correcciones ordena el trabajo | 29-nov-2026 |
+| Mediciones nuevas | La asesora decidió que no es momento de medir: se trabaja con los datos actuales. Se cancelan la prueba de desafío (R05), la prueba controlada con un cierre común, el censo en pantalla de 23 trámites (A1b), la transcripción a mano de los formularios (A5) y la conciliación con los registros de la plataforma (R15); cada una pasa a limitación documentada. Reemplaza la decisión del 29 nov sobre la exactitud del 100 %: se mantiene como verificación interna, delimitada en toda la tesis | 30-nov-2026 |
+| Versión evaluada | La tesis se sostiene solo con la versión 1 (`evaluacion-congelada`), la de la medición de tiempos. Lo que se había corrido con la versión 2 se regenera con la versión 1 desde una copia de su etiqueta: las 180 salidas del kit son idénticas byte a byte; en los casos sembrados, el documento de otro tipo en la casilla de la certificación bancaria se detecta en 18 de 25 casos (`resultados/causales_sembradas_v1.md`). La corrección C6 de la versión 2 queda como mejora identificada, sin evaluar. `src/` conserva la versión 2 y no se modifica | 30-nov-2026 |
+
 ## Criterio de «listo para sustentación»
 
 - Las cinco observaciones críticas están cerradas con evidencia en el repositorio.

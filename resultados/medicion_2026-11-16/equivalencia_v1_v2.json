@@ -1,0 +1,25 @@
+{
+ "kit": "sinteticos_kit_medicion_2026-11-08",
+ "fecha_referencia": "2026-11-16",
+ "versiones": {
+  "evaluacion-congelada": "60406eb",
+  "evaluacion-congelada-v2": "fe7608d"
+ },
+ "archivos_que_cambian": [
+  "Pipeline_IDP_Terceros.ipynb",
+  "src/idp_terceros/certificacion_bancaria.py"
+ ],
+ "documentos_del_kit": {
+  "RUT": 80,
+  "CAMARA": 40,
+  "BANCO": 60
+ },
+ "certificaciones": {
+  "documentos": 60,
+  "identicos": 60,
+  "distintos": []
+ },
+ "estados_version_2": [
+  "OK"
+ ]
+}

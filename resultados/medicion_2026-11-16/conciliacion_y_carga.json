@@ -1,0 +1,232 @@
+{
+  "conciliacion": {
+    "formularios": 40,
+    "formularios_emparejados_por_nit": 40,
+    "formularios_de_gemelo_a": 40,
+    "pares_de_los_formularios_en_la_hoja": 40,
+    "filas_de_la_hoja": 80,
+    "pares_en_la_hoja": 40,
+    "pares_con_el_mismo_estrato_en_la_hoja_y_el_kit": 40,
+    "filas_con_el_gemelo_asignado_igual_al_usado": 40
+  },
+  "carga": {
+    "documentos": {
+      "E1": {
+        "pares": 10,
+        "mediana": 0.0,
+        "minimo": 0,
+        "maximo": 0,
+        "iguales": 10,
+        "mediana_del_asistido": 1.0
+      },
+      "E2": {
+        "pares": 10,
+        "mediana": 0.0,
+        "minimo": 0,
+        "maximo": 0,
+        "iguales": 10,
+        "mediana_del_asistido": 2.0
+      },
+      "E3": {
+        "pares": 10,
+        "mediana": 0.0,
+        "minimo": 0,
+        "maximo": 0,
+        "iguales": 10,
+        "mediana_del_asistido": 3.0
+      },
+      "E4": {
+        "pares": 10,
+        "mediana": 0.0,
+        "minimo": 0,
+        "maximo": 0,
+        "iguales": 10,
+        "mediana_del_asistido": 3.0
+      }
+    },
+    "campos": {
+      "E1": {
+        "pares": 10,
+        "mediana": 0.0,
+        "minimo": 0,
+        "maximo": 0,
+        "iguales": 10,
+        "mediana_del_asistido": 9.0
+      },
+      "E2": {
+        "pares": 10,
+        "mediana": 0.0,
+        "minimo": 0,
+        "maximo": 0,
+        "iguales": 10,
+        "mediana_del_asistido": 15.0
+      },
+      "E3": {
+        "pares": 10,
+        "mediana": 0.0,
+        "minimo": 0,
+        "maximo": 0,
+        "iguales": 10,
+        "mediana_del_asistido": 22.0
+      },
+      "E4": {
+        "pares": 10,
+        "mediana": 0.0,
+        "minimo": 0,
+        "maximo": 0,
+        "iguales": 10,
+        "mediana_del_asistido": 22.0
+      }
+    },
+    "personas": {
+      "E1": {
+        "pares": 10,
+        "mediana": 0.0,
+        "minimo": 0,
+        "maximo": 0,
+        "iguales": 10,
+        "mediana_del_asistido": 0.0
+      },
+      "E2": {
+        "pares": 10,
+        "mediana": 0.0,
+        "minimo": 0,
+        "maximo": 0,
+        "iguales": 10,
+        "mediana_del_asistido": 0.0
+      },
+      "E3": {
+        "pares": 10,
+        "mediana": 0.0,
+        "minimo": 0,
+        "maximo": 0,
+        "iguales": 10,
+        "mediana_del_asistido": 2.0
+      },
+      "E4": {
+        "pares": 10,
+        "mediana": 0.0,
+        "minimo": -1,
+        "maximo": 0,
+        "iguales": 8,
+        "mediana_del_asistido": 5.0
+      }
+    },
+    "caracteres": {
+      "E1": {
+        "pares": 10,
+        "mediana": -1.0,
+        "minimo": -12,
+        "maximo": 10,
+        "iguales": 0,
+        "mediana_del_asistido": 928.5
+      },
+      "E2": {
+        "pares": 10,
+        "mediana": 12.5,
+        "minimo": -154,
+        "maximo": 133,
+        "iguales": 1,
+        "mediana_del_asistido": 1184.5
+      },
+      "E3": {
+        "pares": 10,
+        "mediana": -7.5,
+        "minimo": -143,
+        "maximo": 66,
+        "iguales": 0,
+        "mediana_del_asistido": 2773.0
+      },
+      "E4": {
+        "pares": 10,
+        "mediana": -4.0,
+        "minimo": -478,
+        "maximo": 185,
+        "iguales": 0,
+        "mediana_del_asistido": 3531.0
+      }
+    }
+  },
+  "pares_con_la_misma_carga_sin_caracteres": 38,
+  "pares": 40,
+  "asociacion_con_el_tiempo": {
+    "pares": 39,
+    "campos": {
+      "spearman": null,
+      "por_signo": {
+        "manual_con_mas_carga": {
+          "pares": 0,
+          "mediana_diferencia_de_tiempo": null
+        },
+        "igual_carga": {
+          "pares": 39,
+          "mediana_diferencia_de_tiempo": 1.5166666666666673
+        },
+        "manual_con_menos_carga": {
+          "pares": 0,
+          "mediana_diferencia_de_tiempo": null
+        }
+      }
+    },
+    "personas": {
+      "spearman": -0.2169173266842356,
+      "por_signo": {
+        "manual_con_mas_carga": {
+          "pares": 0,
+          "mediana_diferencia_de_tiempo": null
+        },
+        "igual_carga": {
+          "pares": 37,
+          "mediana_diferencia_de_tiempo": 1.416666666666666
+        },
+        "manual_con_menos_carga": {
+          "pares": 2,
+          "mediana_diferencia_de_tiempo": 4.066666666666666
+        }
+      }
+    },
+    "caracteres": {
+      "spearman": -0.010832700707040527,
+      "por_signo": {
+        "manual_con_mas_carga": {
+          "pares": 20,
+          "mediana_diferencia_de_tiempo": 1.458333333333333
+        },
+        "igual_carga": {
+          "pares": 1,
+          "mediana_diferencia_de_tiempo": 2.116666666666667
+        },
+        "manual_con_menos_carga": {
+          "pares": 18,
+          "mediana_diferencia_de_tiempo": 1.833333333333333
+        }
+      }
+    }
+  },
+  "personas_por_estrato": {
+    "E1": {
+      "terceros": 20,
+      "minimo": 0,
+      "mediana": 0.0,
+      "maximo": 0
+    },
+    "E2": {
+      "terceros": 20,
+      "minimo": 0,
+      "mediana": 0.0,
+      "maximo": 0
+    },
+    "E3": {
+      "terceros": 20,
+      "minimo": 1,
+      "mediana": 2.0,
+      "maximo": 2
+    },
+    "E4": {
+      "terceros": 20,
+      "minimo": 4,
+      "mediana": 5.0,
+      "maximo": 6
+    }
+  }
+}

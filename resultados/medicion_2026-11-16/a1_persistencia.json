@@ -1,0 +1,71 @@
+{
+  "vacios_impresos": {
+    "formularios": 40,
+    "vacios": 96,
+    "tramites_con_vacios": 27,
+    "por_numero_de_vacios": {
+      "0": 13,
+      "2": 6,
+      "4": 21
+    }
+  },
+  "muestra": {
+    "tramites": 7,
+    "tramites_con_vacios": 4,
+    "vacios_cubiertos": 16
+  },
+  "campos": {
+    "vacio|correcto": 16,
+    "ciudad|vacio|correcto": 4,
+    "actividad_principal_codigo|vacio|correcto": 4,
+    "banco|vacio|correcto": 4,
+    "tipo_cuenta|vacio|correcto": 4,
+    "con_valor|correcto": 10,
+    "ciudad|con_valor|correcto": 3,
+    "actividad_principal_codigo|con_valor|correcto": 3,
+    "banco|con_valor|correcto": 2,
+    "tipo_cuenta|con_valor|correcto": 2
+  },
+  "personas": {
+    "tramites": 7,
+    "juridicas": 5,
+    "impresas": 5,
+    "en_pantalla": 6,
+    "en_pantalla_juridica": 5,
+    "pantalla_igual_al_impreso": 6,
+    "representantes_en_la_verdad": 8,
+    "suplentes_en_la_verdad": 3,
+    "socios_en_la_verdad": 6,
+    "filas_de_suplente_vacias_en_el_impreso": 2,
+    "suplente_marcado_si_sin_datos": 3,
+    "en_pantalla_natural": 1
+  },
+  "prueba_controlada_filas": 0,
+  "contexto": [
+    [
+      "¿El ambiente de calidad ya se limpió? ¿Hay fecha prevista para la próxima limpieza?",
+      "se limpia automaticamente despues de 60 dias calendario, tambien se puede eliminar manualmente caso por caso."
+    ],
+    [
+      "¿Qué botón usaban los gestores para terminar cada sección y cada trámite en la sesión?",
+      "guardado temporal"
+    ],
+    [
+      "¿Algún gestor usó el guardado temporal? ¿En qué parte del trámite?",
+      "al llegar a la parte final del tramite"
+    ],
+    [
+      "¿Los trámites de la medición quedaron enviados o en borrador?",
+      "en guardado temporal, si se huvieran enviado arrojaria alertas, de campos pendientes de diliegenciar, en el guardado temporal guarda los campos como estan sin generar alertas."
+    ],
+    [
+      "¿El campo Ciudad depende de elegir antes la Región (lista encadenada)?",
+      "Si, luego de seleccionarla a traves de una regla  clasificacion según la region."
+    ],
+    [
+      "¿Las filas de suplentes, junta y socios se agregan con un botón aparte que guarda la fila?",
+      "Si, se agregan al marcar SI, se habilita una + que permite agregar de uno a uno los representantes."
+    ]
+  ],
+  "pendientes_de_revisar_en_pantalla": 23
+}

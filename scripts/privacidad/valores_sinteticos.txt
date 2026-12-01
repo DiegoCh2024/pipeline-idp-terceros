@@ -66,3 +66,22 @@
 0123456780
 # Parte final del DOI de Cohen (1960) en Educational and Psychological Measurement: dato bibliográfico público, usado en tests/test_privacidad_informe.py (commit e881169).
 46002000104
+
+# Ejemplos sintéticos de docs/ejemplos (scripts/evaluacion/ejemplos_sinteticos.py, semilla 2026; R16)
+14455681518
+1830624324
+1889979039
+1999070475
+204742841
+3091141707
+492163473
+819672731778486
+944435649
+
+# Tramo de dígitos de una huella SHA-256 (no es un dato) en resultados/reproduccion_integral.md del commit abdc7ce
+9100051259888
+
+# Números de un formulario inventado en la primera versión de tests/test_evaluacion_digitacion_medicion.py (commit 2971537; reemplazados el mismo día en db9131e)
+104000000
+3109876543
+801701420883

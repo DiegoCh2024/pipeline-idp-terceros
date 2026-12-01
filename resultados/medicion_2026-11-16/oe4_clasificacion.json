@@ -1,0 +1,74 @@
+{
+ "documentos": 180,
+ "matriz": {
+  "rut": {
+   "rut": 80,
+   "camara_comercio": 0,
+   "certificacion_bancaria": 0,
+   "otro": 0
+  },
+  "camara_comercio": {
+   "rut": 0,
+   "camara_comercio": 40,
+   "certificacion_bancaria": 0,
+   "otro": 0
+  },
+  "certificacion_bancaria": {
+   "rut": 0,
+   "camara_comercio": 0,
+   "certificacion_bancaria": 60,
+   "otro": 0
+  },
+  "otro": {
+   "rut": 0,
+   "camara_comercio": 0,
+   "certificacion_bancaria": 0,
+   "otro": 0
+  }
+ },
+ "por_clase": {
+  "rut": {
+   "documentos": 80,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "camara_comercio": {
+   "documentos": 40,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "certificacion_bancaria": {
+   "documentos": 60,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "otro": {
+   "documentos": 0,
+   "precision": null,
+   "recall": null,
+   "f1": null
+  }
+ },
+ "f1_macro": 1.0,
+ "f1_macro_ic": [
+  1.0,
+  1.0
+ ],
+ "por_fuente": {
+  "nativo": {
+   "documentos": 180,
+   "f1_macro": 1.0,
+   "f1_macro_ic": [
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "umbral_f1": 0.9,
+ "cumple_en_pdf_con_texto": true,
+ "fecha_referencia": "2026-11-08T00:00:00",
+ "valido": true
+}

@@ -375,6 +375,33 @@
   "p": 0.125
  },
  "pares_excluidos": 1,
+ "con_los_excluidos_como_cota": {
+  "suficiente": true,
+  "n": 40,
+  "mediana_manual": 4.525,
+  "mediana_asistida": 3.7,
+  "mediana_diferencia": 1.4666666666666668,
+  "mediana_diferencia_ic": [
+   0.7000000000000001,
+   2.6166666666666667
+  ],
+  "proporcion_que_ahorra": 0.675,
+  "wilcoxon": {
+   "n": 40,
+   "w_mas": 669.0,
+   "w_menos": 151.0,
+   "p": 0.0005115878076495939,
+   "r": 0.5504474445109909,
+   "metodo": "aproximación normal"
+  },
+  "hodges_lehmann": {
+   "estimacion": 1.5833333333333335,
+   "ic": [
+    0.7749999999999999,
+    2.391666666666667
+   ]
+  }
+ },
  "pares_incompletos": 0,
  "sesion_excluida_motivo": "el gestor dejó de revisar los campos señalados en la vía asistida"
 }

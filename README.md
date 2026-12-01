@@ -11,10 +11,27 @@ las reglas de negocio y el registro histórico de decisiones técnicas es
 esa ficha es la fuente de verdad del *qué* y el *por qué*; este README
 describe el *cómo* correr y navegar el código.
 
+## Versión final del trabajo de grado
+
+Esta es la versión del repositorio que respalda el trabajo de grado (etiqueta `version-final-tesis`).
+
+- **Versión evaluada del prototipo:** la etiqueta `evaluacion-congelada`. Todos los resultados de la tesis se obtuvieron con ella,
+  la misma con la que se midió el tiempo con los gestores. La carpeta `src/` conserva una versión posterior, con correcciones
+  identificadas después de la medición, que no se evaluó.
+- **Qué respalda cada resultado:** la tabla de `docs/reproducir-la-evaluacion.md` relaciona cada resultado de `resultados/` con el
+  programa que lo genera.
+- **Cómo repetir la evaluación:** `python scripts/evaluacion/reproducir_todo.py` regenera, desde una copia limpia y con documentos
+  sintéticos, los resultados que no necesitan datos de fuera del repositorio, y compara cada uno con el registrado.
+- **Ejemplo de punta a punta:** `docs/ejemplos/` trae un trámite sintético con sus documentos y sus dos paquetes de salida.
+- **Lo que no está aquí:** la tesis, el lector del formulario de la plataforma, los programas que leen el extracto de la bandeja
+  y la auditoría de las cifras de la organización quedan en un repositorio privado (`docs/reproducir-la-evaluacion.md`,
+  sección 7).
+
 ## Estado actual del proyecto
 
-Todos los módulos de la ficha están construidos y probados (698 pruebas
-Pytest, regresión completa del notebook sin errores):
+Todos los módulos de la ficha están construidos y probados (el conteo de
+las pruebas automáticas por destino está en `resultados/pruebas_automaticas.md`;
+regresión completa del notebook sin errores):
 
 | Módulo | Estado |
 |---|---|
@@ -166,6 +183,15 @@ python scripts/build_src_from_notebook.py   # regenerar src/ desde el notebook
 python -m pytest
 ```
 
+## Reproducir la evaluación
+
+`python scripts/evaluacion/reproducir_todo.py` regenera desde una copia limpia el kit de la medición, la extracción de la versión 1 y
+los resultados que no necesitan datos de fuera del repositorio, y dice si alguno cambia. La guía paso a paso, con lo que sí necesita
+datos de fuera y la huella de cada entrada, está en `docs/reproducir-la-evaluacion.md`; el significado de cada campo, en
+`docs/diccionario-campos.md`, y un trámite sintético de punta a punta, en `docs/ejemplos/`. La tesis se sostiene solo con la
+versión 1 del prototipo (etiqueta `evaluacion-congelada`, la de la medición de tiempos); `src/` conserva la versión 2, que no se
+evalúa, y todo script que usa el prototipo se corre con `python scripts/evaluacion/con_version_1.py SCRIPT.py ...`.
+
 ## Evaluación del OE4 (calidad de la extracción y comparación con lo manual)
 
 `scripts/evaluar_oe4.py` calcula Precision, Recall, F1, CER y WER por campo crítico, la captura de
@@ -196,7 +222,7 @@ python scripts/privacidad/revisar_carpeta_de_originales.py ../privado/originales
 La evaluación sobre el conjunto reservado, con intervalos de confianza y con el código congelado (`docs/protocolo-evaluacion.md`):
 
 ```bash
-python scripts/evaluacion/verificar_congelamiento.py                       # el código debe ser el de la etiqueta evaluacion-congelada-v2
+python scripts/evaluacion/con_version_1.py scripts/evaluacion/verificar_congelamiento.py   # la copia evaluada es evaluacion-congelada
 python scripts/evaluacion/evaluar_extraccion.py verificacion.xlsx carpeta_json   # resultados/oe4_extraccion.md
 python scripts/evaluacion/calibrar_umbral.py tramites.csv                  # resultados/oe4_calibracion.md
 python scripts/evaluacion/analizar_tiempos.py verificacion.xlsx --declarado 14 16   # resultados/oe4_tiempos_sus.md

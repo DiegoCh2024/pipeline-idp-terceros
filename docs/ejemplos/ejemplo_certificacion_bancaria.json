@@ -1,0 +1,59 @@
+{
+ "estado": "OK",
+ "fuente": "nativo",
+ "campos": {
+  "nombre_titular": {
+   "valor": "EMPRESA SINTETICA TORRES S.A.S",
+   "categoria": "A",
+   "confianza": 0.85,
+   "fuente": "nativo"
+  },
+  "tipo_identificacion_titular": {
+   "valor": "NIT",
+   "categoria": "A",
+   "confianza": 0.85,
+   "fuente": "nativo"
+  },
+  "numero_identificacion_titular": {
+   "valor": "944435649",
+   "categoria": "A",
+   "confianza": 0.85,
+   "fuente": "nativo"
+  },
+  "banco": {
+   "valor": "BANCOLOMBIA",
+   "categoria": "A",
+   "confianza": 0.85,
+   "fuente": "nativo"
+  },
+  "fecha_expedicion": {
+   "valor": "27-10-2026",
+   "categoria": "A",
+   "confianza": 0.85,
+   "fuente": "nativo"
+  },
+  "tipo_cuenta": {
+   "valor": "CUENTA_AHORROS",
+   "categoria": "B",
+   "confianza": 0.75,
+   "fuente": "nativo"
+  },
+  "numero_cuenta": {
+   "valor": "819672731778486",
+   "categoria": "B",
+   "confianza": 0.65,
+   "fuente": "nativo"
+  }
+ },
+ "advertencias": [],
+ "vigencia": {
+  "vigente": true,
+  "dias_transcurridos": 12,
+  "limite_dias": 30
+ },
+ "fecha_referencia": "2026-11-08T00:00:00",
+ "parametros": {
+  "archivo": "config\\parametros.yaml",
+  "hash": "11e225a84396d2c7"
+ }
+}

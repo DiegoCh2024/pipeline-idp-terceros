@@ -1,0 +1,353 @@
+{
+ "estado": "OK",
+ "num_hojas": 4,
+ "campos": {
+  "concepto_codigo": {
+   "valor": "01",
+   "categoria": "A",
+   "confianza": 0.95,
+   "casilla": "2",
+   "hoja": 1
+  },
+  "concepto_texto": {
+   "valor": "Inscripción",
+   "categoria": "A",
+   "confianza": 0.95,
+   "casilla": "2",
+   "hoja": 1
+  },
+  "numero_formulario": {
+   "valor": "14455681518",
+   "categoria": "A",
+   "confianza": 0.98,
+   "casilla": "4",
+   "hoja": 1
+  },
+  "nit": {
+   "valor": "944435649",
+   "categoria": "A",
+   "confianza": 0.98,
+   "casilla": "5",
+   "hoja": 1
+  },
+  "dv": {
+   "valor": "1",
+   "categoria": "A",
+   "confianza": 0.98,
+   "casilla": "6",
+   "hoja": 1
+  },
+  "direccion_seccional": {
+   "valor": "Impuestos y Aduanas de Bogotá",
+   "categoria": "B",
+   "confianza": 0.85,
+   "casilla": "12",
+   "hoja": 1
+  },
+  "tipo_persona": {
+   "valor": "juridica",
+   "categoria": "A",
+   "confianza": 0.95,
+   "casilla": "24",
+   "hoja": 1
+  },
+  "tipo_contribuyente_codigo": {
+   "valor": "1",
+   "categoria": "A",
+   "confianza": 0.95,
+   "casilla": "24",
+   "hoja": 1
+  },
+  "razon_social": {
+   "valor": "EMPRESA SINTETICA TORRES S.A.S.",
+   "categoria": "A",
+   "confianza": 0.95,
+   "casilla": "35",
+   "hoja": 1
+  },
+  "pais": {
+   "valor": "COLOMBIA",
+   "categoria": "A",
+   "confianza": 0.9,
+   "casilla": "38",
+   "hoja": 1
+  },
+  "departamento": {
+   "valor": "Bogotá D.C.",
+   "categoria": "B",
+   "confianza": 0.85,
+   "casilla": "39",
+   "hoja": 1
+  },
+  "ciudad": {
+   "valor": "Bogotá, D.C.",
+   "categoria": "B",
+   "confianza": 0.85,
+   "casilla": "40",
+   "hoja": 1
+  },
+  "direccion_principal": {
+   "valor": "CALLE 82 # 65-66 OFICINA 762",
+   "categoria": "B",
+   "confianza": 0.85,
+   "casilla": "41",
+   "hoja": 1
+  },
+  "correo_electronico": {
+   "valor": "contactogo90952p@ejemplo.test",
+   "categoria": "B",
+   "confianza": 0.9,
+   "casilla": "42",
+   "hoja": 1
+  },
+  "telefono_1": {
+   "valor": "3091141707",
+   "categoria": "B",
+   "confianza": 0.85,
+   "casilla": "44",
+   "hoja": 1
+  },
+  "telefono_2": {
+   "valor": null,
+   "categoria": "B",
+   "confianza": 0.85,
+   "casilla": "45",
+   "hoja": 1
+  },
+  "actividad_principal_codigo": {
+   "valor": "1020",
+   "categoria": "B",
+   "confianza": 0.9,
+   "casilla": "46",
+   "hoja": 1
+  },
+  "actividad_principal_fecha": {
+   "valor": "20150123",
+   "categoria": "B",
+   "confianza": 0.9,
+   "casilla": "47",
+   "hoja": 1
+  },
+  "responsabilidades_count": {
+   "valor": 5,
+   "categoria": "B",
+   "confianza": 0.85,
+   "casilla": "53",
+   "hoja": 1
+  },
+  "fecha_generacion_documento": {
+   "valor": "19-10-2026",
+   "categoria": "A",
+   "confianza": 0.98,
+   "casilla": "-",
+   "hoja": 1
+  },
+  "vigencia_desde_constitucion": {
+   "valor": "20150123",
+   "categoria": "A",
+   "confianza": 0.85,
+   "casilla": "80",
+   "hoja": 2
+  },
+  "vigencia_desde_reforma": {
+   "valor": null,
+   "categoria": "A",
+   "confianza": 0.8,
+   "casilla": "80",
+   "hoja": 2
+  },
+  "vigencia_hasta_constitucion": {
+   "valor": "99991231",
+   "categoria": "A",
+   "confianza": 0.85,
+   "casilla": "81",
+   "hoja": 2
+  },
+  "vigencia_hasta_reforma": {
+   "valor": null,
+   "categoria": "A",
+   "confianza": 0.8,
+   "casilla": "81",
+   "hoja": 2
+  },
+  "capital_nacional_pct": {
+   "valor": "100",
+   "categoria": "B",
+   "confianza": 0.85,
+   "casilla": "82-87",
+   "hoja": 2
+  },
+  "capital_nacional_publico_pct": {
+   "valor": "0",
+   "categoria": "B",
+   "confianza": 0.85,
+   "casilla": "82-87",
+   "hoja": 2
+  },
+  "capital_nacional_privado_pct": {
+   "valor": "100",
+   "categoria": "B",
+   "confianza": 0.85,
+   "casilla": "82-87",
+   "hoja": 2
+  },
+  "capital_extranjero_pct": {
+   "valor": "0",
+   "categoria": "B",
+   "confianza": 0.85,
+   "casilla": "82-87",
+   "hoja": 2
+  },
+  "capital_extranjero_publico_pct": {
+   "valor": "0",
+   "categoria": "B",
+   "confianza": 0.85,
+   "casilla": "82-87",
+   "hoja": 2
+  },
+  "capital_extranjero_privado_pct": {
+   "valor": "0",
+   "categoria": "B",
+   "confianza": 0.85,
+   "casilla": "82-87",
+   "hoja": 2
+  }
+ },
+ "advertencias": [
+  "No se pudo extraer 'Estado actual' (casilla 89) — revisar manualmente"
+ ],
+ "responsabilidades": [
+  {
+   "codigo": "05",
+   "descripcion_en_documento": "Impuesto sobre la renta y complementario régimen ordinario",
+   "descripcion_catalogo": "Impuesto sobre la renta y complementario régimen ordinario",
+   "alto_impacto_tributario": true,
+   "regla_tributaria_erp": "aplica_impuesto_renta_regimen_ordinario"
+  },
+  {
+   "codigo": "07",
+   "descripcion_en_documento": "Retención en la fuente a título de renta",
+   "descripcion_catalogo": "Retención en la fuente a título de renta",
+   "alto_impacto_tributario": false,
+   "regla_tributaria_erp": "aplica_retencion_en_la_fuente_renta"
+  },
+  {
+   "codigo": "42",
+   "descripcion_en_documento": "Obligado a llevar contabilidad",
+   "descripcion_catalogo": "Obligado a llevar contabilidad",
+   "alto_impacto_tributario": false,
+   "regla_tributaria_erp": "obligado_a_llevar_contabilidad"
+  },
+  {
+   "codigo": "48",
+   "descripcion_en_documento": "Impuesto sobre las ventas - IVA",
+   "descripcion_catalogo": "Impuesto sobre las ventas - IVA",
+   "alto_impacto_tributario": true,
+   "regla_tributaria_erp": "responsable_iva_debe_facturar_iva"
+  },
+  {
+   "codigo": "52",
+   "descripcion_en_documento": "Facturador electrónico",
+   "descripcion_catalogo": "Facturador electrónico",
+   "alto_impacto_tributario": true,
+   "regla_tributaria_erp": "obligado_facturacion_electronica"
+  }
+ ],
+ "banderas_tributarias": {
+  "aplica_impuesto_renta_regimen_ordinario": true,
+  "aplica_retencion_en_la_fuente_renta": true,
+  "debe_reportar_informacion_exogena": false,
+  "obligado_a_llevar_contabilidad": true,
+  "pertenece_regimen_simple_tributacion": false,
+  "responsable_iva_debe_facturar_iva": true,
+  "obligado_facturacion_electronica": true,
+  "informante_beneficiarios_finales_rub": false
+ },
+ "vigencia": {
+  "vigente": true,
+  "dias_transcurridos": 20,
+  "limite_dias": 90
+ },
+ "tipo_persona": "juridica",
+ "estado_actual": [],
+ "representantes": [
+  {
+   "tipo_representacion_texto": "Representante legal principal",
+   "tipo_representacion_codigo": "15",
+   "fecha_inicio_representacion": "20150123",
+   "tipo_documento_texto": "Cédula de Ciudadanía",
+   "tipo_documento_codigo": "13",
+   "numero_identificacion": "1830624324",
+   "tipo_documento_catalogo": "Cédula de Ciudadanía",
+   "nombre_completo": "URIBE BERMUDEZ JIMENA MONICA",
+   "categoria": "B",
+   "confianza": 0.85,
+   "hoja": 3
+  },
+  {
+   "tipo_representacion_texto": "Representante legal suplente",
+   "tipo_representacion_codigo": "15",
+   "fecha_inicio_representacion": "20150123",
+   "tipo_documento_texto": "Cédula de Ciudadanía",
+   "tipo_documento_codigo": "13",
+   "numero_identificacion": "204742841",
+   "tipo_documento_catalogo": "Cédula de Ciudadanía",
+   "nombre_completo": "GAVIRIA ECHEVERRI ZULMA ZULMA",
+   "categoria": "B",
+   "confianza": 0.85,
+   "hoja": 3
+  }
+ ],
+ "socios": [
+  {
+   "tipo_documento_texto": "Cédula de Ciudadanía",
+   "tipo_documento_codigo": "13",
+   "identificacion_raw": "1889979039",
+   "nacionalidad": "COLOMBIA",
+   "tipo_documento_catalogo": "Cédula de Ciudadanía",
+   "_nota": "identificacion_raw incluye número + DV concatenados sin separar de forma no ambigua; revisar manualmente (categoría B)",
+   "razon_social_o_nombre": "JIMENEZ RESTREPO HELENA DIANA",
+   "valor_capital": "5,000,000",
+   "porcentaje_participacion": "90.85",
+   "fecha_ingreso": null,
+   "categoria": "B",
+   "confianza": 0.8,
+   "hoja": 4
+  },
+  {
+   "tipo_documento_texto": "Cédula de Ciudadanía",
+   "tipo_documento_codigo": "13",
+   "identificacion_raw": "1999070475",
+   "nacionalidad": "COLOMBIA",
+   "tipo_documento_catalogo": "Cédula de Ciudadanía",
+   "_nota": "identificacion_raw incluye número + DV concatenados sin separar de forma no ambigua; revisar manualmente (categoría B)",
+   "razon_social_o_nombre": "DELGADO OCHOA JAVIER RAUL",
+   "valor_capital": "5,000,000",
+   "porcentaje_participacion": "5.12",
+   "fecha_ingreso": null,
+   "categoria": "B",
+   "confianza": 0.8,
+   "hoja": 4
+  },
+  {
+   "tipo_documento_texto": "Cédula de Ciudadanía",
+   "tipo_documento_codigo": "13",
+   "identificacion_raw": "492163473",
+   "nacionalidad": "COLOMBIA",
+   "tipo_documento_catalogo": "Cédula de Ciudadanía",
+   "_nota": "identificacion_raw incluye número + DV concatenados sin separar de forma no ambigua; revisar manualmente (categoría B)",
+   "razon_social_o_nombre": "BERMUDEZ OCHOA INES JAVIER",
+   "valor_capital": "5,000,000",
+   "porcentaje_participacion": "4.03",
+   "fecha_ingreso": null,
+   "categoria": "B",
+   "confianza": 0.8,
+   "hoja": 4
+  }
+ ],
+ "fecha_referencia": "2026-11-08T00:00:00",
+ "parametros": {
+  "archivo": "config\\parametros.yaml",
+  "hash": "11e225a84396d2c7"
+ }
+}

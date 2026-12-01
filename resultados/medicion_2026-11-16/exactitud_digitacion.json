@@ -1,0 +1,295 @@
+{
+ "lectura": {
+  "region_sin_ciudad": 27,
+  "contacto_suplente": 10,
+  "tramites_con_fila_de_suplente_vacia": 7,
+  "formularios": 40,
+  "principal": 39,
+  "fecha_rut_no_admitida": 22,
+  "excluido": 1,
+  "ciudad_por_componente": 2
+ },
+ "global": {
+  "campos": 377,
+  "correctos": 285,
+  "omisiones": 92,
+  "distintos": 0,
+  "exactitud": 0.7559681697612732,
+  "exactitud_ic": [
+   0.7101719776574198,
+   0.7966005796099531
+  ],
+  "prototipo_correctos": 377
+ },
+ "por_campo": {
+  "rut.direccion_principal": {
+   "campos": 39,
+   "correctos": 39,
+   "omisiones": 0,
+   "distintos": 0,
+   "exactitud": 1.0,
+   "exactitud_ic": [
+    0.9103331462924287,
+    1.0
+   ],
+   "prototipo_correctos": 39
+  },
+  "rut.ciudad": {
+   "campos": 39,
+   "correctos": 13,
+   "omisiones": 26,
+   "distintos": 0,
+   "exactitud": 0.3333333333333333,
+   "exactitud_ic": [
+    0.20632956189598378,
+    0.49022605600654007
+   ],
+   "prototipo_correctos": 39
+  },
+  "rut.correo_electronico": {
+   "campos": 39,
+   "correctos": 39,
+   "omisiones": 0,
+   "distintos": 0,
+   "exactitud": 1.0,
+   "exactitud_ic": [
+    0.9103331462924287,
+    1.0
+   ],
+   "prototipo_correctos": 39
+  },
+  "rut.telefono_1": {
+   "campos": 39,
+   "correctos": 39,
+   "omisiones": 0,
+   "distintos": 0,
+   "exactitud": 1.0,
+   "exactitud_ic": [
+    0.9103331462924287,
+    1.0
+   ],
+   "prototipo_correctos": 39
+  },
+  "rut.actividad_principal_codigo": {
+   "campos": 39,
+   "correctos": 13,
+   "omisiones": 26,
+   "distintos": 0,
+   "exactitud": 0.3333333333333333,
+   "exactitud_ic": [
+    0.20632956189598378,
+    0.49022605600654007
+   ],
+   "prototipo_correctos": 39
+  },
+  "rut.fecha_generacion_documento": {
+   "campos": 17,
+   "correctos": 17,
+   "omisiones": 0,
+   "distintos": 0,
+   "exactitud": 1.0,
+   "exactitud_ic": [
+    0.8156818649911481,
+    0.9999999999999998
+   ],
+   "prototipo_correctos": 17
+  },
+  "certificacion_bancaria.banco": {
+   "campos": 29,
+   "correctos": 9,
+   "omisiones": 20,
+   "distintos": 0,
+   "exactitud": 0.3103448275862069,
+   "exactitud_ic": [
+    0.1727561674448322,
+    0.49230134233093154
+   ],
+   "prototipo_correctos": 29
+  },
+  "certificacion_bancaria.nombre_titular": {
+   "campos": 29,
+   "correctos": 29,
+   "omisiones": 0,
+   "distintos": 0,
+   "exactitud": 1.0,
+   "exactitud_ic": [
+    0.8830302015002593,
+    1.0
+   ],
+   "prototipo_correctos": 29
+  },
+  "certificacion_bancaria.tipo_cuenta": {
+   "campos": 29,
+   "correctos": 9,
+   "omisiones": 20,
+   "distintos": 0,
+   "exactitud": 0.3103448275862069,
+   "exactitud_ic": [
+    0.1727561674448322,
+    0.49230134233093154
+   ],
+   "prototipo_correctos": 29
+  },
+  "certificacion_bancaria.numero_cuenta": {
+   "campos": 29,
+   "correctos": 29,
+   "omisiones": 0,
+   "distintos": 0,
+   "exactitud": 1.0,
+   "exactitud_ic": [
+    0.8830302015002593,
+    1.0
+   ],
+   "prototipo_correctos": 29
+  },
+  "certificacion_bancaria.fecha_expedicion": {
+   "campos": 29,
+   "correctos": 29,
+   "omisiones": 0,
+   "distintos": 0,
+   "exactitud": 1.0,
+   "exactitud_ic": [
+    0.8830302015002593,
+    1.0
+   ],
+   "prototipo_correctos": 29
+  },
+  "camara_comercio.fecha_expedicion": {
+   "campos": 20,
+   "correctos": 20,
+   "omisiones": 0,
+   "distintos": 0,
+   "exactitud": 1.0,
+   "exactitud_ic": [
+    0.8388748419471808,
+    1.0
+   ],
+   "prototipo_correctos": 20
+  }
+ },
+ "por_clase": {
+  "escrito": {
+   "campos": 175,
+   "correctos": 175,
+   "omisiones": 0,
+   "distintos": 0,
+   "exactitud": 1.0,
+   "exactitud_ic": [
+    0.9785203115316481,
+    1.0
+   ],
+   "prototipo_correctos": 175
+  },
+  "lista": {
+   "campos": 136,
+   "correctos": 44,
+   "omisiones": 92,
+   "distintos": 0,
+   "exactitud": 0.3235294117647059,
+   "exactitud_ic": [
+    0.2506882448444934,
+    0.40606590800265324
+   ],
+   "prototipo_correctos": 136
+  },
+  "fecha": {
+   "campos": 66,
+   "correctos": 66,
+   "omisiones": 0,
+   "distintos": 0,
+   "exactitud": 1.0,
+   "exactitud_ic": [
+    0.9449974429864587,
+    1.0
+   ],
+   "prototipo_correctos": 66
+  }
+ },
+ "por_sesion": {
+  "S01": {
+   "campos": 101,
+   "correctos": 69,
+   "omisiones": 32,
+   "distintos": 0,
+   "exactitud": 0.6831683168316832,
+   "exactitud_ic": [
+    0.5871490857227591,
+    0.7657647368832342
+   ],
+   "prototipo_correctos": 101
+  },
+  "S02": {
+   "campos": 94,
+   "correctos": 74,
+   "omisiones": 20,
+   "distintos": 0,
+   "exactitud": 0.7872340425531915,
+   "exactitud_ic": [
+    0.6940820730069563,
+    0.8578312023149222
+   ],
+   "prototipo_correctos": 94
+  },
+  "S03": {
+   "campos": 87,
+   "correctos": 67,
+   "omisiones": 20,
+   "distintos": 0,
+   "exactitud": 0.7701149425287356,
+   "exactitud_ic": [
+    0.6714172271485064,
+    0.8459676828931757
+   ],
+   "prototipo_correctos": 87
+  },
+  "S04": {
+   "campos": 95,
+   "correctos": 75,
+   "omisiones": 20,
+   "distintos": 0,
+   "exactitud": 0.7894736842105263,
+   "exactitud_ic": [
+    0.697068523805465,
+    0.8593781399348401
+   ],
+   "prototipo_correctos": 95
+  }
+ },
+ "excluido": {
+  "campos": 11,
+  "correctos": 7,
+  "omisiones": 4,
+  "distintos": 0,
+  "exactitud": 0.6363636363636364,
+  "exactitud_ic": [
+   0.35380117450784904,
+   0.8483352890463243
+  ],
+  "prototipo_correctos": 11
+ },
+ "personas": {
+  "esperadas": 63,
+  "digitadas": 20,
+  "aciertos_manual": 20,
+  "extraidas": 63,
+  "aciertos_prototipo": 63,
+  "tramites": 20,
+  "tramites_solo_un_digitado": 20
+ },
+ "g5": {
+  "pares": 377,
+  "documentos": 88,
+  "ambos_aciertan": 285,
+  "solo_prototipo": 92,
+  "solo_manual": 0,
+  "ambos_fallan": 0,
+  "p": 4.0389678347315764e-28,
+  "exactitud_prototipo": 1.0,
+  "exactitud_manual": 0.7559681697612732,
+  "diferencia": 0.2440318302387268,
+  "diferencia_ic": [
+   0.20539847539847542,
+   0.28141973163690787
+  ]
+ }
+}

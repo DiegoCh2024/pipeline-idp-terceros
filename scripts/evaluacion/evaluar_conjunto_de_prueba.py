@@ -3,7 +3,7 @@
 Un solo comando para evaluar la exactitud con el conjunto de prueba, en el equipo del autor (docs/guia-conjunto-de-prueba.md).
 
 Corre en orden y se detiene en el primer paso que falle:
-  1. verificar_congelamiento     el código es el de la etiqueta evaluacion-congelada-v2
+  1. verificar_congelamiento     el código es el de la etiqueta evaluacion-congelada
   2. validar_verificacion        la hoja de verificación está completa y coherente con el inventario
   3. evaluar_oe4 extraer         el prototipo extrae cada PDF (un JSON por documento, fuera del repositorio)
   4. evaluar_extraccion          Tablas G3 y G4      -> resultados/oe4_extraccion.md
@@ -53,7 +53,7 @@ def ejecutar(verificacion, carpeta_pdfs, carpeta_json, otros=None, resultados=No
         print("ENSAYO: no se exige el código congelado; los informes quedan marcados como ensayo.")
     else:
         _cargar("verificar_congelamiento_c", os.path.join(AQUI, "verificar_congelamiento.py")).exigir()
-        print("El código coincide con la etiqueta evaluacion-congelada-v2.")
+        print("El código coincide con la etiqueta evaluacion-congelada.")
 
     _paso(2, "Hoja de verificación")
     validar = _cargar("validar_verificacion_c", os.path.join(AQUI, "validar_verificacion.py"))
