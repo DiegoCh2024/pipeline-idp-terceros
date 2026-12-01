@@ -1,30 +1,32 @@
 # Reproducción integral desde una copia limpia
 
-Commit reproducido: `8f80fe6513`; código del prototipo igual a la etiqueta `evaluacion-congelada`. Generado por scripts/evaluacion/reproducir_todo.py en una copia limpia del repositorio, sin datos de este equipo.
+Commit reproducido: `968d4cc045`; código del prototipo igual a la etiqueta `evaluacion-congelada`. Generado por scripts/evaluacion/reproducir_todo.py en una copia limpia del repositorio, sin datos de este equipo.
+
+Kit armado con el código del commit `1360a91` (gemelo público de `d1ba2e0`, con el mismo código).
 
 ## Pasos
 
 | Paso | Comando | Segundos |
 |---|---|---|
-| Kit de la medición con el código con que se armó | `python scripts/evaluacion/armar_kit_medicion.py <copia limpia>\sinteticos_kit_medicion_2026-11-08 --semilla 3102 --hoy 2026-11-08` | 10,0 |
-| Verdad de referencia y PDF por documento | `python scripts/evaluacion/verdad_desde_kit.py <copia limpia>\sinteticos_kit_medicion_2026-11-08 --pdfs <copia limpia>\sinteticos_kit_medicion_2026-11-08\6_pdfs_por_doc_id` | 2,2 |
-| Casilla 53 en la verdad | `python scripts/evaluacion/verdad_desde_kit.py <copia limpia>\sinteticos_kit_medicion_2026-11-08 --casilla-53` | 3,0 |
-| Extracción con la versión 1 | `python <código de la versión 1>\scripts\evaluar_oe4.py extraer <copia limpia>\sinteticos_kit_medicion_2026-11-08\3_hoja_de_captura.xlsx <copia limpia>\sinteticos_kit_medicion_2026-11-08\6_pdfs_por_doc_id <copia limpia>\sinteticos_kit_medicion_2026-11-08\8_json_prototipo_v1` | 19,9 |
-| Clasificación | `python scripts/evaluacion/evaluar_clasificacion.py <copia limpia>\sinteticos_kit_medicion_2026-11-08\3_hoja_de_captura.xlsx <copia limpia>\sinteticos_kit_medicion_2026-11-08\6_pdfs_por_doc_id --salida resultados/medicion_2026-11-16/oe4_clasificacion.md` | 25,6 |
-| Extracción (métricas) | `python scripts/evaluacion/evaluar_extraccion.py <copia limpia>\sinteticos_kit_medicion_2026-11-08\3_hoja_de_captura.xlsx <copia limpia>\sinteticos_kit_medicion_2026-11-08\8_json_prototipo_v1 --salida resultados/medicion_2026-11-16/oe4_extraccion.md` | 13,1 |
-| Alerta de confianza | `python scripts/evaluacion/evaluar_alertas.py <copia limpia>\sinteticos_kit_medicion_2026-11-08\3_hoja_de_captura.xlsx <copia limpia>\sinteticos_kit_medicion_2026-11-08\8_json_prototipo_v1 --salida resultados/medicion_2026-11-16/oe4_alertas.md` | 3,7 |
+| Kit de la medición con el código con que se armó | `python scripts/evaluacion/armar_kit_medicion.py <copia limpia>\sinteticos_kit_medicion_2026-11-08 --semilla 3102 --hoy 2026-11-08` | 25,5 |
+| Verdad de referencia y PDF por documento | `python scripts/evaluacion/verdad_desde_kit.py <copia limpia>\sinteticos_kit_medicion_2026-11-08 --pdfs <copia limpia>\sinteticos_kit_medicion_2026-11-08\6_pdfs_por_doc_id` | 4,2 |
+| Casilla 53 en la verdad | `python scripts/evaluacion/verdad_desde_kit.py <copia limpia>\sinteticos_kit_medicion_2026-11-08 --casilla-53` | 4,0 |
+| Extracción con la versión 1 | `python <código de la versión 1>\scripts\evaluar_oe4.py extraer <copia limpia>\sinteticos_kit_medicion_2026-11-08\3_hoja_de_captura.xlsx <copia limpia>\sinteticos_kit_medicion_2026-11-08\6_pdfs_por_doc_id <copia limpia>\sinteticos_kit_medicion_2026-11-08\8_json_prototipo_v1` | 25,5 |
+| Clasificación | `python scripts/evaluacion/evaluar_clasificacion.py <copia limpia>\sinteticos_kit_medicion_2026-11-08\3_hoja_de_captura.xlsx <copia limpia>\sinteticos_kit_medicion_2026-11-08\6_pdfs_por_doc_id --salida resultados/medicion_2026-11-16/oe4_clasificacion.md` | 34,0 |
+| Extracción (métricas) | `python scripts/evaluacion/evaluar_extraccion.py <copia limpia>\sinteticos_kit_medicion_2026-11-08\3_hoja_de_captura.xlsx <copia limpia>\sinteticos_kit_medicion_2026-11-08\8_json_prototipo_v1 --salida resultados/medicion_2026-11-16/oe4_extraccion.md` | 16,0 |
+| Alerta de confianza | `python scripts/evaluacion/evaluar_alertas.py <copia limpia>\sinteticos_kit_medicion_2026-11-08\3_hoja_de_captura.xlsx <copia limpia>\sinteticos_kit_medicion_2026-11-08\8_json_prototipo_v1 --salida resultados/medicion_2026-11-16/oe4_alertas.md` | 4,1 |
 | Intervalos de Wilson del kit | `python scripts/evaluacion/intervalos_kit.py` | 0,4 |
-| Auditoría independiente de la verdad | `python scripts/evaluacion/auditoria_verdad.py` | 13,2 |
-| Paquetes frente al esquema | `python scripts/evaluacion/validar_paquetes_kit.py` | 19,0 |
-| Casos sembrados y puntaje (Apéndice H) | `python scripts/evaluacion/reproducir_con_v1.py` | 52,9 |
-| Causales sembradas (Tabla 14) | `python scripts/evaluacion/causales_sembradas.py --hoy 2026-11-16 --salida resultados/causales_sembradas_v1.md` | 127,3 |
-| Caso del dígito de verificación | `python scripts/evaluacion/verificar_caso_dv.py` | 7,7 |
-| Escenarios de alerta y aprobación | `python scripts/evaluacion/escenarios_alerta_aprobacion.py` | 27,9 |
+| Auditoría independiente de la verdad | `python scripts/evaluacion/auditoria_verdad.py` | 14,7 |
+| Paquetes frente al esquema | `python scripts/evaluacion/validar_paquetes_kit.py` | 22,5 |
+| Casos sembrados y puntaje (Apéndice H) | `python scripts/evaluacion/reproducir_con_v1.py` | 62,4 |
+| Causales sembradas (Tabla 14) | `python scripts/evaluacion/causales_sembradas.py --hoy 2026-11-16 --salida resultados/causales_sembradas_v1.md` | 131,2 |
+| Caso del dígito de verificación | `python scripts/evaluacion/verificar_caso_dv.py` | 10,3 |
+| Escenarios de alerta y aprobación | `python scripts/evaluacion/escenarios_alerta_aprobacion.py` | 32,2 |
 | Proporción esperada al cierre del mes | `python scripts/evaluacion/analizar_concentracion.py --esperado 2026-04 2026-09` | 0,2 |
-| Figura del flujo de inclusión | `python informe/herramientas/figuras_108.py` | 1,7 |
-| Registro de desviaciones | `python scripts/evaluacion/registro_desviaciones.py` | 2,6 |
-| Diccionario de campos | `python scripts/evaluacion/diccionario_campos.py` | 9,2 |
-| Ejemplos de entrada y salida | `python scripts/evaluacion/ejemplos_sinteticos.py` | 9,0 |
+| Figura del flujo de inclusión | `python informe/herramientas/figuras_108.py` | no se corrió: el programa (informe/herramientas/figuras_108.py) está en el repositorio privado, no en esta copia |
+| Registro de desviaciones | `python scripts/evaluacion/registro_desviaciones.py` | no se corrió: necesita el historial completo de git, que está en el repositorio privado: sus fechas e identificadores son los de ese historial |
+| Diccionario de campos | `python scripts/evaluacion/diccionario_campos.py` | 12,0 |
+| Ejemplos de entrada y salida | `python scripts/evaluacion/ejemplos_sinteticos.py` | 9,8 |
 
 ## Resultado
 

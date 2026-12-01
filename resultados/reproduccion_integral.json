@@ -1,54 +1,55 @@
 {
-  "commit": "8f80fe651303f90981cd07227d9f293f6b7aa4c8",
+  "commit": "968d4cc045a858c44d07c7b966def66dc9e8307a",
   "etiqueta": "evaluacion-congelada",
+  "commit_del_generador": "1360a91",
   "pasos": [
     {
       "paso": "Kit de la medición con el código con que se armó",
       "comando": "python scripts/evaluacion/armar_kit_medicion.py <copia limpia>\\sinteticos_kit_medicion_2026-11-08 --semilla 3102 --hoy 2026-11-08",
       "codigo": 0,
-      "segundos": 10.0,
+      "segundos": 25.5,
       "salida": "Generado el 2026-11-08; válido hasta el 2026-11-18. Evitar los últimos siete días del mes."
     },
     {
       "paso": "Verdad de referencia y PDF por documento",
       "comando": "python scripts/evaluacion/verdad_desde_kit.py <copia limpia>\\sinteticos_kit_medicion_2026-11-08 --pdfs <copia limpia>\\sinteticos_kit_medicion_2026-11-08\\6_pdfs_por_doc_id",
       "codigo": 0,
-      "segundos": 2.2,
+      "segundos": 4.2,
       "salida": "Documentos: 180 | campos verificados: 1360 | ausentes: 80 | personas: 199 | filas de digitación manual por transcribir: 350"
     },
     {
       "paso": "Casilla 53 en la verdad",
       "comando": "python scripts/evaluacion/verdad_desde_kit.py <copia limpia>\\sinteticos_kit_medicion_2026-11-08 --casilla-53",
       "codigo": 0,
-      "segundos": 3.0,
+      "segundos": 4.0,
       "salida": "RUT con la casilla 53 escrita: 80"
     },
     {
       "paso": "Extracción con la versión 1",
       "comando": "python <código de la versión 1>\\scripts\\evaluar_oe4.py extraer <copia limpia>\\sinteticos_kit_medicion_2026-11-08\\3_hoja_de_captura.xlsx <copia limpia>\\sinteticos_kit_medicion_2026-11-08\\6_pdfs_por_doc_id <copia limpia>\\sinteticos_kit_medicion_2026-11-08\\8_json_prototipo_v1",
       "codigo": 0,
-      "segundos": 19.9,
+      "segundos": 25.5,
       "salida": ""
     },
     {
       "paso": "Clasificación",
       "comando": "python scripts/evaluacion/evaluar_clasificacion.py <copia limpia>\\sinteticos_kit_medicion_2026-11-08\\3_hoja_de_captura.xlsx <copia limpia>\\sinteticos_kit_medicion_2026-11-08\\6_pdfs_por_doc_id --salida resultados/medicion_2026-11-16/oe4_clasificacion.md",
       "codigo": 0,
-      "segundos": 25.6,
+      "segundos": 34.0,
       "salida": "Informe escrito en resultados/medicion_2026-11-16/oe4_clasificacion.md"
     },
     {
       "paso": "Extracción (métricas)",
       "comando": "python scripts/evaluacion/evaluar_extraccion.py <copia limpia>\\sinteticos_kit_medicion_2026-11-08\\3_hoja_de_captura.xlsx <copia limpia>\\sinteticos_kit_medicion_2026-11-08\\8_json_prototipo_v1 --salida resultados/medicion_2026-11-16/oe4_extraccion.md",
       "codigo": 0,
-      "segundos": 13.1,
+      "segundos": 16.0,
       "salida": "Informe escrito en resultados/medicion_2026-11-16/oe4_extraccion.md"
     },
     {
       "paso": "Alerta de confianza",
       "comando": "python scripts/evaluacion/evaluar_alertas.py <copia limpia>\\sinteticos_kit_medicion_2026-11-08\\3_hoja_de_captura.xlsx <copia limpia>\\sinteticos_kit_medicion_2026-11-08\\8_json_prototipo_v1 --salida resultados/medicion_2026-11-16/oe4_alertas.md",
       "codigo": 0,
-      "segundos": 3.7,
+      "segundos": 4.1,
       "salida": "Informe escrito en resultados/medicion_2026-11-16/oe4_alertas.md"
     },
     {
@@ -62,42 +63,42 @@
       "paso": "Auditoría independiente de la verdad",
       "comando": "python scripts/evaluacion/auditoria_verdad.py",
       "codigo": 0,
-      "segundos": 13.2,
+      "segundos": 14.7,
       "salida": "Ninguna discrepancia: cada valor de la verdad está en su documento (en su lugar o, en las fechas y el tipo de cuenta, en otra forma, que el lector del prototipo convierte), los campos ausentes no apar"
     },
     {
       "paso": "Paquetes frente al esquema",
       "comando": "python scripts/evaluacion/validar_paquetes_kit.py",
       "codigo": 0,
-      "segundos": 19.0,
+      "segundos": 22.5,
       "salida": "- Omisiones silenciosas (un campo o una persona de la verdad que el paquete no trae ni declara): ninguna; terceros con alguna: 0 de 80."
     },
     {
       "paso": "Casos sembrados y puntaje (Apéndice H)",
       "comando": "python scripts/evaluacion/reproducir_con_v1.py",
       "codigo": 0,
-      "segundos": 52.9,
+      "segundos": 62.4,
       "salida": "  - socios omitidos en el RUT: {'mediana': 94.8, 'aprobarian_solos': 30, 'de': 30}"
     },
     {
       "paso": "Causales sembradas (Tabla 14)",
       "comando": "python scripts/evaluacion/causales_sembradas.py --hoy 2026-11-16 --salida resultados/causales_sembradas_v1.md",
       "codigo": 0,
-      "segundos": 127.3,
+      "segundos": 131.2,
       "salida": "Informe escrito en resultados/causales_sembradas_v1.md"
     },
     {
       "paso": "Caso del dígito de verificación",
       "comando": "python scripts/evaluacion/verificar_caso_dv.py",
       "codigo": 0,
-      "segundos": 7.7,
+      "segundos": 10.3,
       "salida": "Los casos no detectados son el par de residuos 1 y 10: sí. Es un límite del control de la DIAN, no una falla de la implementación: cualquier alteración que lleve el residuo de 1 a 10, o de 10 a 1, con"
     },
     {
       "paso": "Escenarios de alerta y aprobación",
       "comando": "python scripts/evaluacion/escenarios_alerta_aprobacion.py",
       "codigo": 0,
-      "segundos": 27.9,
+      "segundos": 32.2,
       "salida": "- Cuando el portal no deja continuar, el cierre invocado directamente, sin la interfaz, habría decidido: 180 no se puede cerrar (faltan documentos o un documento no apto), 60 revisión (puntaje bajo el"
     },
     {
@@ -110,29 +111,31 @@
     {
       "paso": "Figura del flujo de inclusión",
       "comando": "python informe/herramientas/figuras_108.py",
-      "codigo": 0,
-      "segundos": 1.7,
-      "salida": "<copia limpia>\\informe\\figuras\\figura_flujo_inclusion.png"
+      "codigo": null,
+      "segundos": 0,
+      "salida": "",
+      "motivo": "el programa (informe/herramientas/figuras_108.py) está en el repositorio privado, no en esta copia"
     },
     {
       "paso": "Registro de desviaciones",
       "comando": "python scripts/evaluacion/registro_desviaciones.py",
-      "codigo": 0,
-      "segundos": 2.6,
-      "salida": "La clasificación vale para el entorno sintético y no es una aceptación operativa."
+      "codigo": null,
+      "segundos": 0,
+      "salida": "",
+      "motivo": "necesita el historial completo de git, que está en el repositorio privado: sus fechas e identificadores son los de ese historial"
     },
     {
       "paso": "Diccionario de campos",
       "comando": "python scripts/evaluacion/diccionario_campos.py",
       "codigo": 0,
-      "segundos": 9.2,
+      "segundos": 12.0,
       "salida": "Las personas de las listas (representantes y socios) llevan su propia confianza en el extractor; el paquete para listas marca para revisión a la persona leída con una confianza menor que el umbral de "
     },
     {
       "paso": "Ejemplos de entrada y salida",
       "comando": "python scripts/evaluacion/ejemplos_sinteticos.py",
       "codigo": 0,
-      "segundos": 9.0,
+      "segundos": 9.8,
       "salida": "{'documentos': 3, 'estados': {'listas': 'LISTO', 'erp': 'LISTO_CON_ALERTAS'}}"
     }
   ],
