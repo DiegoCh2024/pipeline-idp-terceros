@@ -1,0 +1,15 @@
+{
+  "campos": 377,
+  "correctos_impreso": 285,
+  "vacios": 92,
+  "vacios_verificados_correctos": 16,
+  "sin_verificar": 76,
+  "cota_inferior": 301,
+  "cota_superior": 377,
+  "proporcion_impreso": 0.7559681697612732,
+  "proporcion_inferior": 0.7984084880636605,
+  "prototipo_correctos": 377,
+  "diferencia_impreso": 0.2440318302387268,
+  "diferencia_maxima": 0.20159151193633953,
+  "diferencia_minima": 0.0
+}

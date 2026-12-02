@@ -218,6 +218,7 @@ def reproducir(commit="HEAD", conservar=False):
                                               "resultados/causales_sembradas_v1.md"]),
             ("Caso del dígito de verificación", ["scripts/evaluacion/verificar_caso_dv.py"]),
             ("Escenarios de alerta y aprobación", ["scripts/evaluacion/escenarios_alerta_aprobacion.py"]),
+            ("Cota de lo guardado en la plataforma", ["scripts/evaluacion/cota_concordancia_plataforma.py"]),
             ("Proporción esperada al cierre del mes", ["scripts/evaluacion/analizar_concentracion.py", "--esperado", "2026-04", "2026-09"]),
             ("Figura del flujo de inclusión", ["informe/herramientas/figuras_108.py"]),
             ("Registro de desviaciones", ["scripts/evaluacion/registro_desviaciones.py"]),

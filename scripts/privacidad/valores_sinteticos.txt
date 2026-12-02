@@ -85,3 +85,7 @@
 104000000
 3109876543
 801701420883
+# Fragmentos de la URL oficial de la Circular Externa 100-000020 de 2026 de la Superintendencia de Sociedades (referencia de la
+# tesis desde el borrador 118, commit 882b865): un tramo del identificador del documento y la marca de tiempo de la URL; no son datos.
+235863681
+1783008499673

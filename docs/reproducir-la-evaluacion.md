@@ -74,6 +74,7 @@ Resultado esperado: las huellas del kit y de las salidas iguales a las de `resul
 | `resultados/causales_sembradas_v1.{md,json}` | `python scripts/evaluacion/causales_sembradas.py --hoy 2026-11-16 --salida resultados/causales_sembradas_v1.md` | Causales de rechazo sembradas (Tabla 14) |
 | `resultados/casos_sembrados_dv.{md,json}` | `python scripts/evaluacion/verificar_caso_dv.py` | Denominadores de los casos sembrados y caso del dígito de verificación (R14) |
 | `resultados/escenarios_alerta_aprobacion.{md,json}` | `python scripts/evaluacion/escenarios_alerta_aprobacion.py` | Escenarios de alerta y aprobación (R12) |
+| `resultados/medicion_2026-11-16/cota_plataforma.{md,json}` | `python scripts/evaluacion/cota_concordancia_plataforma.py` | Cota de la concordancia de lo guardado en la plataforma y diferencia con el prototipo (R07); solo lee resultados versionados |
 | `resultados/linea_base/esperado_cierre_mes.{md,json}` | `python scripts/evaluacion/analizar_concentracion.py --esperado 2026-04 2026-09` | Proporción esperada al cierre del mes (R03) |
 | `informe/figuras/figura_flujo_inclusion.png` | `python informe/herramientas/figuras_108.py` | Figura del flujo de inclusión (R09); solo en el repositorio privado (sección 7) |
 | `docs/medicion-2026-11-16-desviaciones.md` | `python scripts/evaluacion/registro_desviaciones.py` | Registro de desviaciones y estado de cada criterio (R01); necesita el historial completo (sección 7) |
