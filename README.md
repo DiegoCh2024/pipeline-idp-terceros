@@ -5,27 +5,49 @@ Automatización del proceso de vinculación de proveedores nacionales
 Cámara de Comercio y certificación bancaria — con validación cruzada
 contra reglas de negocio y normativa DIAN.
 
-Proyecto de trabajo de grado. El documento de referencia con el alcance,
-las reglas de negocio y el registro histórico de decisiones técnicas es
-[`ficha-definicion-proyecto-idp.md`](ficha-definicion-proyecto-idp.md) —
-esa ficha es la fuente de verdad del *qué* y el *por qué*; este README
-describe el *cómo* correr y navegar el código.
+Proyecto de trabajo de grado (UNAD, 2026). Si revisa el trabajo de grado, empiece por la guía siguiente; el resto de este README
+describe cómo correr y navegar el código.
 
-## Versión final del trabajo de grado
+## Guía para la revisión del trabajo de grado
 
-Esta es la versión del repositorio que respalda el trabajo de grado (etiqueta `version-final-tesis`).
+Este repositorio respalda el trabajo de grado *Clasificación y extracción de campos en documentos de vinculación de terceros:
+evaluación de exactitud y tiempo frente al procesamiento manual*, en su versión final (etiqueta `version-final-tesis`).
 
-- **Versión evaluada del prototipo:** la etiqueta `evaluacion-congelada`. Todos los resultados de la tesis se obtuvieron con ella,
-  la misma con la que se midió el tiempo con los gestores. La carpeta `src/` conserva una versión posterior, con correcciones
-  identificadas después de la medición, que no se evaluó.
-- **Qué respalda cada resultado:** la tabla de `docs/reproducir-la-evaluacion.md` relaciona cada resultado de `resultados/` con el
-  programa que lo genera.
+- **Informe final:** el PDF está en la publicación
+  [«Versión final del trabajo de grado»](https://github.com/DiegoCh2024/pipeline-idp-terceros/releases/tag/version-final-tesis).
+- **Versión evaluada del prototipo:** la etiqueta `evaluacion-congelada`. Todos los resultados del informe se obtuvieron con ella,
+  la misma con la que se midió el tiempo con los gestores. La carpeta `src/` y el cuaderno de la rama principal conservan una
+  versión posterior, con correcciones identificadas después de la medición, que no se evaluó.
 - **Cómo repetir la evaluación:** `python scripts/evaluacion/reproducir_todo.py` regenera, desde una copia limpia y con documentos
-  sintéticos, los resultados que no necesitan datos de fuera del repositorio, y compara cada uno con el registrado.
-- **Ejemplo de punta a punta:** `docs/ejemplos/` trae un trámite sintético con sus documentos y sus dos paquetes de salida.
-- **Lo que no está aquí:** la tesis, el lector del formulario de la plataforma, los programas que leen el extracto de la bandeja
-  y la auditoría de las cifras de la organización quedan en un repositorio privado (`docs/reproducir-la-evaluacion.md`,
-  sección 7).
+  sintéticos, los resultados que no necesitan datos de fuera del repositorio, y compara cada uno con el registrado
+  (`docs/reproducir-la-evaluacion.md`; último registro en `resultados/reproduccion_integral.md`).
+
+| Parte del informe | Dónde está |
+|---|---|
+| Prototipo (Metodología, «Prototipo») | `Pipeline_IDP_Terceros.ipynb` y `src/idp_terceros/` en la etiqueta `evaluacion-congelada`; umbrales y pesos en `config/parametros.yaml` |
+| Diagnóstico del proceso (Planteamiento del Problema; Apéndices A y D) | `docs/diagnostico-proceso-vinculacion.md` |
+| Línea base y dimensionamiento del seguimiento (Apéndice C) | `resultados/linea_base/` |
+| Campos y paquetes de salida | `docs/diccionario-campos.md`, `docs/paquetes-de-salida.md` y `docs/esquemas/` |
+| Un trámite sintético de punta a punta (Apéndice J) | `docs/ejemplos/` y `resultados/demostracion_colab_2026-11-30.md` |
+| Clasificación y extracción con el kit (Resultados) | `resultados/medicion_2026-11-16/`: `oe4_clasificacion.md`, `oe4_extraccion.md` e `intervalos_kit.md` |
+| Comparación con el procesamiento manual (Resultados) | `resultados/medicion_2026-11-16/` (índice en `LEEME.md`): tiempos en `oe4_tiempos_sus.md`, `sensibilidad.md`, `inferencia_por_gestor.md` y `ric_y_wilson.md`; transcripción en `exactitud_digitacion.md`, `sensibilidad_exactitud.md` y `cota_plataforma.md`; guía de la sesión en `docs/guia-de-sesion-medicion.md` |
+| Protocolo y desviaciones (Apéndice E) | `docs/medicion-2026-11-16-exactitud.md` y `docs/medicion-2026-11-16-desviaciones.md` |
+| Casos sembrados, paquetes y versiones (Apéndice F) | `docs/resultados_sembrados/`, `resultados/causales_sembradas_v1.md`, `resultados/validacion_paquetes.md` y `resultados/reproduccion_v1.md` |
+| Casilla 53 e ICA (Apéndice G) | `docs/matriz-reglas-tributarias.md` y `docs/ica-bogota.md` |
+| Aprobación automática (Apéndice H) | `docs/umbral-aprobacion-automatica.md` y `resultados/escenarios_alerta_aprobacion.md` |
+| Conjunto de sustentación | `docs/conjunto-sustentacion.md` |
+
+**Material de trabajo.** Estos archivos documentan el proceso, pero no sostienen resultados del informe; se conservan porque los
+leen las pruebas o porque explican decisiones: `ficha-definicion-proyecto-idp.md` (definición inicial del proyecto),
+`docs/plan-cierre-brechas.md` (seguimiento de las correcciones), `docs/protocolo-prueba-real.md`, `docs/guia-conjunto-de-prueba.md`,
+`docs/manejo-de-documentos-autorizados.md` y `docs/consentimiento-informado-prueba-real.docx` (validación con documentos reales, que
+no se realizó), `docs/protocolo-prueba-desafio.md` (prueba de desafío, que no se ejecutó), los resultados de la versión no evaluada
+(`resultados/causales_sembradas_v2.md`, `resultados/reproduccion_v2.md` y `resultados/medicion_2026-11-16/equivalencia_v1_v2.md`),
+el piloto (`resultados/piloto/`) y el dimensionamiento del conjunto de prueba (`resultados/tamano_conjunto_prueba.md` y
+`resultados/registro_conjunto_prueba.yaml`).
+
+**Lo que no está aquí.** El lector del formulario de la plataforma, los programas que leen el extracto de la bandeja y la
+auditoría de las cifras de la organización quedan en un repositorio privado (`docs/reproducir-la-evaluacion.md`, sección 7).
 
 ## Estado actual del proyecto
 
@@ -122,7 +144,6 @@ scripts/
                                      python scripts/build_src_from_notebook.py
 
 config/parametros.yaml            Umbrales, pesos y vigencias fuera del código (el cuaderno lleva sus valores por defecto).
-CLAUDE.md                        Reglas de trabajo del repositorio para el asistente de programación.
 requirements.lock                Versiones exactas con las que se probó el proyecto.
 
 tests/                           Pruebas Pytest sobre src/idp_terceros/ (catálogos,
@@ -163,7 +184,6 @@ docs/protocolo-evaluacion.md      Conjuntos de desarrollo y reservado, etiqueta 
 docs/inventario.yaml              Inventario único de documentos y de cifras de la organización.
 docs/privacidad/                  Procedimiento para limpiar el historial de git con git filter-repo.
 docs/alternativas-tecnologicas.md Justificación frente al estado del arte (citas por completar).
-docs/plan-t6-fuente-de-verdad.md  Decisión pendiente: ¿el cuaderno o src/ como fuente de verdad?
 ```
 
 ### Por qué el notebook sigue siendo la fuente de verdad

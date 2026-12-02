@@ -114,7 +114,8 @@ pruebas, los scripts de evaluación, la documentación y los resultados, y conse
 
 | Qué | Dónde está | Por qué |
 |---|---|---|
-| `informe/`: la tesis, sus figuras y los programas que las arman | Repositorio privado | Es el documento en elaboración |
+| `informe/`: los borradores de la tesis, sus figuras y los programas que las arman | Repositorio privado | Son material de elaboración; la versión final se publica en PDF en la publicación «Versión final del trabajo de grado» de la etiqueta `version-final-tesis` |
+| `CLAUDE.md` (instrucciones de trabajo para el asistente de programación) y `docs/plan-t6-fuente-de-verdad.md` (decisión interna sobre la fuente de verdad del código) | Repositorio privado | No respaldan ningún resultado y podían confundir a quien revisa el trabajo |
 | `scripts/evaluacion/evaluar_digitacion_medicion.py`, el lector de los formularios, y las pruebas que lo usan (`test_evaluacion_digitacion_medicion.py`, `test_evaluacion_origen_vacios.py` y `test_evaluacion_persistencia_formulario.py`) | Repositorio privado | Lleva las etiquetas del formulario de la plataforma de la organización |
 | La auditoría de las cifras de la tesis (`scripts/evaluacion/auditoria_cifras.py`, su prueba y `resultados/auditoria_cifras.md`) | Repositorio privado | Trae cifras de los registros de la organización que solo están en la tesis |
 | Los programas que leen el extracto de la bandeja (`tamano_seguimiento.py` y `efecto_diseno_extracto.py`) y sus pruebas (`test_evaluacion_efecto_diseno_extracto.py` y `test_evaluacion_revision_asesora.py`) | Repositorio privado | Usan los nombres internos de los tipos de formulario de la organización; sus resultados sí se publican |
