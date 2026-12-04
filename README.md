@@ -52,11 +52,11 @@ el piloto (`resultados/piloto/`) y el dimensionamiento del conjunto de prueba (`
 **Lo que no está aquí.** El lector del formulario de la plataforma, los programas que leen el extracto de la bandeja y la
 auditoría de las cifras de la organización quedan en un repositorio privado (`docs/reproducir-la-evaluacion.md`, sección 7).
 
-**Uso de IA generativa.** En la programación del prototipo y de las pruebas, en la documentación del repositorio y en la edición
-del informe se usó como herramienta de apoyo un asistente de IA generativa (Claude, de Anthropic). El planteamiento del trabajo,
-las decisiones de diseño y de evaluación y la interpretación de los resultados son responsabilidad del autor. La línea
-`Co-Authored-By` de los mensajes de commit la agregó la herramienta de forma automática, y por ella GitHub la muestra entre los
-colaboradores; no indica coautoría.
+**Uso de IA generativa.** Un asistente de IA generativa (Claude, de Anthropic) sirvió de apoyo para programar el prototipo y sus
+pruebas, documentar el repositorio y editar y revisar el informe; el planteamiento del trabajo, las decisiones de diseño y de
+evaluación y la interpretación de los resultados son responsabilidad del autor. La línea `Co-Authored-By` de los mensajes de
+commit la agregaba la herramienta de forma automática, motivo por el cual GitHub muestra a Claude entre los colaboradores; no
+indica coautoría.
 
 ## Estado actual del proyecto
 
