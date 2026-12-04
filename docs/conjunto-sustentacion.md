@@ -4,6 +4,10 @@ El trabajo de grado describe tres grupos de documentos sintéticos: el de desarr
 el kit de la medición, con el que se midieron el tiempo y la exactitud, y el de sustentación, que permanece sellado hasta la defensa y
 solo sirve para mostrar el prototipo. Este archivo fija cómo se genera el tercero.
 
+> **Estado (3 de diciembre de 2026): generado**, al postularse el trabajo para sustentación, con lo fijado abajo. Las huellas, la
+> composición y la fecha hasta la que pasa la regla de vigencia del prototipo están en `resultados/conjunto_sustentacion_manifiesto.md`;
+> si la defensa es después de esa fecha, se regenera con la misma semilla como dice el manifiesto.
+
 ## Lo que queda fijado el 2 de diciembre de 2026, antes de generarlo
 
 | Elemento | Valor |
