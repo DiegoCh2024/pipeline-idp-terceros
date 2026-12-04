@@ -15,6 +15,9 @@ evaluación de exactitud y tiempo frente al procesamiento manual*, en su versió
 
 - **Informe final:** el PDF está en la publicación
   [«Versión final del trabajo de grado»](https://github.com/DiegoCh2024/pipeline-idp-terceros/releases/tag/version-final-tesis).
+- **Matriz de correcciones:** `Matriz_de_correcciones.xlsx`, en la misma publicación, relaciona cada observación de la asesora con
+  su estado (atendida o con limitación documentada) y con el lugar del informe o del repositorio donde se atendió. Sus referencias
+  a archivos de `informe/` remiten al repositorio privado (`docs/reproducir-la-evaluacion.md`, sección 7).
 - **Versión evaluada del prototipo:** la etiqueta `evaluacion-congelada`. Todos los resultados del informe se obtuvieron con ella,
   la misma con la que se midió el tiempo con los gestores. La carpeta `src/` y el cuaderno de la rama principal conservan una
   versión posterior, con correcciones identificadas después de la medición, que no se evaluó.
