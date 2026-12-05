@@ -69,17 +69,25 @@ def cifras():
     al = _json("resultados", "medicion_2026-11-16", "oe4_alertas.json")
     es = _json("resultados", "escenarios_alerta_aprobacion.json")
     cs = _json("docs", "resultados_sembrados", "casos_sembrados_semilla11.json")["resumen"]
-    otro_tipo = _json("resultados", "causales_sembradas_v1.json")["por_causal"]["Documento de otro tipo"]
+    causales = _json("resultados", "causales_sembradas_v1.json")["por_causal"]
+    otro_tipo = causales["Documento de otro tipo"]
+    cota = _json("resultados", "medicion_2026-11-16", "cota_plataforma.json")
     with io.open(os.path.join(MED, "oe4_extraccion.md"), encoding="utf-8") as f:
         global_por_fuente = f.read().split("## Global por fuente", 1)[1].split("\n## ", 1)[0]
         m = re.search(r"\| PDF con texto \| \d+ \| (\d+) \| ([\d,]+) \(", global_por_fuente)
     con_error = [x for x in es["escenarios"] if x["id"] not in ("limpio", "lista")]
+    # una condición (error, confianza, tipo de persona y medio de pago) se ejecutó en dos grupos con el mismo resultado y se cuenta
+    # una vez, como en la Tabla H4 desde el borrador 131 (verificación externa del borrador 130, punto 1)
+    distintas = list({(x["nombre"], x["tipo"], x["medio"], x["confianza"]): x for x in reversed(con_error)}.values())
     val = ov["validacion_de_la_segunda_lectura"]
     return {"s": s, "e": e, "se": se, "cc": cc, "ov": ov, "f1_macro": cl["f1_macro"], "f1_extraccion": m.group(2),
             "campos_extraccion": m.group(1), "errores_alto_riesgo": sum(v["errores"] for v in al["por_campo"].values()),
             "combinaciones_con_error": len(con_error),
             "combinaciones_que_se_aprueban": sum(1 for x in con_error if x["decision"].get("aprobacion_automatica")),
-            "sembrados": cs, "otro_tipo": otro_tipo,
+            "condiciones_con_error": len(distintas),
+            "condiciones_que_se_aprueban": sum(1 for x in distintas if x["decision"].get("aprobacion_automatica")),
+            "sembrados": cs, "otro_tipo": otro_tipo, "cota": cota,
+            "falsas_alarmas_carga": causales["Trámite limpio (control)"]["detectados"],
             "lector_con_valor": sum(v.get("con_valor", 0) for v in val.values()),
             "lector_presentes": sum(v.get("presente_en_la_segunda_lectura", 0) for v in val.values())}
 
@@ -175,26 +183,42 @@ def tabla_origen():
 def tabla_criterios(c):
     e, s, cs = c["e"]["g5"], c["s"], c["sembrados"]
     d, sus = s["delta"], s["sus"]
+    cota, ot = c["cota"], c["otro_tipo"]
+    falsas = cs["falsas_alarmas"] + c["falsas_alarmas_carga"]
+    no_detectados = (ot["casos"] - ot["detectados"]) + (cs["casos_parcialmente_detectables"] - cs["parciales_detectados"])
     return [
         ("F1 macro de la clasificación ≥ 0,90", f"Kit: {_n(c['f1_macro'], 3)}, verificación interna (oe4_clasificacion.json)",
          "Verificación interna con las plantillas del generador; sin estimación externa"),
         ("F1 micro de la extracción ≥ 0,90", f"Kit: {c['f1_extraccion']} en {c['campos_extraccion']} campos, verificación interna "
          "(oe4_extraccion.md)", "Verificación interna con las plantillas del generador; sin estimación externa"),
+        # el 0,244 es el contraste con el formulario impreso; frente a lo guardado en la plataforma solo hay una cota (punto 2 de la
+        # verificación externa del borrador 130)
         ("Diferencia de exactitud con la vía manual no desfavorable",
-         f"{_n(e['diferencia'], 3)} (IC 95 % {_n(e['diferencia_ic'][0], 3)} a {_n(e['diferencia_ic'][1], 3)}) (exactitud_digitacion.json)",
-         "Se cumple en el kit, como análisis ingenuo; " + ("el origen de los vacíos no se puede separar con los registros "
-                                                          "disponibles (R07)" if c["ov"]["conclusion"] == "no_se_puede_separar"
-                                                          else f"origen de los vacíos: {c['ov']['conclusion']} (R07)")),
+         f"Frente al formulario impreso: {_n(e['diferencia'], 3)} (IC 95 % {_n(e['diferencia_ic'][0], 3)} a "
+         f"{_n(e['diferencia_ic'][1], 3)}) (exactitud_digitacion.json); frente a lo guardado en la plataforma: entre "
+         f"{_n(cota['diferencia_minima'], 0)} y {_n(cota['diferencia_maxima'], 3)} (cota_plataforma.json)",
+         "Se cumple en el kit, como análisis ingenuo" + (": no es desfavorable en ninguno de los dos extremos de lo guardado"
+                                                         if cota["diferencia_minima"] >= 0 else "") + "; "
+         + ("el origen de los vacíos no se puede separar con los registros disponibles (R07)"
+            if c["ov"]["conclusion"] == "no_se_puede_separar" else f"origen de los vacíos: {c['ov']['conclusion']} (R07)")),
         (f"Límite inferior del IC del tiempo ≥ Δ ({d['delta_min']} minutos)",
          f"{_n(d['limite_inferior_del_intervalo'])} min (sensibilidad.json)", "No se cumple; lectura descriptiva"),
         ("Errores de alto riesgo sin señalar", f"No estimable: {c['errores_alto_riesgo']} errores en el kit (oe4_alertas.json)",
-         f"Escenarios (R12): {c['combinaciones_que_se_aprueban']} de {c['combinaciones_con_error']} combinaciones con un error "
-               "se aprueban solas"),
+         f"Escenarios (R12): {c['condiciones_que_se_aprueban']} de {c['condiciones_con_error']} condiciones distintas con un "
+         f"error se aprueban solas (escenarios_alerta_aprobacion.json; {c['combinaciones_con_error'] - c['condiciones_con_error']} "
+         "condición se ejecutó en dos grupos y se cuenta una vez)"),
+        # el plan fija «todos detectados, sin falsas alarmas» (punto 4 de la verificación externa del borrador 130)
         ("Controles con casos sembrados",
-         f"{cs['defectos_detectables_que_pasaron_como_listo']} de {cs['casos_detectables']} detectables salieron listos; "
-         f"{cs['parciales_detectados']} de {cs['casos_parcialmente_detectables']} parciales detectados; "
+         f"Paquetes: {cs['defectos_detectables_que_pasaron_como_listo']} de {cs['casos_detectables']} detectables salieron "
+         f"listos; {cs['parciales_detectados']} de {cs['casos_parcialmente_detectables']} parciales detectados; "
          f"{cs['indetectables_que_pasaron_como_listo']} de {cs['casos_indetectables_por_diseno']} no detectables salieron listos "
-         "(casos_sembrados_semilla11.json)", "Se cumple en lo detectable"),
+         f"(casos_sembrados_semilla11.json). Carga: {ot['detectados']} de {ot['casos']} documentos de otro tipo detectados "
+         f"(causales_sembradas_v1.json). Falsas alarmas: {cs['falsas_alarmas'] + c['falsas_alarmas_carga']}",
+         "Se cumple el criterio del plan (todos detectados, sin falsas alarmas)" if not (no_detectados or falsas) else
+         f"No se cumple el criterio del plan (todos detectados, sin falsas alarmas): "
+         + ("no hubo falsas alarmas, pero " if not falsas else f"hubo {falsas} falsas alarmas, y ")
+         + f"no se detectaron {ot['casos'] - ot['detectados']} documentos de otro tipo ni "
+         f"{cs['casos_parcialmente_detectables'] - cs['parciales_detectados']} defecto parcialmente detectable"),
         (f"SUS ≥ {sus['referencia']}", f"Media {_n(sus['media'], 1)} (n = {sus['n']}; rango {_n(sus['minimo'], 0)} a "
          f"{_n(sus['maximo'], 0)}) (sensibilidad.json)", "Se cumple, con una traducción no validada"),
         ("Viabilidad: corre de punta a punta", "Demostración de punta a punta en Colab con un trámite del kit "
