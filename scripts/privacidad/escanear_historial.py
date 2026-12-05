@@ -80,6 +80,15 @@ BINARIOS_PERMITIDOS = {"docs/consentimiento-informado-prueba-real.docx",
                        # La misma matriz actualizada al borrador 126 (informe/herramientas/matriz_126.py): 447 celdas revisadas
                        # con valores_en_linea sin hallazgos
                        "informe/Matriz_de_correcciones_126.xlsx",
+                       # La misma matriz actualizada al borrador 128 (informe/herramientas/matriz_128.py): 447 celdas revisadas
+                       # con valores_en_linea sin hallazgos
+                       "informe/Matriz_de_correcciones_128.xlsx",
+                       # La misma matriz actualizada al borrador 130 (informe/herramientas/matriz_130.py): 447 celdas revisadas
+                       # con valores_en_linea sin hallazgos
+                       "informe/Matriz_de_correcciones_130.xlsx",
+                       # La misma matriz actualizada al borrador 131 (informe/herramientas/matriz_131.py): 447 celdas revisadas
+                       # con valores_en_linea sin hallazgos
+                       "informe/Matriz_de_correcciones_131.xlsx",
                        # Gráfica de tiempo por trámite de la medición del 16 nov: solo los 39 pares, sin nombres ni códigos
                        "resultados/medicion_2026-11-16/oe4_tiempos.png"}
 # Carpeta del informe: sus Word se revisan por dentro en lugar de rechazarse.

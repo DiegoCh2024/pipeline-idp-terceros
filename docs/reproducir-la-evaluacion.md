@@ -15,7 +15,10 @@ de evaluación importan el prototipo de esa copia.
 - Python 3.13 (la versión registrada en `resultados/entorno.json`).
 - Las dependencias fijadas: `pip install -r requirements.lock`.
 - Git, para la copia limpia y para regenerar el kit con el código con que se armó.
-- Tesseract y poppler solo hacen falta para documentos escaneados; los documentos de la evaluación son PDF con texto.
+- Tesseract con los datos del idioma español y poppler (en Debian o Ubuntu, `apt install tesseract-ocr tesseract-ocr-spa
+  poppler-utils`; en Windows, el instalador de Tesseract con el idioma español y poppler en el `PATH`). Aunque los documentos de la
+  evaluación son PDF con texto, la certificación bancaria lee con OCR el membrete cuando no encuentra el banco en el texto
+  (`src/idp_terceros/certificacion_bancaria.py`), y sin el idioma español ese paso falla.
 
 ## 2. Copia limpia y verificación del código
 
@@ -40,6 +43,15 @@ cambiaron. Escribe `resultados/reproduccion_integral.md`.
 **Resultado esperado:** el kit regenerado y las 180 salidas de la versión 1 con las huellas registradas en
 `resultados/reproduccion/huellas_de_referencia.json`, y ningún archivo versionado distinto. Termina con código 0; con 1 si algo no se
 reproduce, y el informe dice qué.
+
+**En otro sistema operativo.** Las huellas de referencia se registraron en Windows. `verdad_kit.json`, `registro_del_kit.json` y las
+180 salidas se escriben con el fin de línea del sistema, y las salidas y los ejemplos de `docs/ejemplos` llevan la ruta del archivo de
+parámetros con el separador del sistema (`config\\parametros.yaml` en Windows). En Linux o macOS esos bytes cambian sin que cambie el
+contenido: cuando la huella exacta no coincide, el programa compara la normalizada (fin de línea LF y `/` como separador en las
+cadenas JSON que son una ruta relativa a un archivo), también registrada, y un resultado versionado que cambió se compara igual con
+su versión del commit. El informe marca esos casos como «igual salvo el formato del sistema» o los lista aparte, y no cuentan como
+un resultado que cambió. Hasta el 5 de diciembre de 2026 (y en la etiqueta `version-final-tesis`) la comparación era solo exacta, y
+en otro sistema operativo el programa terminaba con código 1 por esas diferencias de formato.
 
 ## 4. Paso a paso, sin datos de fuera del repositorio
 
@@ -117,7 +129,7 @@ pruebas, los scripts de evaluación, la documentación y los resultados, y conse
 | `informe/`: los borradores de la tesis, sus figuras y los programas que las arman | Repositorio privado | Son material de elaboración; la versión final se publica en PDF en la publicación «Versión final del trabajo de grado» de la etiqueta `version-final-tesis` |
 | `CLAUDE.md` (instrucciones de trabajo para el asistente de programación) y `docs/plan-t6-fuente-de-verdad.md` (decisión interna sobre la fuente de verdad del código) | Repositorio privado | No respaldan ningún resultado y podían confundir a quien revisa el trabajo |
 | `scripts/evaluacion/evaluar_digitacion_medicion.py`, el lector de los formularios, y las pruebas que lo usan (`test_evaluacion_digitacion_medicion.py`, `test_evaluacion_origen_vacios.py` y `test_evaluacion_persistencia_formulario.py`) | Repositorio privado | Lleva las etiquetas del formulario de la plataforma de la organización |
-| La auditoría de las cifras de la tesis (`scripts/evaluacion/auditoria_cifras.py`, su prueba y `resultados/auditoria_cifras.md`) | Repositorio privado | Trae cifras de los registros de la organización que solo están en la tesis |
+| La auditoría de las cifras de la tesis (`scripts/evaluacion/auditoria_cifras.py`, sus pruebas `test_evaluacion_auditoria_cifras*.py` y `resultados/auditoria_cifras.md`) | Repositorio privado | Trae cifras de los registros de la organización que solo están en la tesis |
 | Los programas que leen el extracto de la bandeja (`tamano_seguimiento.py` y `efecto_diseno_extracto.py`) y sus pruebas (`test_evaluacion_efecto_diseno_extracto.py` y `test_evaluacion_revision_asesora.py`) | Repositorio privado | Usan los nombres internos de los tipos de formulario de la organización; sus resultados sí se publican |
 | El historial completo de git | Repositorio privado | Los commits de la versión pública se publicaron aparte y tienen otros identificadores |
 

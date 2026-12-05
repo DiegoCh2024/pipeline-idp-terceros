@@ -10,6 +10,12 @@
       "registro_del_kit.json": "56e8996ca19a22607da832ff65d67d9b137ad67121ce21687c4f258dffb40acb",
       "pdfs_por_doc_id": "6e9e3770a92360113ae2b0761f9ad73b827402bd817a1788dfffb8c7664cb33f",
       "json_prototipo_v1": "d2c60e24095b8d6bd0e61bb54ce6e1f15267bfc633e233f61f2353cdb519e217"
+    },
+    "huellas_normalizadas": {
+      "verdad_kit.json": "e5742f20a6d726226bbb802850a0905c071a70a93bd2aa790acddcfa87dfa9ba",
+      "manifiesto_sha256.csv": "9494cd1e7475137613253b95e13e875c3075381f5d2a5b1720001f8c8a924bb8",
+      "registro_del_kit.json": "e9c9eb47541c74b631f808c2bd6aca009fbbba1c6865cbe3333a95b6d3443c95",
+      "json_prototipo_v1": "133a9ac7649a889b11341efec3e9d91b38633130ed6a776be50a095ee08ef402"
     }
   },
   "externos": {

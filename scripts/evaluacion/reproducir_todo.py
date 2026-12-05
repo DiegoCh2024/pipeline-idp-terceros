@@ -18,9 +18,18 @@ Reproducción integral de la evaluación desde una copia limpia (revisión de la
 Escribe resultados/reproduccion_integral.{md,json}. Con --registrar-referencia, en cambio, calcula las huellas de referencia desde los
 archivos de este equipo y las guarda en resultados/reproduccion/huellas_de_referencia.json.
 
+Otro sistema operativo (verificación externa del borrador 130, punto 3): las huellas de referencia se registraron en Windows.
+verdad_kit.json, registro_del_kit.json y las 180 salidas se escriben con el fin de línea del sistema, y las salidas y los ejemplos de
+docs/ejemplos llevan la ruta del archivo de parámetros con el separador del sistema. Cuando una huella exacta no coincide, se compara
+la normalizada (fin de línea LF y «/» como separador en las cadenas JSON que son una ruta relativa a un archivo), y un archivo
+versionado que cambió se compara igual con su versión del commit: una diferencia solo de formato se informa aparte y no cuenta como
+un resultado que cambió. Con --agregar-normalizadas, se agregan a la referencia las huellas normalizadas del kit de este equipo, solo
+si sus huellas exactas son las registradas; las de los datos de fuera del repositorio no se tocan.
+
 Uso:
     python scripts/evaluacion/reproducir_todo.py [--commit HEAD] [--conservar]
     python scripts/evaluacion/reproducir_todo.py --registrar-referencia [--hoja-de-apuntes RUTA] [--libro-tamano RUTA]
+    python scripts/evaluacion/reproducir_todo.py --agregar-normalizadas
 """
 import argparse
 import fnmatch
@@ -28,6 +37,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -67,7 +77,24 @@ RUTAS_LOCALES = {"formularios_calidad": os.path.join(RAIZ, "sinteticos_formulari
                                           "A1_persistencia_del_formulario_diligenciado.xlsx")}
 
 
-def huella_de_archivo(ruta):
+# Huellas del kit que dependen del sistema operativo: archivos de texto (fin de línea) y salidas JSON (separador de ruta). Los PDF
+# no se normalizan.
+NORMALIZABLES = ("verdad_kit.json", "manifiesto_sha256.csv", "registro_del_kit.json", "json_prototipo_v1")
+# Una cadena JSON que es una ruta relativa a un archivo con barras invertidas (escritas «\\» en JSON): «config\\parametros.yaml».
+_RUTA_JSON = re.compile(rb'"((?:[\w.\-]+\\\\)+[\w\-]+\.[A-Za-z0-9]+)"')
+
+
+def normalizar(contenido):
+    """El contenido sin lo que depende del sistema operativo: el fin de línea CRLF como LF y, en las cadenas JSON que son una
+    ruta relativa a un archivo, la barra invertida como «/». Un cambio de cualquier otro carácter se conserva."""
+    contenido = contenido.replace(b"\r\n", b"\n")
+    return _RUTA_JSON.sub(lambda m: b'"' + m.group(1).replace(b"\\\\", b"/") + b'"', contenido)
+
+
+def huella_de_archivo(ruta, normalizada=False):
+    if normalizada:
+        with open(ruta, "rb") as f:
+            return hashlib.sha256(normalizar(f.read())).hexdigest()
     h = hashlib.sha256()
     with open(ruta, "rb") as f:
         for bloque in iter(lambda: f.read(1 << 20), b""):
@@ -75,11 +102,26 @@ def huella_de_archivo(ruta):
     return h.hexdigest()
 
 
-def huella_de_carpeta(carpeta, patron="*", excluir=()):
+def huella_de_carpeta(carpeta, patron="*", excluir=(), normalizada=False):
     """Una huella para todos los archivos de una carpeta que cumplen el patrón: SHA-256 de «nombre huella» ordenados."""
     nombres = sorted(n for n in os.listdir(carpeta) if fnmatch.fnmatch(n, patron) and n not in excluir)
-    lineas = "".join(f"{n} {huella_de_archivo(os.path.join(carpeta, n))}\n" for n in nombres)
+    lineas = "".join(f"{n} {huella_de_archivo(os.path.join(carpeta, n), normalizada)}\n" for n in nombres)
     return hashlib.sha256(lineas.encode("utf-8")).hexdigest()
+
+
+def difiere_solo_en_formato(carpeta, ruta):
+    """Un archivo versionado que cambió es igual a su versión del commit salvo el fin de línea y el separador de ruta."""
+    versionado = subprocess.run(["git", "-C", carpeta, "show", f"HEAD:{ruta}"], capture_output=True, check=True).stdout
+    with open(os.path.join(carpeta, ruta), "rb") as f:
+        actual = f.read()
+    return normalizar(versionado) == normalizar(actual)
+
+
+def se_reproduce(r):
+    """Cada huella del kit es igual a la registrada, exacta o salvo el formato del sistema, y ningún resultado versionado cambió
+    de contenido."""
+    formato = r.get("kit_formato", {})
+    return all(v or formato.get(k) for k, v in r["kit"].items()) and not r["distintos"]
 
 
 def clasificar_estado(porcelana):
@@ -154,6 +196,26 @@ def _huellas_del_kit(kit):
             "json_prototipo_v1": huella_de_carpeta(os.path.join(kit, "8_json_prototipo_v1"), "MED-*.json")}
 
 
+def huellas_normalizadas_del_kit(kit):
+    return {"verdad_kit.json": huella_de_archivo(os.path.join(kit, "4_verdad_y_manifiesto", "verdad_kit.json"), True),
+            "manifiesto_sha256.csv": huella_de_archivo(os.path.join(kit, "4_verdad_y_manifiesto", "manifiesto_sha256.csv"),
+                                                       True),
+            "registro_del_kit.json": huella_de_archivo(os.path.join(kit, "registro_del_kit.json"), True),
+            "json_prototipo_v1": huella_de_carpeta(os.path.join(kit, "8_json_prototipo_v1"), "MED-*.json", normalizada=True)}
+
+
+def con_huellas_normalizadas(ref, kit):
+    """La referencia con las huellas normalizadas del kit, calculadas de los archivos de este equipo. Solo si sus huellas exactas
+    son las registradas: así la normalizada sale del mismo kit. Lo demás de la referencia no cambia."""
+    obtenidas = _huellas_del_kit(kit)
+    distintas = [k for k, v in ref["kit"]["huellas"].items() if obtenidas.get(k) != v]
+    if distintas:
+        raise RuntimeError("el kit de este equipo no es el de la referencia: " + ", ".join(distintas))
+    nueva = json.loads(json.dumps(ref))
+    nueva["kit"]["huellas_normalizadas"] = huellas_normalizadas_del_kit(kit)
+    return nueva
+
+
 # ------------------------------------------------------------------------------------------------------------ referencia
 def registrar_referencia(hoja_de_apuntes=None, libro_tamano=None):
     kit = os.path.join(RAIZ, KIT["carpeta"])
@@ -167,7 +229,8 @@ def registrar_referencia(hoja_de_apuntes=None, libro_tamano=None):
             externos[e["clave"]] = {"huella": huella_de_archivo(ruta), "tipo": "archivo"}
         else:
             externos[e["clave"]] = {"huella": None, "tipo": "no disponible al registrar"}
-    ref = {"kit": dict(KIT, huellas=_huellas_del_kit(kit)), "externos": externos}
+    ref = {"kit": dict(KIT, huellas=_huellas_del_kit(kit), huellas_normalizadas=huellas_normalizadas_del_kit(kit)),
+           "externos": externos}
     os.makedirs(os.path.dirname(REFERENCIA), exist_ok=True)
     io.open(REFERENCIA, "w", encoding="utf-8", newline="\n").write(json.dumps(ref, ensure_ascii=False, indent=2))
     return ref
@@ -205,6 +268,10 @@ def reproducir(commit="HEAD", conservar=False):
                                               salidas_json], codigo_v1)
         obtenidas = _huellas_del_kit(kit)
         kit_ok = {k: obtenidas[k] == v for k, v in ref["kit"]["huellas"].items()}
+        # una huella exacta distinta puede deberse solo al fin de línea o al separador de ruta de otro sistema operativo
+        ref_norm = ref["kit"].get("huellas_normalizadas", {})
+        normalizadas = huellas_normalizadas_del_kit(kit) if not all(kit_ok.values()) else {}
+        kit_formato = {k: (not ok) and k in ref_norm and normalizadas.get(k) == ref_norm[k] for k, ok in kit_ok.items()}
         evaluaciones = [
             ("Clasificación", ["scripts/evaluacion/evaluar_clasificacion.py", hoja, pdfs, "--salida", f"{MED}/oe4_clasificacion.md"]),
             ("Extracción (métricas)", ["scripts/evaluacion/evaluar_extraccion.py", hoja, salidas_json, "--salida",
@@ -238,8 +305,10 @@ def reproducir(commit="HEAD", conservar=False):
         cambiados = _git("diff", "--name-only", "--", *rutas, cwd=limpia).stdout.split()
         nuevos = _git("ls-files", "--others", "--exclude-standard", "--", *rutas, cwd=limpia).stdout.split()
         estado = clasificar_estado("".join(f" M {x}\n" for x in cambiados) + "".join(f"?? {x}\n" for x in nuevos))
+        solo_formato = [x for x in estado["distintos"] if difiere_solo_en_formato(limpia, x)]
+        estado["distintos"] = [x for x in estado["distintos"] if x not in solo_formato]
         return {"commit": commit_completo, "etiqueta": ETIQUETA, "commit_del_generador": generador, "pasos": pasos, "kit": kit_ok,
-                **estado,
+                "kit_formato": kit_formato, "distintos_formato": solo_formato, **estado,
                 "externos": [dict(e, huella=ref["externos"].get(e["clave"], {}).get("huella")) for e in EXTERNOS]}
     finally:
         if not conservar:
@@ -261,11 +330,21 @@ def informe_md(r):
             t.append(f"| {p['paso']} | `{p['comando']}` | no se corrió: {p['motivo']} |")
         else:
             t.append(f"| {p['paso']} | `{p['comando']}` | {str(p['segundos']).replace('.', ',')} |")
-    kit_igual = all(r["kit"].values()) if r["kit"] else False
+    formato = r.get("kit_formato", {})
+    kit_igual = all(v or formato.get(k) for k, v in r["kit"].items()) if r["kit"] else False
+
+    def _estado(k, v):
+        return "igual" if v else ("igual salvo el formato del sistema" if formato.get(k) else "distinto")
     t += ["", "## Resultado", "",
           f"- Kit regenerado y salidas de la versión 1 iguales a las registradas: {'sí' if kit_igual else 'no'} ("
-          + ", ".join(f"{k}: {'igual' if v else 'distinto'}" for k, v in r["kit"].items()) + ").",
-          f"- Archivos versionados que cambiaron al reproducir: {len(r['distintos'])}"
+          + ", ".join(f"{k}: {_estado(k, v)}" for k, v in r["kit"].items()) + ")."]
+    if any(formato.values()):
+        t.append("- «Igual salvo el formato del sistema»: la huella exacta difiere, pero la normalizada (fin de línea y separador de "
+                 "ruta) es la registrada en Windows.")
+    if r.get("distintos_formato"):
+        t.append(f"- Archivos versionados que cambiaron solo en el formato del sistema (fin de línea o separador de ruta): "
+                 f"{len(r['distintos_formato'])}: " + ", ".join(r["distintos_formato"]) + ".")
+    t += [f"- Archivos versionados que cambiaron al reproducir: {len(r['distintos'])}"
           + (": " + ", ".join(r["distintos"]) if r["distintos"] else " (todos los resultados se reproducen igual)") + ".",
           f"- Archivos nuevos que no están versionados: {len(r['nuevos'])}" + (": " + ", ".join(r["nuevos"]) if r["nuevos"] else "")
           + ".", "",
@@ -284,6 +363,8 @@ def main(argv=None):
     ap.add_argument("--commit", default="HEAD")
     ap.add_argument("--conservar", action="store_true", help="no borra la copia limpia al terminar")
     ap.add_argument("--registrar-referencia", action="store_true")
+    ap.add_argument("--agregar-normalizadas", action="store_true",
+                    help="agrega a la referencia las huellas normalizadas del kit de este equipo, sin tocar las demás")
     ap.add_argument("--hoja-de-apuntes", default=None)
     ap.add_argument("--libro-tamano", default=None)
     ap.add_argument("--salida", default=os.path.join(RAIZ, "resultados", "reproduccion_integral"))
@@ -292,11 +373,17 @@ def main(argv=None):
         ref = registrar_referencia(args.hoja_de_apuntes, args.libro_tamano)
         print(json.dumps(ref, ensure_ascii=False, indent=2))
         return 0
+    if args.agregar_normalizadas:
+        with io.open(REFERENCIA, encoding="utf-8") as f:
+            ref = con_huellas_normalizadas(json.load(f), os.path.join(RAIZ, KIT["carpeta"]))
+        io.open(REFERENCIA, "w", encoding="utf-8", newline="\n").write(json.dumps(ref, ensure_ascii=False, indent=2))
+        print(json.dumps(ref["kit"]["huellas_normalizadas"], ensure_ascii=False, indent=2))
+        return 0
     r = reproducir(args.commit, args.conservar)
     io.open(args.salida + ".json", "w", encoding="utf-8", newline="\n").write(json.dumps(r, ensure_ascii=False, indent=2))
     io.open(args.salida + ".md", "w", encoding="utf-8", newline="\n").write(informe_md(r))
     print(informe_md(r))
-    return 0 if (all(r["kit"].values()) and not r["distintos"]) else 1
+    return 0 if se_reproduce(r) else 1
 
 
 if __name__ == "__main__":

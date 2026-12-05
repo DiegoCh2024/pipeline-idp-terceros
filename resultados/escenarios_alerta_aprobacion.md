@@ -54,11 +54,15 @@ El módulo 4 consulta una lista fija de prueba con 1 NIT y 1 nombre ficticios (L
 
 ## Lectura
 
-- Combinaciones de escenario con un error, tipo de persona y medio de pago: 30. En 4 de ellas al menos un trámite con el error se aprueba solo:
+- Combinaciones de escenario con un error, tipo de persona y medio de pago (filas ejecutadas): 30, con 29 condiciones distintas. En 4 de ellas al menos un trámite con el error se aprueba solo:
   - Socios omitidos en el RUT (jurídica, tarjeta): 30 de 30.
   - Número de cuenta equivocado (confianza alta (0,95); jurídica, transferencia): 30 de 30.
   - Cédula de un representante equivocada en el RUT y en la cámara (las dos) (confianza de lectura; jurídica, tarjeta): 30 de 30.
   - NIT alterado con dígito de verificación válido, en el RUT (confianza de lectura; natural, tarjeta): 30 de 30.
+- Proporción de combinaciones con un error que se aprueban solas: 4 de 30 (13,3 %). Cada combinación se aplicó a 30 trámites sintéticos del mismo generador, que tomaron todos la misma decisión, así que equivalen a 120 de 900 trámites, que no son observaciones independientes. Es una proporción de combinaciones de escenarios construidos, con aprobación simulada, no una tasa de falsas aprobaciones de la operación.
+- Condición repetida: la fila cuenta_lectura aplica la misma condición que cuenta (Número de cuenta equivocado; confianza de lectura; jurídica, transferencia), con el mismo resultado; se cuenta una vez.
+- Proporción de condiciones distintas con un error que se aprueban solas: 4 de 29 condiciones distintas (13,8 %), que equivalen a 120 de 870 trámites, que no son observaciones independientes. Es la proporción que informa la Tabla H4.
 - Trámites con error que no se aprueban solos, por la regla que los detiene: 390 condición de los paquetes, 180 el portal no deja continuar (cámara de comercio), 150 puntaje bajo el umbral, 60 el portal no deja continuar (certificación bancaria).
+- Los mismos trámites, por condición distinta: 360 condición de los paquetes, 180 el portal no deja continuar (cámara de comercio), 150 puntaje bajo el umbral, 60 el portal no deja continuar (certificación bancaria).
 - De las 22 combinaciones con error que llegan al cierre, en 17 el puntaje (mediana) alcanza el umbral de 92 %: el puntaje no separa esos errores de los trámites limpios, y lo que los detiene, cuando se detienen, es la condición de los paquetes.
 - Cuando el portal no deja continuar, el cierre invocado directamente, sin la interfaz, habría decidido: 180 no se puede cerrar (faltan documentos o un documento no apto), 60 revisión (puntaje bajo el umbral).

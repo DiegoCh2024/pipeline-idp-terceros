@@ -361,6 +361,62 @@ def _dec(x):
     return str(x).replace(".", ",")
 
 
+def _condicion(e):
+    """La condición que define una fila: el error, la confianza, el tipo de persona y el medio de pago. Una fila sin esos datos
+    (las de las pruebas) se identifica por su escenario."""
+    return (e.get("nombre", e["id"]), e.get("tipo"), e.get("medio"), e.get("confianza"))
+
+
+def condiciones_distintas(con_error):
+    """Las filas con un error, sin repetir una condición. Dos escenarios pueden aplicar la misma: el número de cuenta equivocado
+    con la confianza de lectura, en persona jurídica con transferencia, está en el grupo del Apéndice H (cuenta) y en el de los
+    errores críticos (cuenta_lectura). Se conserva la primera y se registra la repetida; si las dos no dieron el mismo resultado,
+    no se cuenta en silencio (verificación externa del borrador 130, punto 1)."""
+    unicas, repetidas = {}, []
+    for e in con_error:
+        primera = unicas.setdefault(_condicion(e), e)
+        if primera is e:
+            continue
+        if (primera["n"], primera["decision"], primera.get("regla")) != (e["n"], e["decision"], e.get("regla")):
+            raise ValueError(f"el escenario {e['id']} repite la condición de {primera['id']} con otro resultado")
+        repetidas.append({"id": e["id"], "repite": primera["id"], "nombre": e.get("nombre"), "tipo": e.get("tipo"),
+                          "medio": e.get("medio"), "confianza": e.get("confianza")})
+    return list(unicas.values()), repetidas
+
+
+def _detenidos(filas):
+    detenidos = Counter()
+    for e in filas:
+        for regla_, k in (e.get("regla") or {}).items():
+            if regla_ != "todas las condiciones":
+                detenidos[regla_] += k
+    return detenidos
+
+
+def proporcion_aprobadas(escenarios):
+    """Proporción de combinaciones con un error (escenario, tipo de persona y medio de pago) en las que la regla aprueba solo al
+    menos un trámite, y su equivalente en trámites. Los trámites de una combinación salen del mismo generador y no son
+    observaciones independientes (correcciones finales de la asesora, comentario 84). Las claves «combinaciones» cuentan las
+    filas ejecutadas; las «condiciones», las condiciones distintas, con la repetida contada una vez (la que cita la tesis desde
+    el borrador 131)."""
+    con_error = [e for e in escenarios if e["id"] not in ("limpio", "lista")]
+    aprobadas = [e for e in con_error if e["decision"].get("aprobacion_automatica")]
+    por_combinacion = {e["n"] for e in con_error}
+    unicas, repetidas = condiciones_distintas(con_error)
+    unicas_aprobadas = [e for e in unicas if e["decision"].get("aprobacion_automatica")]
+    return {"combinaciones": len(con_error), "combinaciones_aprobadas": len(aprobadas),
+            "porcentaje": f"{100 * len(aprobadas) / len(con_error):.1f}".replace(".", ","),
+            "tramites": sum(e["n"] for e in con_error),
+            "tramites_aprobados": sum(e["decision"].get("aprobacion_automatica", 0) for e in con_error),
+            "tramites_por_combinacion": por_combinacion.pop() if len(por_combinacion) == 1 else None,
+            "decision_uniforme": all(len(e["decision"]) == 1 for e in con_error),
+            "condiciones": len(unicas), "condiciones_aprobadas": len(unicas_aprobadas),
+            "porcentaje_condiciones": f"{100 * len(unicas_aprobadas) / len(unicas):.1f}".replace(".", ","),
+            "tramites_condiciones": sum(e["n"] for e in unicas),
+            "tramites_aprobados_condiciones": sum(e["decision"].get("aprobacion_automatica", 0) for e in unicas),
+            "repetidas": repetidas, "detenidos_condiciones": dict(_detenidos(unicas))}
+
+
 def informe_md(r):
     si = lambda b: "sí" if b else "no"  # noqa: E731
     p = r["pesos"]
@@ -397,19 +453,32 @@ def informe_md(r):
                  f"{erp} | {pu} | {_conteo(e['decision'], DECISIONES)} | {_conteo(e['regla'])} |")
     con_error = [e for e in r["escenarios"] if e["id"] not in ("limpio", "lista")]
     solos = [e for e in con_error if e["decision"].get("aprobacion_automatica")]
+    pa = proporcion_aprobadas(r["escenarios"])
     t += ["", "## Lectura", "",
-          f"- Combinaciones de escenario con un error, tipo de persona y medio de pago: {len(con_error)}. En "
-          f"{len(solos)} de ellas al menos un trámite con el error se aprueba solo:"]
+          f"- Combinaciones de escenario con un error, tipo de persona y medio de pago (filas ejecutadas): {len(con_error)}, con "
+          f"{pa['condiciones']} condiciones distintas. En {len(solos)} de ellas al menos un trámite con el error se aprueba solo:"]
     for e in solos:
         conf = "" if e["confianza"] == "—" else f"confianza {e['confianza']}; "
         t.append(f"  - {e['nombre']} ({conf}{TIPOS[e['tipo']]}, {MEDIOS[e['medio']]}): "
                  f"{e['decision']['aprobacion_automatica']} de {e['n']}.")
-    detenidos = Counter()
-    for e in con_error:
-        for regla_, k in e["regla"].items():
-            if regla_ != "todas las condiciones":
-                detenidos[regla_] += k
-    t.append("- Trámites con error que no se aprueban solos, por la regla que los detiene: " + _conteo(detenidos) + ".")
+    replicas = (f"Cada combinación se aplicó a {pa['tramites_por_combinacion']} trámites sintéticos del mismo generador"
+                if pa["tramites_por_combinacion"] else "Cada combinación se aplicó a varios trámites sintéticos del mismo generador")
+    uniforme = ", que tomaron todos la misma decisión" if pa["decision_uniforme"] else ""
+    t.append(f"- Proporción de combinaciones con un error que se aprueban solas: {pa['combinaciones_aprobadas']} de "
+             f"{pa['combinaciones']} ({pa['porcentaje']} %). {replicas}{uniforme}, así que equivalen a {pa['tramites_aprobados']} "
+             f"de {pa['tramites']} trámites, que no son observaciones independientes. Es una proporción de combinaciones de "
+             "escenarios construidos, con aprobación simulada, no una tasa de falsas aprobaciones de la operación.")
+    for x in pa["repetidas"]:
+        conf = "" if x["confianza"] in (None, "—") else f"confianza {x['confianza']}; "
+        t.append(f"- Condición repetida: la fila {x['id']} aplica la misma condición que {x['repite']} ({x['nombre']}; {conf}"
+                 f"{TIPOS.get(x['tipo'], x['tipo'])}, {MEDIOS.get(x['medio'], x['medio'])}), con el mismo resultado; se cuenta "
+                 "una vez.")
+    t.append(f"- Proporción de condiciones distintas con un error que se aprueban solas: {pa['condiciones_aprobadas']} de "
+             f"{pa['condiciones']} condiciones distintas ({pa['porcentaje_condiciones']} %), que equivalen a "
+             f"{pa['tramites_aprobados_condiciones']} de {pa['tramites_condiciones']} trámites, que no son observaciones "
+             "independientes. Es la proporción que informa la Tabla H4.")
+    t.append("- Trámites con error que no se aprueban solos, por la regla que los detiene: " + _conteo(_detenidos(con_error)) + ".")
+    t.append("- Los mismos trámites, por condición distinta: " + _conteo(pa["detenidos_condiciones"]) + ".")
     al_cierre = [e for e in con_error if e["puntaje"] and not e["decision"].get("rechazo en la carga")]
     sobre_umbral = [e for e in al_cierre if e["puntaje"]["mediana"] >= r["umbral"]]
     t.append(f"- De las {len(al_cierre)} combinaciones con error que llegan al cierre, en {len(sobre_umbral)} el puntaje (mediana) "
