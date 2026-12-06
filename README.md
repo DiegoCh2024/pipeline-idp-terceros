@@ -10,8 +10,9 @@ describe cómo correr y navegar el código.
 
 ## Guía para la revisión del trabajo de grado
 
-Este repositorio respalda el trabajo de grado *Clasificación y extracción de campos en documentos de vinculación de terceros:
-evaluación de exactitud y tiempo frente al procesamiento manual*, en su versión final (etiqueta `version-final-tesis`).
+Este repositorio respalda el trabajo de grado *Evaluación de la exactitud de un prototipo basado en reglas para extraer datos de
+documentos digitales de proveedores simulados frente a la transcripción manual*, en su versión final (etiqueta
+`version-final-tesis`).
 
 - **Informe final:** el PDF está en la publicación
   [«Versión final del trabajo de grado»](https://github.com/DiegoCh2024/pipeline-idp-terceros/releases/tag/version-final-tesis).
